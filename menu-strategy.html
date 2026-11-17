@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>North Avenue Bakery — Menu Strategy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1b2a4a; --navy-soft:#34456b; --gold:#c0902f; --gold-soft:#e7c977;
+    --tan:#caa96a; --cream:#faf6ef; --card:#ffffff; --ink:#20242c; --muted:#6b7280;
+    --line:#e9e2d6; --green:#2f7a52;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0}
+  header{background:var(--navy);color:#fff;padding:44px 0 38px}
+  header .eyebrow{color:var(--gold-soft);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  header h1{color:#fff;font-size:35px;margin:8px 0 8px;line-height:1.1}
+  header p{color:#c7cedb;margin:0;font-size:15.5px;max-width:640px}
+  section{padding:40px 0}
+  .kicker{color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+  h2{font-size:27px;margin-bottom:6px}
+  .lead{color:var(--muted);font-size:15.5px;margin:0 0 22px;max-width:700px}
+
+  /* stat strip */
+  .strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:26px}
+  .strip div{padding:18px 20px;border-right:1px solid var(--line)}
+  .strip div:last-child{border-right:none}
+  .strip .n{font-family:Fraunces,serif;font-size:28px;font-weight:700;line-height:1}
+  .strip .l{color:var(--muted);font-size:12.5px;margin-top:5px}
+
+  /* donut + custom keys */
+  .split{display:grid;grid-template-columns:230px 1fr;gap:26px;align-items:center}
+  .donut-wrap{text-align:center}
+  .donut{position:relative;width:180px;height:180px;margin:0 auto}
+  .donut .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .donut .mid .big{font-family:Fraunces,serif;font-size:40px;font-weight:700;line-height:1;color:var(--navy)}
+  .donut .mid .sub{font-size:11.5px;color:var(--muted);max-width:110px;margin-top:3px}
+  .dleg{display:flex;gap:16px;justify-content:center;margin-top:14px;font-size:12.5px;color:var(--muted)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+  .keys-note{font-size:14px;color:var(--ink);margin:0 0 12px;font-weight:600}
+  .keys{display:grid;gap:10px}
+  .key{display:flex;align-items:center;gap:14px;background:#fbf7ef;border:1px solid var(--line);border-left:4px solid var(--tan);border-radius:11px;padding:12px 15px}
+  .key .btn{background:var(--navy);color:#fff;font-weight:600;font-size:12.5px;padding:9px 12px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 0 #11192e}
+  .key .kinfo{display:flex;flex-direction:column}
+  .key .kinfo b{font-size:15px}
+  .key .kinfo span{font-size:12.5px;color:var(--muted)}
+  .key .kmoney{margin-left:auto;text-align:right}
+  .key .kmoney .amt{font-family:Fraunces,serif;font-weight:700;font-size:18px}
+  .key .kmoney .taps{font-size:12px;color:var(--muted)}
+  .foot{font-size:13px;color:var(--muted);margin:14px 0 0;background:#fcf4df;border:1px solid var(--gold-soft);border-radius:10px;padding:12px 14px}
+
+  /* category stacked bars */
+  .catrow{display:grid;grid-template-columns:120px 1fr 92px;align-items:center;gap:12px;padding:6px 0}
+  .catrow .clab{font-weight:600;font-size:13.5px}
+  .cbar{height:20px;border-radius:6px;background:#efe8dc;overflow:hidden;display:flex}
+  .cbar .seg{height:100%}
+  .cbar .gen{background:var(--tan)}
+  .cbar .named{background:var(--navy)}
+  .catrow .cval{font-size:12.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .clegend{display:flex;gap:18px;margin:14px 0 0;font-size:13px;color:var(--muted)}
+  .callout{background:var(--navy);color:#eef1f6;border-radius:12px;padding:16px 18px;margin-top:20px;font-size:14.5px}
+  .callout b{color:var(--gold-soft)}
+
+  .sellers{list-style:none;margin:18px 0 0;padding:0}
+  .sellers li{display:grid;grid-template-columns:150px 1fr 40px;align-items:center;gap:10px;padding:5px 0}
+  .sellers .name{font-weight:600;font-size:14px}
+  .sellers .track{background:#efe8dc;border-radius:6px;height:12px;overflow:hidden}
+  .sellers .fill{background:var(--green);height:100%}
+  .sellers .u{color:var(--muted);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+
+  .board{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .cat{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .cat.pop{grid-column:1/-1;border:1px solid var(--gold-soft);box-shadow:0 1px 0 #f0e3c4 inset}
+  .cat .head{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line);background:#fbf8f2}
+  .cat.pop .head{background:#fcf4df}
+  .cat .head h3{font-size:17px}
+  .cat .head .tag{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .tiles{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
+  .tile{background:#f7f2ea;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13.5px;font-weight:600;display:flex;flex-direction:column;gap:5px;min-width:0}
+  .tile.star{background:#fcf3dc;border-color:var(--gold-soft)}
+  .tile .chips{display:flex;gap:4px;flex-wrap:wrap}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:600;color:var(--muted)}
+  .chip.mod{color:var(--navy);border-color:#cdd6e6;background:#eef2f9}
+  .note{font-size:12.5px;color:var(--muted);padding:0 16px 14px;margin:0}
+
+  .value{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .value li{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:12px;padding:18px}
+  .value h3{font-size:17px;margin-bottom:6px}
+  .value p{margin:0;color:var(--muted);font-size:14px}
+
+  .close{background:var(--navy);color:#eef1f6;border-radius:16px;padding:28px 30px;text-align:center}
+  .close h2{color:#fff;max-width:720px;margin:0 auto 8px}
+  .close p{color:#c7cedb;font-size:15px;max-width:640px;margin:0 auto}
+  .loop{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .loop span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 15px;font-size:13px;font-weight:600;color:#fff}
+  .loop .arw{background:none;border:none;color:var(--gold-soft);padding:7px 2px}
+
+  footer{color:var(--muted);font-size:12px;padding:26px 0 44px;text-align:center}
+  @media(max-width:760px){
+    .strip{grid-template-columns:1fr 1fr}
+    .strip div:nth-child(2){border-right:none}
+    .split{grid-template-columns:1fr}
+    .board{grid-template-columns:1fr}
+    .value{grid-template-columns:1fr}
+    .catrow{grid-template-columns:92px 1fr 78px}
+    .sellers li{grid-template-columns:120px 1fr 34px}
+    header h1{font-size:27px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">North Avenue Bakery · Menu Strategy</div>
+    <h1>Positioning the menu around what your customers actually buy</h1>
+    <p>Your read on the menu was right. Here is one day of register data, and a concept for turning it into a faster counter and sharper decisions.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">One day on the register · Nov 16</div>
+    <h2>The day in numbers</h2>
+    <div class="strip">
+      <div><div class="n">$3,747</div><div class="l">Gross sales</div></div>
+      <div><div class="n">908</div><div class="l">Items sold</div></div>
+      <div><div class="n">$4.01</div><div class="l">Avg. ticket item</div></div>
+      <div><div class="n">67%</div><div class="l">Rung on "Custom" keys</div></div>
+    </div>
+
+    <div class="split">
+      <div class="donut-wrap">
+        <div class="donut">
+          <svg viewBox="0 0 120 120" width="180" height="180">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#efe8dc" stroke-width="16"/>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#caa96a" stroke-width="16"
+              stroke-dasharray="218.9 326.7" transform="rotate(-90 60 60)" stroke-linecap="butt"/>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#1b2a4a" stroke-width="16"
+              stroke-dasharray="107.8 326.7" stroke-dashoffset="-218.9" transform="rotate(-90 60 60)" stroke-linecap="butt"/>
+          </svg>
+          <div class="mid"><div class="big">67%</div><div class="sub">of sales rung on generic keys</div></div>
+        </div>
+        <div class="dleg">
+          <span><span class="dot" style="background:#caa96a"></span>Custom keys</span>
+          <span><span class="dot" style="background:#1b2a4a"></span>Named items</span>
+        </div>
+      </div>
+
+      <div>
+        <p class="keys-note">Those are three specific buttons on the register today:</p>
+        <div class="keys">
+          <div class="key">
+            <span class="btn">Custom Beverage (Bebida)</span>
+            <div class="kmoney"><div class="amt">$1,660</div><div class="taps">320 taps</div></div>
+          </div>
+          <div class="key">
+            <span class="btn">Custom Pastry (Pan Dulce)</span>
+            <div class="kmoney"><div class="amt">$750</div><div class="taps">145 taps</div></div>
+          </div>
+          <div class="key">
+            <span class="btn">Custom Sandwich</span>
+            <div class="kmoney"><div class="amt">$27</div><div class="taps">4 taps</div></div>
+          </div>
+        </div>
+        <p class="foot">These keys complete the sale, but the receipt just says "Custom," so the report can't show which drink or pastry it actually was. That missing detail is the opportunity.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:#f3ece0">
+  <div class="wrap">
+    <div class="kicker">Where it's happening</div>
+    <h2>Two categories carry almost all of it</h2>
+    <p class="lead">Each bar is a category's sales for the day. The gold portion is what rang on a "Custom" key; the navy portion rang by item name. Coffee &amp; Tea already rings everything by name, and it's clean. Drinks and Pastries are where the generic keys take over.</p>
+
+    <div class="catrow"><span class="clab">Drinks</span><div class="cbar" style="width:100%"><span class="seg gen" style="width:98%"></span><span class="seg named" style="width:2%"></span></div><span class="cval">$1,694</span></div>
+    <div class="catrow"><span class="clab">Pastries</span><div class="cbar" style="width:66%"><span class="seg gen" style="width:67%"></span><span class="seg named" style="width:33%"></span></div><span class="cval">$1,120</span></div>
+    <div class="catrow"><span class="clab">Coffee &amp; Tea</span><div class="cbar" style="width:28%"><span class="seg named" style="width:100%"></span></div><span class="cval">$470</span></div>
+    <div class="catrow"><span class="clab">Sandwiches</span><div class="cbar" style="width:12%"><span class="seg gen" style="width:14%"></span><span class="seg named" style="width:86%"></span></div><span class="cval">$197</span></div>
+    <div class="catrow"><span class="clab">Hot Snacks</span><div class="cbar" style="width:7.4%"><span class="seg named" style="width:100%"></span></div><span class="cval">$125</span></div>
+    <div class="catrow"><span class="clab">Croissants</span><div class="cbar" style="width:2%"><span class="seg named" style="width:100%"></span></div><span class="cval">$33</span></div>
+
+    <div class="clegend">
+      <span><span class="dot" style="background:#caa96a"></span>Rung on a "Custom" key</span>
+      <span><span class="dot" style="background:#1b2a4a"></span>Rung by item name</span>
+    </div>
+
+    <div class="callout">In <b>Drinks</b>, $1,660 of $1,694 (98%) rang through a single button: <b>Custom Beverage (Bebida)</b>. In <b>Pastries</b>, two of every three dollars rang as <b>Custom Pastry</b>. Bring those up to the Coffee &amp; Tea standard and the whole picture gets clear.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">What's already selling by name</div>
+    <h2>A tight set of favorites carries the day</h2>
+    <p class="lead">When items do get rung by name, a short list does most of the work. These are the ones to put first.</p>
+    <ul class="sellers">
+      <li><span class="name">Plain Roll</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="u">102</span></li>
+      <li><span class="name">Galão / Latte (S)</span><span class="track"><span class="fill" style="width:40%"></span></span><span class="u">41</span></li>
+      <li><span class="name">Galão / Latte (L)</span><span class="track"><span class="fill" style="width:30%"></span></span><span class="u">31</span></li>
+      <li><span class="name">Espresso</span><span class="track"><span class="fill" style="width:29%"></span></span><span class="u">30</span></li>
+      <li><span class="name">Pastel de Nata</span><span class="track"><span class="fill" style="width:25%"></span></span><span class="u">25</span></li>
+      <li><span class="name">Coffee (S)</span><span class="track"><span class="fill" style="width:25%"></span></span><span class="u">25</span></li>
+      <li><span class="name">Pão de Bono</span><span class="track"><span class="fill" style="width:22%"></span></span><span class="u">23</span></li>
+      <li><span class="name">Empanada</span><span class="track"><span class="fill" style="width:12%"></span></span><span class="u">12</span></li>
+      <li><span class="name">Croissant do Porto</span><span class="track"><span class="fill" style="width:6%"></span></span><span class="u">6</span></li>
+    </ul>
+  </div>
+</section>
+
+<section style="background:#f3ece0">
+  <div class="wrap">
+    <div class="kicker">A concept to build on</div>
+    <h2>A Popular-first menu, organized by demand</h2>
+    <p class="lead">One way this could look: lead with the busiest items, then group the rest the way people actually order. Sizes and hot/cold options tuck into a quick second tap, so the screen stays short and nothing hides. Chips show the pick-one options.</p>
+
+    <div class="board">
+      <div class="cat pop">
+        <div class="head"><h3>⭐ Popular</h3><span class="tag">one tap</span></div>
+        <div class="tiles">
+          <div class="tile star">Plain Roll</div>
+          <div class="tile star">Galão / Latte<div class="chips"><span class="chip mod">S</span><span class="chip mod">L</span></div></div>
+          <div class="tile star">Espresso<div class="chips"><span class="chip mod">Single</span><span class="chip mod">Double</span></div></div>
+          <div class="tile star">Coffee<div class="chips"><span class="chip mod">S</span><span class="chip mod">L</span></div></div>
+          <div class="tile star">Pastel de Nata</div>
+          <div class="tile star">Pão de Bono</div>
+          <div class="tile star">Empanada<div class="chips"><span class="chip mod">Cheese</span><span class="chip mod">Beef</span><span class="chip mod">Chicken</span></div></div>
+          <div class="tile star">Croissant do Porto</div>
+          <div class="tile star">Bola de Berlim</div>
+          <div class="tile star">Bacon, Egg &amp; Cheese</div>
+          <div class="tile star">Hot Chocolate<div class="chips"><span class="chip mod">S</span><span class="chip mod">L</span></div></div>
+        </div>
+        <p class="note">The handful of items that make up most of the day, all on one screen.</p>
+      </div>
+
+      <div class="cat">
+        <div class="head"><h3>Coffee &amp; Tea</h3><span class="tag">size = one tap</span></div>
+        <div class="tiles">
+          <div class="tile">Galão / Latte<div class="chips"><span class="chip mod">S</span><span class="chip mod">L</span></div></div>
+          <div class="tile">Coffee<div class="chips"><span class="chip mod">S</span><span class="chip mod">L</span></div></div>
+          <div class="tile">Espresso<div class="chips"><span class="chip mod">Single</span><span class="chip mod">Double</span></div></div>
+          <div class="tile">Hot Tea<div class="chips"><span class="chip mod">S</span><span class="chip mod">L</span></div></div>
+          <div class="tile">Iced Coffee<div class="chips"><span class="chip mod">Reg</span><span class="chip mod">+Espresso</span></div></div>
+          <div class="tile">Hot Chocolate<div class="chips"><span class="chip mod">S</span><span class="chip mod">L</span></div></div>
+          <div class="tile">Cortado</div>
+        </div>
+        <p class="note">One tap for the drink, one for the size. Short and fast.</p>
+      </div>
+
+      <div class="cat">
+        <div class="head"><h3>Rolls &amp; Sandwiches</h3><span class="tag">hot/cold = one tap</span></div>
+        <div class="tiles">
+          <div class="tile">Plain Roll</div>
+          <div class="tile">Butter Roll<div class="chips"><span class="chip mod">Hot</span><span class="chip mod">Cold</span></div></div>
+          <div class="tile">Cream Cheese Roll<div class="chips"><span class="chip mod">Hot</span><span class="chip mod">Cold</span></div></div>
+          <div class="tile">Ham &amp; Cheese<div class="chips"><span class="chip mod">Hot</span><span class="chip mod">Cold</span></div></div>
+          <div class="tile">Egg &amp; Cheese</div>
+          <div class="tile">Bacon, Egg &amp; Cheese</div>
+          <div class="tile">Breaded Chicken</div>
+          <div class="tile">Tuna</div>
+        </div>
+        <p class="note">Hot and cold live on one button, so the roll is always easy to find.</p>
+      </div>
+
+      <div class="cat">
+        <div class="head"><h3>Pastries &amp; Natas</h3><span class="tag">favorites up top</span></div>
+        <div class="tiles">
+          <div class="tile star">Pastel de Nata<div class="chips"><span class="chip">1</span><span class="chip">½ dz</span><span class="chip">dz</span><span class="chip mod">Flavored</span></div></div>
+          <div class="tile">Bola de Berlim</div>
+          <div class="tile">Rosca Slice<div class="chips"><span class="chip mod">Plain</span><span class="chip mod">Choc</span></div></div>
+          <div class="tile">Arrufada de Coco</div>
+          <div class="tile">Jesuíta</div>
+          <div class="tile">Palmier</div>
+          <div class="tile">Cake by the Slice<div class="chips"><span class="chip mod">flavors</span></div></div>
+          <div class="tile">Lobster Tail<div class="chips"><span class="chip mod">flavors</span></div></div>
+          <div class="tile">Caracol<div class="chips"><span class="chip mod">flavors</span></div></div>
+        </div>
+        <p class="note">Best sellers first; cakes, tarts and desserts grouped neatly below.</p>
+      </div>
+
+      <div class="cat">
+        <div class="head"><h3>Hot Snacks</h3><span class="tag">by demand</span></div>
+        <div class="tiles">
+          <div class="tile star">Pão de Bono</div>
+          <div class="tile star">Empanada<div class="chips"><span class="chip mod">3 flavors</span></div></div>
+          <div class="tile">Pão de Queijo</div>
+          <div class="tile">Coxinha de Frango</div>
+          <div class="tile">Spinach &amp; Feta</div>
+          <div class="tile">Folhado<div class="chips"><span class="chip mod">Sausage</span><span class="chip mod">Chicken</span></div></div>
+        </div>
+      </div>
+
+      <div class="cat">
+        <div class="head"><h3>Drinks</h3><span class="tag">named, by sales</span></div>
+        <div class="tiles">
+          <div class="tile star">Top bottles, by name</div>
+          <div class="tile">Soda<div class="chips"><span class="chip mod">Can</span><span class="chip mod">20oz</span><span class="chip mod">2L</span></div></div>
+          <div class="tile">Juices &amp; waters</div>
+          <div class="tile">Energy</div>
+        </div>
+        <p class="note">The cooler rings by name, so you finally see which drinks move.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Why it pays off</div>
+    <h2>Three things get better at once</h2>
+    <ul class="value">
+      <li>
+        <h3>A faster counter</h3>
+        <p>The items people order most sit one tap away, so the line keeps moving and the team isn't hunting through screens during a rush.</p>
+      </li>
+      <li>
+        <h3>Data you can act on</h3>
+        <p>When real items get rung instead of a "Custom" key, you see exactly what sells, by flavor, by size, by time of day. That is the foundation for every smart decision after this.</p>
+      </li>
+      <li>
+        <h3>Sharper everyday calls</h3>
+        <p>Clean numbers make baking quantities, specials, pricing and staffing easier to get right, and easier to adjust when the mix shifts.</p>
+      </li>
+      <li>
+        <h3>It compounds</h3>
+        <p>Each look at the data sharpens the next layout. Positioning becomes an ongoing loop that keeps the shop a little faster and a little smarter every cycle.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="close">
+      <h2>This is one concept. The real value is the loop.</h2>
+      <p>Read what customers buy, position the menu for it, move faster and learn more, then read again. The menu stops being a static list and starts working for the business.</p>
+      <div class="loop">
+        <span>See what sells</span><span class="arw">→</span>
+        <span>Position for it</span><span class="arw">→</span>
+        <span>Faster &amp; clearer</span><span class="arw">→</span>
+        <span>Read again</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>North Avenue Bakery · Menu strategy concept · Based on Nov 16, 2026 register data</footer>
+</body>
+</html>
