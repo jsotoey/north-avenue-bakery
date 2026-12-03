@@ -78,6 +78,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .sum .acts a{background:var(--olive);color:#fff;border:1.5px solid var(--olive)}
 .chips button[aria-pressed=true]{background:var(--sage-light);border-color:var(--olive);font-weight:600}
 .chips button[aria-pressed=true]::before{content:"✓ "}
+.chips .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:1px solid rgba(0,0,0,.18)}
 .chips{max-height:34%;overflow-y:auto}
 .sketch{background:var(--white);border-radius:12px;padding:10px 10px 8px;margin-bottom:10px;text-align:center}
 .sketch svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
@@ -137,10 +138,12 @@ footer a{color:var(--olive)}
 const $=id=>document.getElementById(id);
 const log=$("log"),chips=$("chips"),composer=$("composer"),inp=$("inp"),file=$("file");
 const MAXP=5,LEAD=2;
-let ans={},photos=[],colors=[],busy=false,onSubmit=null;
+let ans={},photos=[],busy=false,onSubmit=null,pal={};
 
-const COLORS={White:"#FFFFFF",Ivory:"#F4ECDA",Pink:"#F2B3C6",Blue:"#A8CBEA",Lavender:"#CDB8E6",Mint:"#BCE2CC",Yellow:"#F6DE84",Gold:"#D4AC55",Red:"#D2524D",Chocolate:"#6B4330",Black:"#2E2E2E"};
-const FLAVORS=["Vanilla","Chocolate","Tres leches","Strawberry","Red velvet","Lemon","Coconut","Coffee","Marble","Not sure, suggest one"];
+const COLORS={White:"#FFFFFF",Ivory:"#F4ECDA",Pink:"#F2B3C6",Blue:"#A8CBEA",Navy:"#2F4A7A",Lavender:"#CDB8E6",Mint:"#BCE2CC",Green:"#5E9C6B",Yellow:"#F6DE84",Gold:"#D4AC55",Silver:"#C8CCD2",Red:"#D2524D",Chocolate:"#6B4330",Black:"#2E2E2E"};
+const FLAVORS={Vanilla:"#F3E3B5",Chocolate:"#6B4330","Tres leches":"#F6EBCF",Strawberry:"#F4B9C4","Red velvet":"#A8323A",Lemon:"#F5E18A",Coconut:"#F7F3EA",Coffee:"#A9785A",Marble:"#CDB28C","Funfetti":"#F5EBD3"};
+const FILLINGS={"No filling":null,"Strawberry":"#D9475B","Custard":"#F2D277","Chocolate mousse":"#5A3726","Dulce de leche":"#C98A3E","Fresh fruit":"#E06A6A","Cream cheese":"#FBF7EE","Nutella":"#4E2F22","Guava":"#E0707A"};
+const FROSTINGS=["Buttercream","Whipped cream","Fondant","Chocolate ganache","Cream cheese","Not sure"];
 
 function scroll(){log.scrollTop=log.scrollHeight}
 function bubble(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;log.appendChild(d);scroll();return d}
@@ -152,7 +155,10 @@ function say(text,then){
 function setChips(list){
  chips.innerHTML="";(list||[]).forEach(c=>{if(typeof c==="string")c={text:c};
   if(c.upload){const l=document.createElement("label");l.htmlFor="file";l.className="up"+(c.solid?" solid":"");l.textContent=c.text;l.tabIndex=0;l.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click()}};chips.appendChild(l);return}
-  const b=document.createElement("button");b.type="button";b.textContent=c.text;if(c.solid)b.className="solid";if(c.pressed!==undefined)b.setAttribute("aria-pressed",c.pressed);b.onclick=()=>{if(!busy)(c.fn||(()=>reply(c.text,c.next)))(b)};chips.appendChild(b)});
+  const b=document.createElement("button");b.type="button";
+  if(c.swatch){const d=document.createElement("span");d.className="dot";d.style.background=c.swatch;b.appendChild(d)}
+  b.appendChild(document.createTextNode(c.text));if(c.solid)b.className="solid";if(c.pressed!==undefined)b.setAttribute("aria-pressed",c.pressed);
+  b.onclick=()=>{if(!busy)(c.fn||(()=>reply(c.text,c.next)))(b)};chips.appendChild(b)});
  scroll();
 }
 function hideInput(){composer.classList.add("off");onSubmit=null}
@@ -164,13 +170,19 @@ function showInput(opts,handler){
 }
 composer.addEventListener("submit",e=>{e.preventDefault();const v=inp.value.trim();if(!v||busy||!onSubmit)return;const h=onSubmit;h(v)});
 function reply(text,next){bubble(text,"me");next&&next(text)}
+/* multi-select chips */
+function multi(options,max,swatches,done,skipText){
+ const picked=[];const draw=()=>setChips([...options.map(o=>({text:o,swatch:swatches&&swatches[o],pressed:picked.includes(o),fn:()=>{const i=picked.indexOf(o);if(i>-1)picked.splice(i,1);else if(picked.length<max)picked.push(o);draw()}})),
+  {text:picked.length?"Done":skipText,solid:true,fn:()=>{const v=picked.length?picked.join(", "):skipText;bubble(v,"me");done(picked.slice(),v)}}]);
+ draw();
+}
+function colorChips(done,extra){setChips([...Object.keys(COLORS).map(c=>({text:c,swatch:COLORS[c],next:()=>done(c)})),...(extra||[])])}
 
 /* dates */
 function addDays(n){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d}
 const fmt=d=>d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 
-/* flow */
 const flow={
  start(){say("Hi! I'm the North Avenue Bakery cake assistant. I'll ask a few quick questions so our bakers can quote your cake.\n\nWhat's the occasion?",()=>{
   const next=v=>{ans.occasion=v;flow.date()};
@@ -182,26 +194,29 @@ const flow={
    const next=v=>{ans.date=v;flow.servings()};
    const days=[0,1,2,3,4].map(i=>addDays(LEAD+i));
    setChips([...days.map(d=>({text:fmt(d),next})),{text:"Pick another date",solid:true,fn:()=>{
-     showInput({type:"date",min:iso(days[0]),focus:true},v=>{const d=new Date(v+"T12:00:00");if(d<days[0]){bubble(v,"me");say(`We need at least ${LEAD} days' notice. The earliest we can do is ${fmt(days[0])}.`,flow.dateRetry);return}reply(d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}),next)});
+     showInput({type:"date",min:iso(days[0]),focus:true},v=>{const d=new Date(v+"T12:00:00");if(d<days[0]){bubble(v,"me");say(`We need at least ${LEAD} days' notice. The earliest we can do is ${fmt(days[0])}.`,flow.date);return}reply(d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}),next)});
      try{inp.showPicker()}catch(e){}
    }},{text:"Not sure yet",next}]);
   });
  },
- dateRetry(){flow.date()},
  servings(){say("About how many people should it serve?",()=>{
-  const next=v=>{ans.servings=v;flow.flavor()};
+  const next=v=>{ans.servings=v;flow.cake()};
   setChips(["10 or fewer","About 15","About 20","About 30","40 or more","Not sure"].map(t=>({text:t,next})));
  })},
- flavor(){say("What flavor would you like? Tap one, or type your own.",()=>{
-  const next=v=>{ans.flavor=v;flow.photos()};
-  setChips(FLAVORS.map(t=>({text:t,next})));
-  showInput({placeholder:"e.g. chocolate with strawberry filling"},v=>{reply(v);next(v)});
+ cake(){say("Let's start inside. What cake flavor? Pick up to 2 if you'd like different layers.",()=>{
+  multi(Object.keys(FLAVORS),2,FLAVORS,(p,v)=>{pal.layers=p;ans.cake=v;flow.filling()},"Bakery's choice");
+ })},
+ filling(){say("Any filling between the layers? Pick up to 2.",()=>{
+  multi(Object.keys(FILLINGS).filter(f=>f!=="No filling"),2,FILLINGS,(p,v)=>{pal.fill=p;ans.filling=p.length?v:"No filling";flow.frosting()},"No filling");
+ })},
+ frosting(){say("And the frosting on the outside?",()=>{
+  setChips(FROSTINGS.map(t=>({text:t,next:v=>{ans.frosting=v;pal.frostType=v;flow.photos()}})));
  })},
  photos(){say("Now the fun part! Upload a photo of a cake you love, and our bakers will make something based on it.\n\nNo photo? You can describe it instead.",()=>{
   setChips([{text:"Upload photos",solid:true,upload:true},{text:"Describe it instead",fn:()=>{bubble("I'll describe it","me");flow.describe()}}]);
  })},
  describe(){say("Tell us what you have in mind: theme, tiers, decorations, anything that helps.",()=>{
-  showInput({placeholder:"e.g. two tiers, fresh flowers, gold drip",focus:true},v=>{reply(v);ans.design=v;ans.photos="None";flow.colors()});
+  showInput({placeholder:"e.g. two tiers, fresh flowers, gold drip",focus:true},v=>{reply(v);ans.design=v;ans.photos="None";flow.mainColor()});
  })},
  morePhotos(){
   const left=MAXP-photos.length;
@@ -210,29 +225,30 @@ const flow={
    setChips(left>0?[{text:"Add more",upload:true},done]:[done]);
   });
  },
- changes(){say("Anything you'd like different from the photo? Colors, size, decorations?",()=>{
-  setChips([{text:"Keep it like the photo",next:v=>{ans.design="Like the photo";flow.colors()}}]);
-  showInput({placeholder:"e.g. same cake but in blue"},v=>{reply(v);ans.design=v;flow.colors()});
+ changes(){say("Anything you'd like different from the photo? Size, decorations, theme?",()=>{
+  setChips([{text:"Keep it like the photo",next:()=>{ans.design="Like the photo";flow.mainColor()}}]);
+  showInput({placeholder:"e.g. same cake but two tiers"},v=>{reply(v);ans.design=v;flow.mainColor()});
  })},
- colors(){say("Pick up to 3 colors for the cake. Tap Done when you're set.",()=>{
-  colors=[];const draw=()=>setChips([...Object.keys(COLORS).map(c=>({text:c,pressed:colors.includes(c),fn:()=>{const i=colors.indexOf(c);if(i>-1)colors.splice(i,1);else if(colors.length<3)colors.push(c);draw()}})),
-   {text:colors.length?"Done":"Skip",solid:true,fn:()=>{ans.colors=colors.length?colors.join(", "):"Bakery's choice";bubble(ans.colors,"me");flow.writing()}}]);
-  draw();
+ mainColor(){say("Now the colors. What color should the main frosting be?",()=>{
+  colorChips(c=>{ans.mainColor=c;pal.main=COLORS[c];flow.accentColor()},[{text:"Same as the photo",next:()=>{ans.mainColor="Same as the photo";flow.accentColor()}}]);
+ })},
+ accentColor(){say("What color for the decorations, like borders, drips and trim? Pick up to 2.",()=>{
+  multi(Object.keys(COLORS),2,COLORS,(p,v)=>{pal.acc=p.map(c=>COLORS[c]);ans.accentColor=p.length?v:"Bakery's choice";flow.writing()},"Bakery's choice");
  })},
  writing(){say("What should it say on the cake?",()=>{
-  setChips([{text:"No writing",next:v=>{ans.writing=v;flow.budget()}}]);
-  showInput({placeholder:"e.g. Happy 30th Maria!"},v=>{reply(v);ans.writing=v;flow.budget()});
+  setChips([{text:"No writing",next:()=>{ans.writing="No writing";flow.budget()}}]);
+  showInput({placeholder:"e.g. Happy 30th Maria!"},v=>{reply(v);ans.writing=v;flow.writingColor()});
+ })},
+ writingColor(){say("What color should the writing be?",()=>{
+  colorChips(c=>{ans.writingColor=c;pal.text=COLORS[c];flow.budget()},[{text:"Bakery's choice",next:()=>{ans.writingColor="Bakery's choice";flow.budget()}}]);
  })},
  budget(){say("Do you have a budget in mind?",()=>{
   const next=v=>{ans.budget=v;flow.name()};
   setChips(["Under $50","$50 to $100","$100 to $200","$200 or more","Not sure"].map(t=>({text:t,next})));
  })},
  name(){say("Almost done! What's your name?",()=>showInput({auto:"name"},v=>{reply(v);ans.name=v;flow.phone()}))},
- phone(){say("And the best number to text your quote to?",()=>showInput({type:"tel",auto:"tel"},v=>{
-  reply(v);if(v.replace(/\D/g,"").length<10){say("That number looks short. Could you double check it?",flow.phoneAgain);return}
-  ans.phone=v;finish();
- }))},
- phoneAgain(){showInput({type:"tel",auto:"tel",focus:true},v=>{reply(v);if(v.replace(/\D/g,"").length<10){say("Still looks short. Please include the area code.",flow.phoneAgain);return}ans.phone=v;finish()})}
+ phone(){say("And the best number to text your quote to?",flow.phoneIn)},
+ phoneIn(){showInput({type:"tel",auto:"tel"},v=>{reply(v);if(v.replace(/\D/g,"").length<10){say("That number looks short. Please include the area code.",flow.phoneIn);return}ans.phone=v;finish()})}
 };
 
 file.addEventListener("change",()=>{
@@ -248,26 +264,37 @@ function lum(h){const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&2
 function shade(h,a){const n=parseInt(h.slice(1),16);const f=c=>Math.max(0,Math.min(255,Math.round(c*a)));return"#"+[n>>16,n>>8&255,n&255].map(f).map(x=>x.toString(16).padStart(2,"0")).join("")}
 function esc(t){return t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function sketch(){
- const cs=colors.map(c=>COLORS[c]);const base=cs[0]||"#F4ECDA",acc=cs[1]||(cs[0]?shade(cs[0],.8):"#D4AC55"),acc2=cs[2]||acc;
+ const base=pal.main||(pal.frostType==="Chocolate ganache"?"#5A3726":"#F4ECDA");
+ const accs=(pal.acc&&pal.acc.length?pal.acc:[lum(base)>.75?"#D4AC55":"#FFFFFF"]);const a1=accs[0],a2=accs[1]||accs[0];
+ const line=shade(base,.8);
  const sv=ans.servings||"";const tiers=/40/.test(sv)?3:/30|20/.test(sv)?2:1;
- const W=[224,152,94],H=[64,56,48];const cx=160;let y=236,out="",tops=[];
- out+=`<ellipse cx="${cx}" cy="${y+6}" rx="132" ry="16" fill="#E9E1D5"/><ellipse cx="${cx}" cy="${y+2}" rx="124" ry="12" fill="#fff" stroke="#E2D8C8"/>`;
- for(let i=0;i<tiers;i++){const w=W[i+(3-tiers>0&&tiers<3?0:0)],h=H[i],x=cx-w/2,top=y-h;const fill=i%2?shade(base,.96):base;
-  out+=`<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${fill}" stroke="${shade(base,.82)}"/>`+
-   `<ellipse cx="${cx}" cy="${y}" rx="${w/2}" ry="9" fill="${fill}" stroke="${shade(base,.82)}"/>`+
-   `<rect x="${x+1}" y="${top}" width="${w-2}" height="${h-1}" fill="${fill}"/>`;
-  let drip="";const n=Math.round(w/18);for(let k=0;k<n;k++){const dx=x+k*(w/n),dw=w/n,dh=6+((k*7)%3)*5;drip+=`M${dx} ${top} h${dw} v${dh/2} q${-dw/2} ${dh} ${-dw} 0 z`}
-  out+=`<path d="${drip}" fill="${acc}"/>`;
-  for(let k=0;k<=Math.floor(w/11);k++)out+=`<circle cx="${x+5+k*11}" cy="${y-2}" r="3.6" fill="${acc2}"/>`;
-  out+=`<ellipse cx="${cx}" cy="${top}" rx="${w/2}" ry="9" fill="${shade(fill,1.03)}" stroke="${shade(base,.82)}"/>`;
-  tops.push({top,w,h});y=top;}
+ const W=[200,142,92],H=[74,62,52];const cx=150;let y=250,o="",tops=[];
+ o+=`<ellipse cx="${cx+20}" cy="${y+8}" rx="150" ry="18" fill="#E9E1D5"/><ellipse cx="${cx+20}" cy="${y+3}" rx="142" ry="14" fill="#fff" stroke="#E2D8C8"/>`;
+ for(let i=0;i<tiers;i++){const w=W[i],h=H[i],x=cx-w/2,top=y-h;
+  o+=`<path d="M${x} ${top} V${y} A${w/2} 10 0 0 0 ${x+w} ${y} V${top}Z" fill="${base}" stroke="${line}"/>`;
+  o+=`<path d="M${x} ${top} V${y} A${w/2} 10 0 0 0 ${x+12} ${y+6} V${top+6}Z" fill="${shade(base,.94)}"/>`;
+  let d="";const n=Math.max(6,Math.round(w/16));for(let k=0;k<n;k++){const dx=x+k*(w/n),dw=w/n,dh=8+((k*5)%3)*6;d+=`M${dx} ${top+4} h${dw} v${dh*.45} q0 ${dh*.55} ${-dw/2} ${dh*.55} q${-dw/2} 0 ${-dw/2} ${-dh*.55}z`}
+  o+=`<path d="${d}" fill="${a1}"/>`;
+  const nb=Math.floor(w/10);for(let k=0;k<=nb;k++){const bx=x+k*(w/nb),by=y+Math.sin(Math.PI*k/nb)*9-2;o+=`<circle cx="${bx}" cy="${by}" r="4" fill="${a2}" stroke="${shade(a2,.85)}" stroke-width=".8"/>`}
+  o+=`<ellipse cx="${cx}" cy="${top+4}" rx="${w/2}" ry="10" fill="${a1}"/><ellipse cx="${cx}" cy="${top}" rx="${w/2}" ry="10" fill="${shade(base,1.04)}" stroke="${line}"/>`;
+  tops.push({top,w,h,y});y=top;}
+ /* writing */
  const b=tops[0],tw=(ans.writing&&ans.writing!=="No writing")?ans.writing.slice(0,26):"";
- if(tw){const fs=Math.max(11,Math.min(20,(b.w-24)/(tw.length*.52)));out+=`<text x="${cx}" y="${b.top+b.h/2+fs/2.6}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="${fs}" fill="${lum(base)>.6?"#4A3426":"#FFFFFF"}">${esc(tw)}</text>`}
- const t=tops[tops.length-1],ty=t.top,oc=(ans.occasion||"").toLowerCase();
- if(/birthday|anniversary/.test(oc)){[-24,0,24].forEach((d,i)=>{out+=`<rect x="${cx+d-3}" y="${ty-34}" width="6" height="30" rx="2" fill="${lum(acc)>.9?"#D4AC55":acc}" stroke="${shade(lum(acc)>.9?"#D4AC55":acc,.8)}"/><path d="M${cx+d} ${ty-48} q6 8 0 13 q-6 -5 0 -13z" fill="#F5A524"/>`})}
- else if(/graduation/.test(oc)){out+=`<path d="M${cx-30} ${ty-22} L${cx} ${ty-36} L${cx+30} ${ty-22} L${cx} ${ty-8}z" fill="#2E2E2E"/><rect x="${cx-14}" y="${ty-18}" width="28" height="12" fill="#2E2E2E"/><path d="M${cx} ${ty-22} L${cx+22} ${ty-14} v12" stroke="${acc}" stroke-width="2.5" fill="none"/>`}
- else{[[-26,-8],[0,-16],[26,-8],[-12,-4],[13,-4]].forEach(([d,u],i)=>{const c=i%2?acc:acc2;out+=`<circle cx="${cx+d}" cy="${ty+u}" r="9" fill="${c}"/><circle cx="${cx+d}" cy="${ty+u}" r="3.5" fill="#fff" opacity=".8"/>`})}
- return `<svg viewBox="0 0 320 260" role="img" aria-label="Sketch of your cake">${out}</svg>`;
+ if(tw){const fs=Math.max(11,Math.min(21,(b.w-28)/(tw.length*.5)));const tc=pal.text||(lum(base)>.6?"#4A3426":"#FFFFFF");
+  o+=`<text x="${cx}" y="${b.top+b.h*.62}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="700" font-size="${fs}" fill="${tc}" stroke="${lum(tc)>.6?"#00000033":"#FFFFFF66"}" stroke-width=".4">${esc(tw)}</text>`}
+ /* topper */
+ const t=tops[tops.length-1],ty=t.top,oc=(ans.occasion||"").toLowerCase();let minY=ty-60;
+ if(/birthday|anniversary/.test(oc)){const cc=lum(a1)>.9?"#D4AC55":a1;[-22,0,22].forEach(dx=>{o+=`<rect x="${cx+dx-3.5}" y="${ty-36}" width="7" height="34" rx="2" fill="${cc}" stroke="${shade(cc,.8)}"/><path d="M${cx+dx} ${ty-52} q7 9 0 14 q-7 -5 0 -14z" fill="#F5A524"/>`})}
+ else if(/graduation/.test(oc)){o+=`<path d="M${cx-34} ${ty-26} L${cx} ${ty-42} L${cx+34} ${ty-26} L${cx} ${ty-10}z" fill="#2E2E2E"/><rect x="${cx-16}" y="${ty-22}" width="32" height="14" fill="#2E2E2E"/><path d="M${cx} ${ty-26} L${cx+24} ${ty-16} v14" stroke="${a1}" stroke-width="3" fill="none"/>`}
+ else{[[-28,-6],[0,-14],[28,-6],[-14,-2],[14,-2]].forEach(([dx,u],i)=>{const c=i%2?a2:a1;o+=`<circle cx="${cx+dx}" cy="${ty+u}" r="10" fill="${c}" stroke="${shade(c,.85)}"/><circle cx="${cx+dx}" cy="${ty+u}" r="4" fill="#fff" opacity=".85"/>`})}
+ /* slice showing the inside */
+ const lay=(pal.layers&&pal.layers.length?pal.layers:["Vanilla"]).map(f=>FLAVORS[f]);const fills=(pal.fill||[]).map(f=>FILLINGS[f]).filter(Boolean);
+ const sx=258,sw=46,sh=Math.min(96,tops[0].h+10),sy=250-sh;let sl=`<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="3" fill="${base}" stroke="${line}"/>`;
+ const nL=3,gap=fills.length?6:0,inner=sh-10,lh=(inner-gap*(nL-1))/nL;let yy=sy+6;
+ for(let i=0;i<nL;i++){sl+=`<rect x="${sx+5}" y="${yy}" width="${sw-10}" height="${lh}" fill="${lay[i%lay.length]}"/>`;yy+=lh;if(i<nL-1&&gap){sl+=`<rect x="${sx+5}" y="${yy}" width="${sw-10}" height="${gap}" fill="${fills[i%fills.length]}"/>`;yy+=gap}}
+ sl+=`<path d="M${sx-4} ${sy+sh+2} h${sw+8}" stroke="#E2D8C8" stroke-width="2"/>`;
+ o+=sl;
+ return `<svg viewBox="-8 ${minY} 336 ${290-minY}" role="img" aria-label="Sketch of your cake with a slice showing the inside">${o}</svg>`;
 }
 
 function finish(){
@@ -275,14 +302,14 @@ function finish(){
  say(`Thanks, ${ans.name.split(" ")[0]}! Here's a quick sketch from your choices and your full request. Our bakers will use your photos for the real thing and text you a quote.`,()=>{
   const c=document.createElement("div");c.className="sum";
   c.innerHTML=`<h3>Your cake request</h3><div class="sub">Preview of what the bakery receives</div>
-  <div class="sketch">${sketch()}<span>Rough sketch based on your answers</span></div><dl></dl><div class="ph"></div>
+  <div class="sketch">${sketch()}<span>Rough sketch. The slice on the right shows the inside.</span></div><dl></dl><div class="ph"></div>
   <p>In the live version this goes straight to the bakery by email and text alert, photos included, and they reply with a quote.</p>
   <div class="acts"><button type="button" id="again">Start over</button><a href="custom-cake-plan.html">How it would work</a></div>`;
   const dl=c.querySelector("dl");
-  [["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Flavor","flavor"],["Photos","photos"],["Design","design"],["Colors","colors"],["Writing","writing"],["Budget","budget"],["Name","name"],["Phone","phone"]].forEach(([l,k])=>{if(!ans[k])return;const dt=document.createElement("dt");dt.textContent=l;const dd=document.createElement("dd");dd.textContent=ans[k];dl.append(dt,dd)});
+  [["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Cake","cake"],["Filling","filling"],["Frosting","frosting"],["Photos","photos"],["Design","design"],["Main color","mainColor"],["Decorations","accentColor"],["Writing","writing"],["Writing color","writingColor"],["Budget","budget"],["Name","name"],["Phone","phone"]].forEach(([l,k])=>{if(!ans[k])return;const dt=document.createElement("dt");dt.textContent=l;const dd=document.createElement("dd");dd.textContent=ans[k];dl.append(dt,dd)});
   const ph=c.querySelector(".ph");photos.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="";ph.appendChild(i)});
   log.appendChild(c);scroll();
-  c.querySelector("#again").onclick=()=>{photos.forEach(u=>URL.revokeObjectURL(u));ans={};photos=[];colors=[];log.innerHTML="";flow.start()};
+  c.querySelector("#again").onclick=()=>{photos.forEach(u=>URL.revokeObjectURL(u));ans={};photos=[];pal={};log.innerHTML="";flow.start()};
  });
 }
 flow.start();
