@@ -46,6 +46,7 @@ form .btn{grid-column:1/-1;margin-top:6px}
 .pill{align-self:start;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--accent-light);color:var(--accent);white-space:nowrap}
 .pill.ok{background:var(--sage-light);color:var(--olive)}
 .note{font-size:13px;color:var(--text-light);line-height:1.55;margin-top:16px;padding:12px 14px;border:1px dashed var(--border);border-radius:12px}
+.em .row{margin-top:8px}.em input{flex:1;min-width:200px}.em .st{font-size:13px;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media(max-width:900px){main{grid-template-columns:1fr}header{padding:10px 16px}}
@@ -58,7 +59,7 @@ form .btn{grid-column:1/-1;margin-top:6px}
 <main>
   <section class="card">
     <h1>Take a phone order</h1>
-    <p class="sub">Type it in while you're on the phone. When you save, you get a text to send the customer so they can add their photos to this order.</p>
+    <p class="sub">Type it in while you're on the phone. When you save, email or text the customer one link to see the order, add photos and pay.</p>
     <form id="f" autocomplete="off">
       <label class="full">Customer name<input name="name" required placeholder="Jesus Perez"></label>
       <label>Phone<input name="phone" required inputmode="tel" placeholder="201-850-7249"></label>
@@ -79,9 +80,9 @@ form .btn{grid-column:1/-1;margin-top:6px}
       <button class="btn" type="submit">Save order</button>
     </form>
     <div class="sent" id="sent">
-      <p><b>Saved.</b> Send this to the customer so they can add their photos:</p>
+      <p><b>Saved.</b> Send this to the customer. One link to add photos and pay:</p>
       <div class="msgbox" id="msg"></div>
-      <div class="row"><a class="btn sm" id="sms" href="#">Text it</a><button class="btn sm ghost" type="button" id="copy">Copy</button><a class="btn sm ghost" id="open" href="#" target="_blank">See what they see</a></div>
+      <div class="row"><button class="btn sm" type="button" id="emailNew">Email it</button><a class="btn sm ghost" id="sms" href="#">Text it</a><button class="btn sm ghost" type="button" id="copy">Copy</button><a class="btn sm ghost" id="open" href="#" target="_blank">See what they see</a></div><div class="em" id="emNew"></div>
     </div>
   </section>
 
@@ -99,20 +100,29 @@ const $=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmtPhone=d=>d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:d;
 const linkFor=o=>location.origin+(o.packed?"/cake?d="+packOrder(o):"/cake?o="+o.id);
-const textFor=o=>`Hi ${o.name.split(" ")[0]}, it's North Avenue Bakery! Here's the link to add photos to your cake order for ${o.date}: ${linkFor(o)}`;
+const textFor=o=>`Hi ${o.name.split(" ")[0]}, it's North Avenue Bakery! Here's your cake order for ${o.date}. Add photos and pay here: ${linkFor(o)}`;
 const smsHref=o=>`sms:+1${o.phone}${/iPhone|iPad|Mac/.test(navigator.userAgent)?"&":"?"}body=${encodeURIComponent(textFor(o))}`;
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
 function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied"),()=>prompt("Copy this:",t))}
 
+/* email the order link from the shop: no one's cell phone involved */
+function emailBox(box,o){box.innerHTML=`<form class="row"><input type="email" required placeholder="Customer email" value="${esc(/example\.com$/.test(o.email)?"":o.email)}"><button class="btn sm" type="submit">Send</button></form><div class="st"></div>`;
+ const f=box.querySelector("form"),st=box.querySelector(".st");f.querySelector("input").focus();
+ f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector("button");b.disabled=true;b.textContent="Sending…";
+  try{const r=await fetch("/api/send-link",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({to:f.querySelector("input").value,name:o.name,link:linkFor(o),date:o.date,id:o.id})});const j=await r.json().catch(()=>({}));
+   if(r.ok){st.textContent="Sent! They'll get a button to open their order.";st.style.color="var(--olive)";b.textContent="Sent";return}
+   st.textContent=j.error||"Couldn't send";}catch(err){st.textContent="Couldn't send"}
+  st.style.color="var(--accent)";b.disabled=false;b.textContent="Send"}}
 function render(){
   const all=staffOrders().slice().reverse().concat(DEMO_ORDERS);
   $("list").innerHTML=all.map((o,i)=>`<div class="o">
     <div><h3>${esc(o.name)}<span class="id">${esc(o.id)}</span></h3><div class="meta">${esc(fmtPhone(o.phone))} · ${esc(o.date)}, ${esc(o.time)} · ${esc(o.taken)}</div></div>
     <span class="pill${o.photos?" ok":""}">${o.photos?o.photos+" photos in":"Waiting on photos"}</span>
     <div class="what">${esc([o.servings+" servings",o.shape,o.cake+" with "+o.filling,o.frosting,o.colors].filter(Boolean).join(" · "))}${o.writing?`<br>Writing: “${esc(o.writing)}”`:""}${o.notes?`<br><span style="color:var(--text-light)">${esc(o.notes)}</span>`:""}<br><b>$${esc(o.price||"?")}</b> · ${esc(o.paid)}</div>
-    <div class="acts row"><a class="btn sm" href="${esc(smsHref(o))}">Text photo link</a><button class="btn sm ghost" type="button" data-i="${i}">Copy text</button><a class="btn sm ghost" href="${esc(linkFor(o))}" target="_blank">Open link</a></div>
+    <div class="acts row"><button class="btn sm" type="button" data-e="${i}">Email link</button><a class="btn sm ghost" href="${esc(smsHref(o))}">Text link</a><button class="btn sm ghost" type="button" data-i="${i}">Copy text</button><a class="btn sm ghost" href="${esc(linkFor(o))}" target="_blank">Open link</a></div><div class="em" id="em${i}"></div>
   </div>`).join("");
   $("list").querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>copy(textFor(all[+b.dataset.i])));
+  $("list").querySelectorAll("button[data-e]").forEach(b=>b.onclick=()=>emailBox($("em"+b.dataset.e),all[+b.dataset.e]));
 }
 
 const f=$("f");
@@ -125,7 +135,7 @@ f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));
     time:((h%12)||12)+":"+String(m).padStart(2,"0")+(h<12?" AM":" PM"),servings:v.servings,cake:v.cake,filling:v.filling,
     frosting:v.frosting,shape:v.shape,colors:v.colors.trim(),writing:v.writing.trim(),notes:v.notes.trim(),price:v.price.replace(/[^\d.]/g,""),paid:v.paid,photos:0,packed:true};
   try{localStorage.setItem("nabStaffOrders",JSON.stringify(staffOrders().concat(o)))}catch(e){}
-  $("msg").textContent=textFor(o);$("sms").href=smsHref(o);$("open").href=linkFor(o);$("copy").onclick=()=>copy(textFor(o));
+  $("msg").textContent=textFor(o);$("sms").href=smsHref(o);$("open").href=linkFor(o);$("copy").onclick=()=>copy(textFor(o));$("emailNew").onclick=()=>emailBox($("emNew"),o);
   $("sent").classList.add("on");$("sent").scrollIntoView({behavior:"smooth",block:"nearest"});render();f.reset();f.date.value=v.date;
 };
 render();

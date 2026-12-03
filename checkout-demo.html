@@ -49,12 +49,12 @@ else{
   ${o.lines.map(([l,v])=>`<div class="l"><span>${esc(l)}</span><span>${money(v)}</span></div>`).join("")}
   <div class="l tot"><span>Cake total</span><span>${money(o.total)}</span></div>
   <div class="due"><span>${esc(o.kind)} due now</span><b>${money(o.amount)}</b></div>
-  ${o.amount<o.total?`<p class="note" style="margin-top:8px">Remaining ${money(o.total-o.amount)} is paid at pickup.</p>`:""}</div>
+  ${o.amount+(o.prepaid||0)<o.total?`<p class="note" style="margin-top:8px">Remaining ${money(o.total-o.amount)} is paid at pickup.</p>`:""}</div>
   <div class="card"><p class="note">In the live version, this button opens Clover's secure payment page. The money goes straight into North Avenue Bakery's Clover account, and the order shows up with the cake details.</p></div>
   <button type="button" id="pay">Simulate payment of ${money(o.amount)}</button>`;
  $("pay").onclick=()=>{app.innerHTML=`<div class="card done"><div class="ok">✓</div><h1>You're all set!</h1>
   <p class="note">${esc((o.name||"").split(" ")[0])}, your cake is booked${o.date&&o.date!=="Not sure yet"?" for <b>"+esc(o.date)+"</b>":""}. A receipt is on its way to ${esc(o.email||"your email")}.</p>
-  <ol class="steps"><li>The bakery gets your order and photos right away.</li><li>If anything needs a tweak, they'll email you.</li><li>${o.amount<o.total?"Pay the remaining "+money(o.total-o.amount)+" at pickup.":"Just pick it up, it's paid for."}</li></ol></div>`;window.scrollTo(0,0)};
+  <ol class="steps"><li>The bakery gets your order and photos right away.</li><li>If anything needs a tweak, they'll email you.</li><li>${o.amount+(o.prepaid||0)<o.total?"Pay the remaining "+money(o.total-o.amount-(o.prepaid||0))+" at pickup.":"Just pick it up, it's paid for."}</li></ol></div>`;window.scrollTo(0,0)};
 }
 }
 </script>

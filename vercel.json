@@ -46,6 +46,9 @@
     },
     "api/cake-request.js": {
       "maxDuration": 20
+    },
+    "api/send-link.js": {
+      "maxDuration": 15
     }
   }
 }

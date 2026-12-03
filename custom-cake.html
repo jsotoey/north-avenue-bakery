@@ -236,6 +236,18 @@ function photoChips(){setChips([{text:"Upload a photo",solid:true,upload:true},{
 
 const ex={};
 function fmtPhone(d){d=String(d||"");return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:d}
+/* what's still owed on a phone order: nothing, a deposit-or-full choice, or the balance after a deposit */
+function dueOf(o){const price=parseFloat(o.price)||0;if(!price||/full/i.test(o.paid))return null;
+ if(/deposit/i.test(o.paid)){const m=/\$([\d.]+)/.exec(o.paid);const dep=m?parseFloat(m[1]):price/2;return{deposit:dep,balance:price-dep}}
+ return{price}}
+function payCard(o){const d=dueOf(o),price=parseFloat(o.price);clear();const c=document.createElement("div");c.className="sum";
+ c.innerHTML=`<div class="quote"><h4>${d.deposit?"Balance due":"Your price"}</h4><div class="ql"><span>${esc(o.servings+" servings, "+o.cake)}</span><span>${money(price)}</span></div>${d.deposit?`<div class="ql"><span>Deposit already paid</span><span>−${money(d.deposit)}</span></div><div class="ql tot"><span>Balance</span><span>${money(d.balance)}</span></div>`:`<div class="ql tot"><span>Total</span><span>${money(price)}</span></div>`}</div><div class="btns"></div>`;
+ const bt=c.querySelector(".btns"),go=(amount,kind)=>{try{sessionStorage.setItem("cakeOrder",JSON.stringify({amount,kind,total:price,prepaid:d.deposit||0,lines:[[o.servings+" servings, "+o.cake+" ("+o.id+")",price]].concat(d.deposit?[["Deposit already paid",d.deposit]]:[]),date:o.date,name:o.name,email:o.email,photo:photos[0]||null}))}catch(e){}location.href="checkout-demo.html"};
+ const mk=(t,cls,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=t;if(cls)b.className=cls;b.onclick=fn;bt.appendChild(b)};
+ if(d.deposit)mk(`Pay ${money(d.balance)} balance now`,"solid",()=>go(d.balance,"Balance"));
+ else{mk(`Pay ${money(price)} now`,"solid",()=>go(price,"Paid in full"));mk(`Pay ${money(price/2)} deposit`,"",()=>go(price/2,"50% deposit"))}
+ mk("I'll pay at pickup","link",()=>{bubble("I'll pay at pickup","me");say("No problem, you can pay when you pick it up. See you soon!")});
+ log.appendChild(c);scroll()}
 function orderCard(o){const c=document.createElement("div");c.className="sum";
  const rows=[["Order",o.id],["Pickup",o.date+", "+o.time],["Servings",o.servings],["Cake",o.cake],["Filling",o.filling],["Frosting",o.frosting],["Shape",o.shape],["Colors",o.colors],["Writing",o.writing?"“"+o.writing+"”":""],["Notes",o.notes],["Price","$"+o.price+" · "+o.paid]].filter(r=>r[1]);
  c.innerHTML=`<h3>${esc(o.name)}</h3><div class="sub">${esc(o.taken)}</div><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;log.appendChild(c);scroll()}
@@ -258,7 +270,7 @@ const flow={
  lookup(){say("No problem. What phone number or email is on your order?",()=>input({placeholder:"Phone number or email",auto:"tel",focus:true},v=>{
   const o=findDemoOrder(v);if(o){ex.order=o;return say(`Found it, ${o.name.split(" ")[0]}! Here's what we took down.`,()=>{orderCard(o);flow.exAsk()})}
   say("Hmm, we couldn't find an order with that. Want to try again, or send your photos and we'll match them up?",()=>setChips([{text:"Try again",next:()=>flow.lookup()},{text:"Send photos anyway",next:()=>flow.exName()},{text:"Start a new order",next:()=>flow.newStart()}]))}))},
- exAsk(){afterPhotos=flow.exNote;setChips([{text:"Upload photos",solid:true,upload:true}]);
+ exAsk(){afterPhotos=flow.exNote;setChips([{text:"Upload photos",solid:true,upload:true}].concat(ex.order&&dueOf(ex.order)?[{text:"No photos, just pay",next:()=>flow.exPay()}]:[]));
   setActs([{text:"Something's not right",next:()=>say("Sorry about that! Tell us what to fix and we'll update the order.",()=>input({placeholder:"e.g. Pickup is at 1pm, not 11am",focus:true},v=>{ex.fix=v;say("Got it, we'll fix that. Now add your photos.",()=>flow.exAsk())}))}],"Is this right?")},
  exName(){say("What's the name on the order?",()=>input({placeholder:"Full name",auto:"name",focus:true},v=>{ex.name=v;
   say("And the best phone number or email to reach you?",()=>input({placeholder:"Phone or email",auto:"tel"},c=>{ex.contact=c;afterPhotos=flow.exNote;
@@ -266,6 +278,7 @@ const flow={
  exNote(){say(`Got ${photos.length} photo${photos.length>1?"s":""}. Anything else the bakers should know?`,()=>{
   setChips([{text:"No, that's it",solid:true,next:()=>flow.exSend()}]);if(photos.length<MAXP)setActs([{text:"Add another photo",upload:true}]);
   input({placeholder:"e.g. Make the gold a little lighter"},v=>{ex.note=v;flow.exSend()})})},
+ exPay(){const o=ex.order,d=dueOf(o);say(d.deposit?`Your balance is ${money(d.balance)}. Pay now or at pickup, whatever's easier.`:`Your cake is ${money(o.price)}. Pay now to lock in your date.`,()=>payCard(o))},
  async exSend(){clear();const o=ex.order;
   const answers=o?{"Order":o.id,"Name":o.name,"Phone":fmtPhone(o.phone),"Email":o.email,"Needed by":o.date+", "+o.time,"Taken":o.taken,"Servings":o.servings,"Cake":o.cake,"Filling":o.filling,"Frosting":o.frosting,"Shape":o.shape,"Colors":o.colors,"Writing":o.writing,"Order notes":o.notes,"Price":"$"+o.price,"Payment":o.paid}:{"Order":"Not found, please match","Name":ex.name,"Contact":ex.contact};
   if(ex.fix)answers["Customer says to fix"]=ex.fix;if(ex.note)answers["Customer note"]=ex.note;answers["Photos"]=photos.length+" attached";
@@ -273,7 +286,8 @@ const flow={
   let ok=false;try{const r=await fetch("/api/cake-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"existing",orderId:o?o.id:"",answers,name:o?o.name:ex.name,email,photos})});ok=r.ok}catch(e){}
   const c=document.createElement("div");c.className="sum";
   c.innerHTML=`<h3>Photos added</h3><div class="sub">${o?"Attached to order "+esc(o.id)+" for "+esc(o.date):"Sent to the bakery. They'll match them to your order."}</div><div class="ph"></div><p style="font-size:13.5px;margin-top:12px;color:var(--text-light)">${ok?"The bakery has them now. If anything needs to change, they'll reach out.":"Preview mode: in the live version these go straight to the bakery."} Need to add more? Just open this link again.</p>`;
-  const ph=c.querySelector(".ph");photos.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="";ph.appendChild(i)});log.appendChild(c);scroll()},
+  const ph=c.querySelector(".ph");photos.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="";ph.appendChild(i)});log.appendChild(c);scroll();
+  if(o&&dueOf(o))setTimeout(()=>flow.exPay(),900)},
  changes(){afterPhotos=()=>say(`Got ${photos.length} photos. What would you like changed?`,flow.changesAsk);
   say("Love it! Tell us in one line what to change, or keep it exactly like the photo.",flow.changesAsk)},
  changesAsk(){setChips([{text:"Exactly like the photo",next:v=>{ans.changes=v;update();flow.date()}}]);

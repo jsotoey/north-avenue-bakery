@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
 
   const ip = (req.headers["x-forwarded-for"] || "").split(",")[0] || "x";
   const now = Date.now(), recent = (hits.get(ip) || []).filter(t => now - t < 3600e3);
-  if (recent.length >= 5) return res.status(429).json({ error: "Too many requests, try again later" });
+  if (recent.length >= 25) return res.status(429).json({ error: "Too many requests, try again later" });
   hits.set(ip, [...recent, now]);
 
   const b = req.body || {};
