@@ -49,6 +49,8 @@ module.exports = async (req, res) => {
   const rows = answers.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#6f6f6f;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;font-weight:600">${esc(v)}</td></tr>`).join("");
   const table = `<table style="font:15px Arial,sans-serif;border-collapse:collapse">${rows}</table>`;
   const needed = (answers.find(([k]) => k === "Needed by") || [, ""])[1];
+  const allergy = (answers.find(([k]) => k === "Allergies") || [, ""])[1];
+  const alert = allergy && allergy !== "None" ? `<p style="background:#FDECEC;color:#A12020;padding:10px 14px;border-radius:8px;font-weight:600">Allergies: ${esc(allergy)}</p>` : "";
   const existing = b.kind === "existing";
   const orderId = String(b.orderId || "").slice(0, 20);
   if (existing) {
@@ -70,7 +72,7 @@ module.exports = async (req, res) => {
     await sendMail(key, {
       from, to: to.split(",").map(s => s.trim()), reply_to: email,
       subject: `${paid ? "Paid cake order" : "Cake request: needs a price"}: ${name}${needed ? ", " + needed : ""}`,
-      html: `<div style="font:15px Arial,sans-serif;color:#222"><h2 style="font-weight:600;margin-bottom:4px">${paid ? "New paid cake order" : "New cake request"}</h2><p style="margin-top:0;color:#C87941;font-weight:600">${paid ? "Paid online. Add it to the schedule." : `Needs a price. Reply to ${esc(name.split(" ")[0])} with the price and a payment link.`}</p>${table}${gpt}<p style="color:#6f6f6f">${files.length ? `${files.length} image${files.length > 1 ? "s" : ""} attached${render ? ", including the AI preview" : ""}${diagram ? " and the layer diagram" : ""}.` : "No photos attached."} Reply to this email to answer ${esc(name)} directly.</p></div>`,
+      html: `<div style="font:15px Arial,sans-serif;color:#222"><h2 style="font-weight:600;margin-bottom:4px">${paid ? "New paid cake order" : "New cake request"}</h2><p style="margin-top:0;color:#C87941;font-weight:600">${paid ? "Paid online. Add it to the schedule." : `Needs a price. Reply to ${esc(name.split(" ")[0])} with the price and a payment link.`}</p>${alert}${table}${gpt}<p style="color:#6f6f6f">${files.length ? `${files.length} image${files.length > 1 ? "s" : ""} attached${render ? ", including the AI preview" : ""}${diagram ? " and the layer diagram" : ""}.` : "No photos attached."} Reply to this email to answer ${esc(name)} directly.</p></div>`,
       attachments: files,
     });
     // The customer copy is best effort: the bakery already has the request.

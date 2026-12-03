@@ -168,14 +168,14 @@ const COLORS={White:"#FFFFFF",Pink:"#F2B3C6",Blue:"#A8CBEA",Navy:"#2F4A7A",Laven
 const FLAVORS={Vanilla:"#F3E3B5",Chocolate:"#6B4330","Tres leches":"#F6EBCF",Strawberry:"#F4B9C4","Red velvet":"#A8323A",Marble:"#CDB28C"};
 const FILLINGS={Strawberry:"#D9475B",Custard:"#F2D277","Chocolate mousse":"#5A3726","Dulce de leche":"#C98A3E",Guava:"#E0707A","Cream cheese":"#FBF7EE"};
 /* SAMPLE prices for the demo. Sam replaces these with real ones. */
-const PRICES={size:{"Up to 10":45,"About 15":60,"About 20":75,"About 30":110},tiers:{2:40,3:90},
+const PRICES={size:{"8 inch, 8 to 10 people":45,"10 inch, 12 to 15 people":60,"12 inch, 18 to 20 people":75,"Half sheet, about 30 people":110},tiers:{2:40,3:90},
  addons:{"Fondant":25,"Edible photo print":15,"Toppers":20,"Fresh flowers":20,"Gold leaf":15,"Drip":10},photoDesign:25,custom:[200,250],deposit:.5};
 const money=n=>"$"+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0));
 function quote(){
  if(!ans.servings)return null;
  const txt=(ans.extras||"")+" "+(ans.changes||"");
  if(!(ans.servings in PRICES.size)||pal.tiers===3||/figur|sculpt|3d|tier.*(3|three)/i.test(txt))return{custom:true};
- const L=[[`Cake for ${ans.servings.toLowerCase()} people`,PRICES.size[ans.servings]]];
+ const L=[[ans.servings,PRICES.size[ans.servings]]];
  if(pal.tiers===2)L.push(["Second tier",PRICES.tiers[2]]);
  if(photos.length)L.push(["Custom design from your photo",PRICES.photoDesign]);
  if(ans.frosting==="Fondant")L.push(["Fondant finish",PRICES.addons.Fondant]);
@@ -304,8 +304,8 @@ const flow={
   const next=v=>{ans.date=v;update();flow.servings()};const days=[0,1,2,3].map(i=>addDays(LEAD+i));
   setChips(days.map(d=>({text:fmt(d),next})));
   setActs([{text:"Other date",fn:()=>{input({type:"date",min:iso(days[0]),focus:true},v=>{const d=new Date(v+"T12:00:00");if(d<days[0]){say(`The earliest we can do is ${fmt(days[0])}.`,flow.date);return}next(fmtLong(v))});try{inp.showPicker()}catch(e){}}},{text:"Not sure yet",next}])})},
- servings(){say("About how many people?",()=>{const next=v=>{ans.servings=v;update();flow.choose()};
-  setChips(["Up to 10","About 15","About 20","About 30","40+"].map(t=>({text:t,next})));setActs([{text:"Not sure",next}])})},
+ servings(){say("What size? Pick by how many people you're feeding.",()=>{const next=v=>{ans.servings=v;update();flow.choose()};
+  setChips(Object.keys(PRICES.size).concat(["Bigger, 40+ people"]).map(t=>({text:t,next})));setActs([{text:"Not sure",next}])})},
  choose(){if(!photos.length)return flow.cake();
   say("Want to pick the flavor, filling and colors, or leave it to our bakers?",()=>{
    setChips([{text:"Leave it to the bakers",next:()=>flow.name()},{text:"Let me choose",solid:true,next:()=>flow.cake()}])})},
@@ -331,11 +331,17 @@ const flow={
  writing(){say("Where should any writing go?",()=>{
   setChips(["On top","On the side","On a topper","No writing"].map(t=>({text:t,next:v=>{ans.writingSpot=v;v==="No writing"?flow.extras():flow.writingText()}})))})},
  writingText(){say("What should it say? Type it exactly how you want it spelled.",()=>{
-  if(ans.changes&&ans.changes!=="Exactly like the photo")setActs([{text:"What I wrote earlier",next:()=>{ans.writingText="See: "+ans.changes;flow.extras()}}]);
-  input({placeholder:"e.g. Happy 12th Birthday Richie!",focus:true},v=>{ans.writingText=v;update();flow.extras()})})},
- extras(){say("Anything else our bakers should know? Allergies, theme, a figure you want on top?",()=>{
+  if(ans.changes&&ans.changes!=="Exactly like the photo")setActs([{text:"What I wrote earlier",next:()=>{ans.writingText="See: "+ans.changes;flow.writingColor()}}]);
+  input({placeholder:"e.g. Happy 12th Birthday Richie!",focus:true},v=>{ans.writingText=v;update();flow.writingColor()})})},
+ writingColor(){say("What color should the writing be? We want to get this exactly right.",()=>{
+  setChips(Object.keys(COLORS).map(c=>({text:c,swatch:COLORS[c],next:()=>{ans.writingColor=c;update();flow.extras()}})));
+  if(photos.length)setActs([{text:"Same as the photo",next:v=>{ans.writingColor=v;update();flow.extras()}}]);
+  input({placeholder:"Or type it, e.g. dark green"},v=>{ans.writingColor=v;update();flow.extras()})})},
+ extras(){say("Any food allergies we need to know about?",()=>{
+  multi(["Tree nuts","Peanuts","Dairy","Eggs","Gluten"],5,null,(p,v)=>{ans.allergies=p.length?v:"None";update();flow.notes()},"No allergies")})},
+ notes(){say("Anything else our bakers should know? A theme, a figure on top?",()=>{
   setActs([{text:"Nothing else",next:()=>flow.name()}]);
-  input({placeholder:"e.g. nut-free please, Cars theme",focus:true},v=>{ans.extras=v;flow.name()})})},
+  input({placeholder:"e.g. Cars theme, red Porsche on top",focus:true},v=>{ans.extras=v;flow.name()})})},
  name(){say("Almost done! What's your name?",()=>input({auto:"name",focus:true},v=>{ans.name=v;flow.email()}))},
  email(){say("What email should we send your quote to?",flow.emailIn)},
  emailIn(){input({type:"email",auto:"email",mode:"email",placeholder:"you@example.com",focus:true},v=>{if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){say("That email doesn't look right. Could you check it?",flow.emailIn);return}ans.email=v;flow.phone()})},
@@ -402,7 +408,7 @@ function svgPng(svg){return new Promise(res=>{const im=new Image();im.onload=()=
 
 /* finish: outside view + inside diagram, optional AI preview, then send */
 const AI=document.body.dataset.ai==="1";
-const LABELS=[["What to change","changes"],["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Cake","cake"],["Filling","filling"],["Frosting","frosting"],["Shape","shape"],["Outside","finish"],["Decorations","decor"],["Main color","mainColor"],["Decoration colors","accentColor"],["Writing goes","writingSpot"],["Writing","writingText"],["Notes","extras"],["Photos","photos"],["Price","price"],["Payment","payment"],["Name","name"],["Email","email"],["Phone","phone"]];
+const LABELS=[["What to change","changes"],["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Cake","cake"],["Filling","filling"],["Frosting","frosting"],["Shape","shape"],["Outside","finish"],["Decorations","decor"],["Main color","mainColor"],["Decoration colors","accentColor"],["Writing goes","writingSpot"],["Writing","writingText"],["Writing color","writingColor"],["Allergies","allergies"],["Notes","extras"],["Photos","photos"],["Price","price"],["Payment","payment"],["Name","name"],["Email","email"],["Phone","phone"]];
 function prompt(){return["A realistic, professional bakery photo of a custom cake on a white cake stand, soft natural light, plain background.",
  photos.length?"Use the reference photo as the design inspiration"+(ans.changes&&ans.changes!=="Exactly like the photo"?" but apply these changes: "+ans.changes+". Replace any name, age or number shown in the reference with the requested ones":", keeping the same design")+".":"Design: "+(ans.changes||"an elegant celebration cake")+".",
  ans.extras?"Also: "+ans.extras+".":"",
@@ -418,7 +424,7 @@ function gptPrompt(){const w=ans.writingText&&!/^See:/.test(ans.writingText)?ans
  ans.occasion?"Occasion: "+ans.occasion+".":"",ans.servings?"Size: serves "+ans.servings+".":"",ans.shape&&ans.shape!=="Like the photo"?"Shape: "+ans.shape+(/2 tiers/.test(ans.shape)?" (two clearly stacked tiers, the top one smaller)":"")+".":"",
  ans.frosting&&ans.frosting!=="Not sure"?"Outside: "+ans.frosting+(ans.finish&&ans.finish!=="Not sure"?", "+ans.finish.toLowerCase():"")+".":"",
  ans.mainColor&&!/Same|choice/.test(ans.mainColor)?"Main color: "+ans.mainColor+".":"",ans.accentColor&&!/Same|choice/.test(ans.accentColor)?"Decoration colors: "+ans.accentColor+".":"",
- ans.decor&&ans.decor!=="None"?"Decorations: "+ans.decor+".":"",w?`Writing ${(ans.writingSpot||"on top").toLowerCase()}, spelled exactly: "${w}".`:"",ans.extras?"Notes: "+ans.extras+".":"",
+ ans.decor&&ans.decor!=="None"?"Decorations: "+ans.decor+".":"",w?`Writing ${(ans.writingSpot||"on top").toLowerCase()}, spelled exactly: "${w}"${ans.writingColor&&!/Same/.test(ans.writingColor)?`, in ${ans.writingColor.toLowerCase()} lettering`:""}.`:"",ans.extras?"Notes: "+ans.extras+".":"",
  "Show the whole cake on a white cake stand with a plain background and soft natural light. One cake only."].filter(Boolean).join(" ")}
 function gptInside(){const lay=pal.layers&&pal.layers.length?pal.layers:[];const fi=pal.fill||[];if(!lay.length&&!fi.length&&!ans.frosting)return"";return["Now show the same cake with one slice cut out and set on a plate in front, so the inside is clearly visible. High resolution, realistic.",lay.length?"Cake layers: "+(lay.length>1?lay[0]+", "+lay[1]+", "+lay[0]+" (alternating)":lay[0]+", three layers")+".":"",fi.length?"Filling between layers: "+fi.join(" and ")+".":"Thin frosting between layers.",ans.frosting&&ans.frosting!=="Not sure"?"Outside coating: "+ans.frosting.toLowerCase()+(ans.mainColor&&!/Same|choice/.test(ans.mainColor)?", "+ans.mainColor.toLowerCase():"")+".":"",ans.shape&&/2 tiers/.test(ans.shape)?"It is two stacked tiers, the top one smaller.":"","Keep the outside decorations the same as the first picture."].filter(Boolean).join(" ")}
 function finish(){
