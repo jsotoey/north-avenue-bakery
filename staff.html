@@ -22,10 +22,10 @@ main{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-tem
 .card{background:var(--white);border:1px solid var(--border);border-radius:18px;padding:20px}
 h1{font-size:30px;margin-bottom:4px}h2{font-size:24px;margin-bottom:12px}
 .sub{font-size:13.5px;color:var(--text-light);margin-bottom:16px;line-height:1.5}
-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--text-light)}
 label.full{grid-column:1/-1}
-input,select,textarea{font:15px 'Inter',sans-serif;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--cream);color:var(--text);min-height:44px}
+input,select,textarea{width:100%;min-width:0;font:15px 'Inter',sans-serif;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--cream);color:var(--text);min-height:44px}
 textarea{min-height:64px;resize:vertical}
 .btn{min-height:46px;border-radius:999px;border:none;background:var(--olive);color:#fff;font:600 14.5px 'Inter',sans-serif;padding:0 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn.ghost{background:var(--white);color:var(--olive);border:1.5px solid var(--olive)}
