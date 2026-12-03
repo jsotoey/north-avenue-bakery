@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>North Avenue Bakery | Custom Cake Requests Plan</title>
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1b2a4a;--navy-soft:#34456b;--gold:#c0902f;--gold-soft:#e7c977;--cream:#faf6ef;--card:#ffffff;--ink:#20242c;--muted:#6b7280;--line:#e9e2d6;--green:#2f7a52}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0;text-wrap:balance}
+header{background:var(--navy);color:#fff;padding:44px 0 40px}
+header .eyebrow{color:var(--gold-soft);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+header h1{color:#fff;font-size:clamp(28px,4vw,38px);margin:8px 0 10px;line-height:1.1}
+header p{color:#c7cedb;margin:0;font-size:16px;max-width:660px}
+header .links{margin-top:20px;display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none}
+.btn.gold{background:var(--gold-soft);color:var(--navy)}.btn.ghost{border:1.5px solid #c7cedb;color:#fff}
+section{padding:40px 0;border-bottom:1px solid var(--line)}
+.kicker{color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+h2{font-size:27px;margin-bottom:8px}
+.lead{color:var(--muted);font-size:15.5px;margin:0 0 22px;max-width:700px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:s}
+.flow>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px}
+.flow>div::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:13px;margin-bottom:10px}
+.flow b{display:block;font-size:14.5px;margin-bottom:4px}
+.flow span{font-size:13px;color:var(--muted);line-height:1.5;display:block}
+.flow .who{margin-top:8px;font-size:11.5px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.08em}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.spot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.spot b{display:block;font-size:15px;margin-bottom:4px}
+.spot span{font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.opt.rec{border:2px solid var(--gold);position:relative}
+.opt .pill{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#fbf1dc;color:#8a6414}
+.opt h3{font-size:21px}
+.opt .cost{font-family:Fraunces,serif;font-size:28px;font-weight:700;color:var(--navy);line-height:1}
+.opt .cost small{display:block;font-family:Inter,sans-serif;font-size:12.5px;font-weight:500;color:var(--muted);margin-top:6px}
+.opt p{margin:0;font-size:14px;color:var(--muted)}
+.opt ul{margin:0;padding-left:18px;font-size:14px}
+.opt li{margin:4px 0}
+.opt .buy{margin-top:auto;border-top:1px dashed var(--line);padding-top:12px;font-size:13px}
+.opt .buy b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);margin-bottom:4px}
+.sms{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:420px;display:grid;gap:8px}
+.sms .in,.sms .out{overflow-wrap:anywhere;padding:10px 14px;border-radius:16px;font-size:14.5px;max-width:85%}
+.sms .in{background:#eef0f4;justify-self:start;border-bottom-left-radius:5px}
+.sms .out{background:var(--navy);color:#fff;justify-self:end;border-bottom-right-radius:5px}
+.sms .meta{font-size:11.5px;color:var(--muted);text-align:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{font-size:19px;margin-bottom:8px}
+.check{padding:0;margin:0}
+.check li{list-style:none;margin:8px 0;padding-left:26px;position:relative;font-size:14.5px}
+.check li::before{content:"";position:absolute;left:0;top:4px;width:15px;height:15px;border:2px solid var(--gold);border-radius:4px}
+.callout{background:var(--navy);color:#fff;border-radius:16px;padding:26px 28px}
+.callout h2{color:#fff}.callout p{color:#c7cedb;margin:6px 0 0}
+.note{font-size:12.5px;color:var(--muted);margin-top:14px}
+footer{padding:28px 0 40px;color:var(--muted);font-size:13px}
+@media(max-width:860px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.opts{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.flow>div:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Proposal for North Avenue Bakery · Preview</div>
+    <h1>Custom cake requests, with photos, without giving out your personal number</h1>
+    <p>Customers get one link. They answer a few questions, upload photos of the cake they want, and you get everything in one place with a phone number to send the quote to.</p>
+    <div class="links"><a class="btn gold" href="custom-cake.html">Try the cake request page</a><a class="btn ghost" href="index.html">Bakery home</a></div>
+  </div>
+</header>
+
+<div class="wrap">
+<section>
+  <div class="kicker">How it works</div>
+  <h2>From "can you make this?" to a quote</h2>
+  <p class="lead">No more screenshots spread across personal phones or details lost in DMs.</p>
+  <div class="flow">
+    <div><b>Customer asks</b><span>In the shop, on Instagram, by phone or by text.</span><div class="who">Customer</div></div>
+    <div><b>Gets the link</b><span>From the Instagram bio, the website, a counter QR code, or a text from the shop line.</span><div class="who">Automatic</div></div>
+    <div><b>Fills it in</b><span>Occasion, date, size, flavor, design and up to 5 photos, all from their phone.</span><div class="who">Customer</div></div>
+    <div><b>You get it</b><span>Email and text alert with every detail and photo, saved in one list.</span><div class="who">Bakery</div></div>
+    <div><b>You quote</b><span>Text the price, take a deposit in Clover, and schedule the pickup.</span><div class="who">Bakery</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">Where the link lives</div>
+  <h2>Nobody has to spell out a web address</h2>
+  <p class="lead">These cost nothing and work from day one.</p>
+  <div class="grid4">
+    <div class="spot"><b>Instagram bio</b><span>"Custom cakes: tap the link."</span></div>
+    <div class="spot"><b>Website button</b><span>A Custom Cakes button on northavenuebakery.com.</span></div>
+    <div class="spot"><b>Counter QR code</b><span>Customers scan it with their camera.</span></div>
+    <div class="spot"><b>Google listing</b><span>Added to your Google Business Profile.</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">Choose your setup</div>
+  <h2>Start free, add a texting line when you're ready</h2>
+  <p class="lead">Each option builds on the one before it, and the cake request page stays the same.</p>
+  <div class="opts">
+    <div class="opt">
+      <span class="pill">Start here</span>
+      <h3>1. The link</h3>
+      <div class="cost">$0<small>per month</small></div>
+      <p>The cake request page, shared through Instagram, the website and a QR code.</p>
+      <ul><li>Photos and details emailed to you</li><li>All requests saved in one list</li><li>No phone numbers given out</li></ul>
+      <div class="buy"><b>What to buy</b>Nothing. A printed QR sign for the counter.</div>
+    </div>
+    <div class="opt rec">
+      <span class="pill">Recommended</span>
+      <h3>2. Shop texting line</h3>
+      <div class="cost">About $15–19<small>per month, billed by the phone service</small></div>
+      <p>A business number customers can text. Anyone who texts it gets the cake link back automatically.</p>
+      <ul><li>Auto-reply with the link, day or night</li><li>Missed calls get the link by text too</li><li>Staff reply from an app, so personal numbers stay private</li><li>Saved replies so anyone can send the link in one tap</li></ul>
+      <div class="buy"><b>What to buy</b>A business phone plan (we suggest Quo) with one number. Texting has to be registered with the carriers first, which usually takes a few days to two weeks, with small one-time fees.</div>
+    </div>
+    <div class="opt">
+      <span class="pill">Later</span>
+      <h3>3. AI receptionist</h3>
+      <div class="cost">Quoted after a trial<small>monthly, based on call volume</small></div>
+      <p>An AI answers the shop line, takes cake questions, and texts the request link while the caller is still on the phone.</p>
+      <ul><li>Answers when you're busy or closed</li><li>Handles hours, menu and order questions</li><li>Hands off to a person when needed</li></ul>
+      <div class="buy"><b>What to buy</b>Everything in option 2, plus the AI receptionist service. We'd test it for a week before you decide.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">What customers see with option 2</div>
+  <h2>They text the shop, the link comes right back</h2>
+  <div class="grid2">
+    <div class="sms">
+      <div class="meta">Text message · North Avenue Bakery</div>
+      <div class="in">Hi, do you do custom cakes? I have a picture of one I like</div>
+      <div class="out">Thanks for texting North Avenue Bakery! Ordering a custom cake? Send your details and photos here: northavenuebakery.com/custom-cake. For anything else, we'll reply shortly.</div>
+      <div class="in">Perfect, just sent it!</div>
+    </div>
+    <div class="card">
+      <h3>What staff do</h3>
+      <ul class="check">
+        <li>Open the request from the email or text alert</li>
+        <li>Look at the photos and details</li>
+        <li>Text the customer a price from the shop line</li>
+        <li>Take the deposit and pickup date in Clover</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">To go live</div>
+  <h2>What we need from you</h2>
+  <div class="grid2">
+    <div class="card"><h3>About your cakes</h3><ul class="check"><li>Cake sizes you offer and how many each serves</li><li>Flavors and fillings</li><li>Starting prices, or "price on request"</li><li>How many days' notice you need</li><li>Your deposit policy</li></ul></div>
+    <div class="card"><h3>About the requests</h3><ul class="check"><li>Which email gets the requests</li><li>Who should get a text alert</li><li>A few photos of cakes you've made, for the page</li><li>Option 1, 2 or 3 to start</li></ul></div>
+  </div>
+</section>
+
+<section style="border-bottom:none">
+  <div class="callout">
+    <h2>Next step</h2>
+    <p>Try the request page yourself with a photo of a cake. If it feels right, we turn it on with option 1 this week and set up the texting line next.</p>
+    <div class="links" style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn gold" href="custom-cake.html">Try it now</a></div>
+  </div>
+  <p class="note">Preview page. Phone service prices are the provider's published rates and can change. Nothing is live or billed yet.</p>
+</section>
+</div>
+
+<footer><div class="wrap">North Avenue Bakery · 1034 North Avenue, Elizabeth, NJ · Prepared by Jon Soto</div></footer>
+</body>
+</html>

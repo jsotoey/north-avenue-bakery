@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Catering | North Avenue Bakery</title>
+<link rel="icon" href="/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;min-width:0}
+:root{--cream:#FAF8F4;--white:#FFFFFF;--sage:#6B8F71;--sage-light:#E8EFE9;--olive:#4A6B4E;--dark:#1E1E1E;--text:#2a2a2a;--text-light:#6f6f6f;--accent:#C87941;--accent-light:#F5EDE5;--border:#EBE5DD;--gold:#C4956A}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{font-family:'Inter',sans-serif;color:var(--text);background:var(--cream);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:400;color:var(--dark);line-height:1.15}
+.preview{background:var(--dark);color:#fff;text-align:center;font-size:13px;padding:8px 16px;position:relative;z-index:101}
+.preview a{color:#f3c9a5}
+nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:8px 48px;background:rgba(250,248,244,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav-brand{display:flex;align-items:center;text-decoration:none;gap:14px}
+.nav-logo{height:60px;width:60px;border-radius:50%;object-fit:cover}
+.nav-location{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-light);border-left:1px solid var(--border);padding-left:14px}
+.nav-links{display:flex;gap:28px;flex-wrap:wrap}
+.nav-links a{font-size:12px;color:var(--text);text-decoration:none;letter-spacing:1.5px;text-transform:uppercase}
+.nav-links a:hover{color:var(--sage)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 48px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:56px 0 48px}
+.hero h1{font-size:clamp(38px,4.4vw,56px);margin-bottom:16px}
+.hero h1 span{color:var(--accent)}
+.hero p{font-size:16px;line-height:1.75;color:var(--text-light);max-width:440px;margin-bottom:24px;font-weight:300}
+.hero img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:180px 180px 24px 24px;display:block;background:#E8E0D6}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--text);margin-bottom:26px}
+.facts b{color:var(--olive);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:999px;font:500 14px 'Inter',sans-serif;text-decoration:none;cursor:pointer;border:1.5px solid var(--olive);letter-spacing:.3px}
+.btn.fill{background:var(--olive);color:#fff}.btn.line{background:none;color:var(--olive)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+section{padding:64px 0}
+.tag{font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--sage);margin-bottom:10px}
+h2{font-size:clamp(30px,3.4vw,38px);margin-bottom:10px}
+.lead{color:var(--text-light);font-weight:300;line-height:1.7;max-width:620px;margin-bottom:32px}
+.alt{background:var(--white);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.pk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.pk{background:var(--white);border:1px solid var(--border);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.alt .pk{background:var(--cream)}
+.pk img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#E8E0D6}
+.pk-body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px;flex:1}
+.pk h3{font-size:26px}
+.pk .desc{font-size:14px;color:var(--text-light);line-height:1.6;font-weight:300}
+.pk ul{list-style:none;font-size:14px;line-height:1.8}
+.pk ul li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--sage);margin-right:10px;vertical-align:middle}
+.sizes{display:flex;flex-wrap:wrap;gap:8px}
+.sizes button{flex:1 1 80px;min-height:44px;border:1px solid var(--border);background:var(--white);border-radius:12px;font:500 13px 'Inter',sans-serif;cursor:pointer;color:var(--text)}
+.sizes button[aria-pressed=true]{border-color:var(--olive);background:var(--sage-light);color:var(--olive)}
+.price{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--border)}
+.price .amt{font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--dark);white-space:nowrap}
+.price .was{font-size:13px;color:var(--text-light);text-align:right}
+.price .was s{opacity:.8}
+.badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--accent);background:var(--accent-light);border-radius:999px;padding:4px 10px;align-self:flex-start}
+.note{font-size:12.5px;color:var(--text-light);margin-top:18px;line-height:1.6}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.step .n{font-family:'Cormorant Garamond',serif;font-size:44px;color:var(--accent);line-height:1}
+.step h3{font-size:22px;margin:6px 0}
+.step p{font-size:14px;color:var(--text-light);line-height:1.65;font-weight:300}
+.idea{border:1.5px dashed var(--gold);border-radius:20px;padding:26px;background:var(--accent-light)}
+.idea h3{font-size:26px;margin-bottom:6px}
+.idea p{font-size:14px;color:var(--text);line-height:1.65}
+.idea ul{margin:12px 0 0 18px;font-size:14px;line-height:1.8}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;max-width:760px}
+.form .full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:500;margin:12px 0 6px}
+input,select,textarea{width:100%;font:16px 'Inter',sans-serif;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--white);color:var(--text);min-height:46px}
+#out{white-space:pre-wrap;background:var(--white);border:1px solid var(--border);border-radius:14px;padding:18px;margin-top:18px;display:none;font-size:14px;line-height:1.6;max-width:760px}
+footer{padding:36px 48px;text-align:center;font-size:13px;color:var(--text-light);border-top:1px solid var(--border)}
+footer a{color:var(--olive)}
+@media(max-width:820px){nav{padding:8px 18px}.nav-location{display:none}.nav-links{gap:16px}.wrap{padding:0 20px}.hero{grid-template-columns:1fr;gap:28px;padding-top:32px}.hero img{border-radius:120px 120px 20px 20px}.pk-grid,.steps,.form{grid-template-columns:1fr}section{padding:48px 0}}
+</style>
+</head>
+<body>
+<div class="preview">Preview for North Avenue Bakery. Not live yet: prices and packages are samples for Sam to confirm. <a href="catering-pilot.html">See the pilot plan</a></div>
+<nav>
+  <a href="index.html" class="nav-brand"><img src="logo.png" alt="North Avenue Bakery" class="nav-logo"><span class="nav-location">Catering</span></a>
+  <div class="nav-links"><a href="#packages">Packages</a><a href="#holiday">Holiday</a><a href="#order">Order</a></div>
+</nav>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="tag">Catering</div>
+      <h1>Portuguese pastries for your <span>whole team</span></h1>
+      <p>The same pastéis de nata, croissants and savory snacks you love at the counter, packed into trays sized for your meeting, school or parish event.</p>
+      <div class="facts"><span><b>Ready from 4:30am</b></span><span>Pickup at 1034 North Ave</span><span>(908) 352-9145</span></div>
+      <div class="btns"><a class="btn fill" href="#packages">See packages</a><a class="btn line" href="#order">Request an order</a></div>
+    </div>
+    <img src="https://static.wixstatic.com/media/716244_ec881f08c2154e7dbaad4c43a8a7db73~mv2.jpg/v1/fill/w_900,h_1200,al_c,q_85/file.jpg" alt="Pastéis de nata from North Avenue Bakery">
+  </section>
+</div>
+
+<section class="alt" id="packages">
+  <div class="wrap">
+    <div class="tag">Everyday packages</div>
+    <h2>Pick a tray, pick a size</h2>
+    <p class="lead">Every package is made from items already on our menu. Ordering by the tray saves about 10% compared to buying the same items one by one.</p>
+    <div class="pk-grid" id="everyday"></div>
+    <p class="note">Sample package prices, before tax, based on our current online menu with about 10% off for ordering by the tray. Paying cash in the shop costs a little less. Coffee is available by the cup.</p>
+  </div>
+</section>
+
+<section id="holiday">
+  <div class="wrap">
+    <div class="tag">Holiday season</div>
+    <h2>For office parties and Dia de Reis</h2>
+    <p class="lead">Our seasonal favorites, put together for holiday parties and the Three Kings celebration on January 6. Available while we're baking them.</p>
+    <div class="pk-grid" id="holidayGrid"></div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="idea">
+      <span class="badge">Idea for Sam, not on the menu yet</span>
+      <h3 style="margin-top:12px">Hot breakfast trays</h3>
+      <p>The sandwich platter above uses what the kitchen already makes. If the morning crew can handle it, hot trays are a natural next step for schools and offices:</p>
+      <ul><li>Scrambled eggs tray</li><li>Portuguese chouriço and home fries</li><li>Pão de queijo and butter rolls basket</li></ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="tag">How it works</div>
+    <h2>Ordering is simple</h2>
+    <div class="steps" style="margin-top:24px">
+      <div class="step"><div class="n">1</div><h3>Choose</h3><p>Pick a package and size, or mix and match from our full menu.</p></div>
+      <div class="step"><div class="n">2</div><h3>Tell us when</h3><p>Send the date, pickup time and headcount below, or call (908) 352-9145. Bigger orders, please order ahead.</p></div>
+      <div class="step"><div class="n">3</div><h3>Pay your way</h3><p>Pay online, in the shop, or by an invoice your office can pay by card. Pick up fresh at 1034 North Ave.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="order">
+  <div class="wrap">
+    <div class="tag">Request an order</div>
+    <h2>Tell us about your event</h2>
+    <p class="lead">Preview only: this form doesn't send anything yet. In the live version, requests go straight to the bakery.</p>
+    <form class="form" id="rf">
+      <div><label for="f1">Your name</label><input id="f1" autocomplete="name"></div>
+      <div><label for="f2">Organization</label><input id="f2" autocomplete="organization"></div>
+      <div><label for="f3">Email</label><input id="f3" type="email" autocomplete="email"></div>
+      <div><label for="f4">Phone</label><input id="f4" type="tel" autocomplete="tel"></div>
+      <div><label for="f5">Date</label><input id="f5" type="date"></div>
+      <div><label for="f6">Pickup time</label><input id="f6" type="time"></div>
+      <div><label for="f8">Headcount</label><input id="f8" type="number" min="1" inputmode="numeric"></div>
+      <div><label for="f9">Package</label><select id="f9"></select></div>
+      <div class="full"><label for="f7">Anything else</label><textarea id="f7" rows="3"></textarea></div>
+      <div class="full btns" style="margin-top:16px"><button class="btn fill" type="submit">Preview my request</button></div>
+    </form>
+    <div id="out"></div>
+  </div>
+</section>
+
+<footer>North Avenue Bakery · 1034 North Avenue, Elizabeth, NJ 07201 · Open daily 4:30am to 9pm · (908) 352-9145<br><a href="https://northavenuebakery.cloveronline.com/menu/all" target="_blank" rel="noopener">Order online</a> · <a href="index.html">Home</a></footer>
+
+<script>
+{
+const IMG={bake:"tradition-photo.jpg",shop:"storefront.png",nata:"https://cloverstatic.com/menu-assets/items/AMNWRP14T8M16_1500x1125.jpeg?v=1793071408413",berlim:"https://cloverstatic.com/menu-assets/items/E60DVCCXHR9XA_1500x1125.jpeg?v=1793069462970",milho:"https://cloverstatic.com/menu-assets/items/7XPP2STYFYBWE_1500x1125.jpeg?v=1793069507364",arroz:"https://cloverstatic.com/menu-assets/items/Q3BRJP31YDVZM_1500x1125.jpeg?v=1793069484304"};
+// items: [name, qty for base size, unit price from online menu]
+const EVERYDAY=[
+ {id:"bk",name:"Breakfast Meeting Box",img:IMG.nata,desc:"Sweet and savory for a morning meeting.",unit:"people",sizes:[10,20,40],items:[["Pastéis de nata",12,20.83/12],["Croissants do Porto",5,3.13],["Egg and cheese sandwiches",5,4.17]]},
+ {id:"sv",name:"Savory Snack Tray",img:IMG.bake,desc:"Two bites per person, perfect for an afternoon meeting or reception.",unit:"people",sizes:[10,20,40],items:[["Coxinhas de frango",7,2.86],["Pastéis de bacalhau",7,1.82],["Rissóis de camarão",6,2.86]]},
+ {id:"ds",name:"Sweet Pastry Tray",img:IMG.berlim,desc:"Our classics on one tray, for celebrations and thank-yous.",unit:"people",sizes:[10,20,40],items:[["Pastéis de nata",12,20.83/12],["Bolas de Berlim",6,3.13],["Bolo de arroz",6,2.08]]},
+ {id:"sw",name:"Breakfast Sandwich Platter",img:IMG.shop,desc:"Hot sandwiches from our kitchen, cut and wrapped.",unit:"dozen",sizes:[1,2,4],items:[["Bacon, egg and cheese",4,7.03],["Egg and cheese",4,4.17],["Ham and cheese (hot)",4,5.21]]}
+];
+const HOLIDAY=[
+ {id:"hp",name:"Holiday Office Party Tray",img:IMG.nata,desc:"About 48 pieces, serves 12 to 15.",unit:"trays",sizes:[1,2],items:[["Pastéis de nata",12,20.83/12],["Sonhos",12,15.63/12],["Rabanadas",12,27.08/12],["Malassadas",12,26.04/12]]},
+ {id:"rs",name:"Dia de Reis Table",img:IMG.bake,desc:"Bolo Rei for January 6, with a dozen natas on the side. Bolo Rei is sold by weight, so the final price may vary a little.",unit:"tables",sizes:[1,2],items:[["Bolo Rei (about 2 lb)",2,11.46],["Pastéis de nata",12,20.83/12]]},
+ {id:"dt",name:"Christmas Dessert Trio",img:IMG.shop,desc:"Three showpieces for the holiday table.",unit:"sets",sizes:[1,2],items:[["Tronco de chocolate",1,29.17],["Pudim flan (whole)",1,31.25],["Serradura tray",1,26.04]]}
+];
+const DISC=0.9;
+const $=id=>document.getElementById(id);
+const money=n=>"$"+n.toFixed(2);
+const sel={};
+function calc(p,s){const m=s/p.sizes[0];const full=p.items.reduce((t,x)=>t+x[1]*m*x[2],0);return{full,price:Math.floor(full*DISC*2)/2,m}}
+function card(p,holiday){
+ const s=sel[p.id]||p.sizes[0];const c=calc(p,s);
+ const label=v=>p.unit==="people"?`${v} people`:`${v} ${v===1?p.unit.replace(/s$/,""):p.unit}`;
+ const per=p.unit==="people"?` · ${money(c.price/s)} per person`:"";
+ return `<article class="pk">
+  <img src="${p.img}" alt="" loading="lazy">
+  <div class="pk-body">
+   ${holiday?'<span class="badge">Seasonal</span>':""}
+   <h3>${p.name}</h3><p class="desc">${p.desc}</p>
+   <ul>${p.items.map(x=>`<li>${Math.round(x[1]*c.m)} ${x[0]}</li>`).join("")}</ul>
+   <div class="sizes" role="group" aria-label="Size">${p.sizes.map(v=>`<button type="button" data-p="${p.id}" data-s="${v}" aria-pressed="${v===s}">${label(v)}</button>`).join("")}</div>
+   <div class="price"><span class="amt">${money(c.price)}</span><span class="was">Items separately <s>${money(c.full)}</s>${per}</span></div>
+  </div></article>`;
+}
+function render(){$("everyday").innerHTML=EVERYDAY.map(p=>card(p,false)).join("");$("holidayGrid").innerHTML=HOLIDAY.map(p=>card(p,true)).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;sel[b.dataset.p]=+b.dataset.s;render()});
+render();
+$("f9").innerHTML='<option value="">Not sure yet</option>'+[...EVERYDAY,...HOLIDAY].map(p=>`<option>${p.name}</option>`).join("");
+$("rf").addEventListener("submit",e=>{e.preventDefault();const v=k=>$(k).value.trim();
+ const o=$("out");o.textContent=`New catering request (preview)\n\nName: ${v("f1")}\nOrganization: ${v("f2")}\nEmail: ${v("f3")}\nPhone: ${v("f4")}\nDate: ${v("f5")}  Pickup: ${v("f6")}\nHeadcount: ${v("f8")}\nPackage: ${v("f9")||"Not sure yet"}\nNotes: ${v("f7")}\n\nIn the live version this goes to the bakery, and Sam replies with a Clover invoice or an online order link.`;o.style.display="block"});
+}
+</script>
+</body>
+</html>

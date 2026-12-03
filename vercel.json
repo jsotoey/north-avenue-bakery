@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    { "source": "/cake", "destination": "/custom-cake.html" },
+    { "source": "/cake-ai", "destination": "/custom-cake-ai.html" },
+    { "source": "/cake-plan", "destination": "/custom-cake-plan.html" },
+    { "source": "/catering", "destination": "/catering.html" },
+    { "source": "/catering-plan", "destination": "/catering-pilot.html" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+  ],
+  "functions": {
+    "api/cake-render.js": { "maxDuration": 60 },
+    "api/cake-request.js": { "maxDuration": 20 }
+  }
+}
