@@ -49,6 +49,9 @@
     },
     "api/send-link.js": {
       "maxDuration": 15
+    },
+    "api/send-text.js": {
+      "maxDuration": 15
     }
   }
 }

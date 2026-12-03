@@ -170,7 +170,7 @@ const FILLINGS={Strawberry:"#D9475B",Custard:"#F2D277","Chocolate mousse":"#5A37
 /* SAMPLE prices for the demo. Sam replaces these with real ones. */
 const PRICES={size:{"Up to 10":45,"About 15":60,"About 20":75,"About 30":110},tiers:{2:40,3:90},
  addons:{"Fondant":25,"Edible photo print":15,"Toppers":20,"Fresh flowers":20,"Gold leaf":15,"Drip":10},photoDesign:25,custom:[200,250],deposit:.5};
-const money=n=>"$"+n.toFixed(0);
+const money=n=>"$"+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0));
 function quote(){
  if(!ans.servings)return null;
  const txt=(ans.extras||"")+" "+(ans.changes||"");
