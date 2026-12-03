@@ -228,7 +228,7 @@ const EXTRAS=[
  {id:"x_mal",name:"Malassadas",price:2.60,one:"malassada",many:"malassadas"}
 ];
 const T=id=>TRAYS.find(t=>t.id===id), E=id=>EXTRAS.find(x=>x.id===id), D=id=>DRINKS.find(d=>d.id===id)||E(id);
-const stepOf=id=>E(id)?6:1;
+const stepOf=id=>1;
 const S={mode:"chat",step:0,n:20,occ:"",cart:{},tab:"everyday",ful:"",addr:"",date:"",time:"",name:"",org:"",email:"",phone:"",sent:false,suggested:false};
 
 /* ---------- pricing ---------- */
@@ -245,7 +245,7 @@ function line(id){const t=T(id),q=S.cart[id];
  const d=D(id);return{name:d.name,sub:`${money(d.price)} each`,each:d.price,total:d.price*q,qlabel:q}}
 function totals(){let sub=0;for(const id in S.cart)sub+=line(id).total;const fee=S.ful==="Delivery"&&sub>0&&sub<FREE?FEE:0;return{sub,fee,total:sub+fee}}
 function add(id,q){if(T(id))S.cart[id]=(S.cart[id]||0)+(q||1);else if(E(id))S.cart[id]=(S.cart[id]||0)+(q||6);else S.cart[id]=q||sugQ(D(id))}
-function setQ(id,q){if(q<=0)delete S.cart[id];else S.cart[id]=q}
+function setQ(id,q){if(E(id)&&!S.cart[id]&&q===1)q=6;if(q<=0)delete S.cart[id];else S.cart[id]=q}
 
 /* ---------- shared UI ---------- */
 const thumb=x=>`<div class="th">${x.img?`<img src="${x.img}" alt="" loading="lazy">`:x.svg}</div>`;
@@ -326,7 +326,7 @@ function cMore(){
   const draw=()=>{
    const tabs=`<div class="tabs" style="width:100%;margin-bottom:2px"><button type="button" data-v="few" aria-selected="${view==="few"}">A few of each</button><button type="button" data-v="full" aria-selected="${view==="full"}">Full trays</button></div>`;
    const body=view==="few"
-    ?EXTRAS.map(x=>{const q=S.cart[x.id]||0;return `<div class="drow"><div>${x.name}<small>${q?unit(x,q)+" · "+money(q*x.price):money(x.price*6)+" per half dozen"}</small></div>${q?stepper(x.id,q,"data-c"):`<button type="button" class="opt" data-a="${x.id}">Add 6</button>`}</div>`}).join("")
+    ?EXTRAS.map(x=>{const q=S.cart[x.id]||0;return `<div class="drow"><div>${x.name}<small>${q?unit(x,q)+" · "+money(q*x.price)+" ("+money(x.price)+" each)":money(x.price*6)+" per half dozen"}</small></div>${q?stepper(x.id,q,"data-c"):`<button type="button" class="opt" data-a="${x.id}">Add 6</button>`}</div>`}).join("")
     :order.map(id=>{const t=T(id),q=S.cart[id];return `<div class="drow"><details><summary>${t.name}${id===rec?' <span class="sug">Pairs well</span>':""}<span class="caret">▾</span><small>${money(tray(t).price)} for ${S.n}</small></summary>${incl(t)}</details>${q?stepper(id,q,"data-c"):`<button type="button" class="opt" data-a="${id}">Add</button>`}</div>`}).join("");
    ask.innerHTML=tabs+body+`<button type="button" class="opt go" id="moreDone" style="margin-top:6px">That's all the food</button>`;
    ask.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});
@@ -385,7 +385,7 @@ function renderBuild(){
  $("prog").innerHTML=STEPS.map((_,i)=>`<i class="${i<=S.step?"on":""}"></i>`).join("");
  $("shead").innerHTML=`<small>Step ${S.step+1} of ${STEPS.length}</small><h2>${st.t}</h2><p>${st.p}</p>`;
  if(st.k==="event")h=`<div class="lbl">How many people?</div><div class="pills">${[10,15,20,30,50].map(v=>`<button type="button" class="pill" data-n="${v}" aria-pressed="${S.n===v}">${v}</button>`).join("")}<input class="num" id="nIn" type="number" min="5" max="300" inputmode="numeric" value="${S.n}" aria-label="Number of people"></div><div class="lbl">What's the occasion?</div><div class="occ">${OCC.map(o=>`<button type="button" class="pill" data-occ="${o.k}" aria-pressed="${S.occ===o.k}">${o.t}<small>${o.s}</small></button>`).join("")}</div>`;
- if(st.k==="trays"){const sug=SUGGEST[S.occ]||[];h=`<div class="tabs" role="tablist">${["everyday","holiday","few"].map(t=>`<button type="button" role="tab" data-tab="${t}" aria-selected="${S.tab===t}">${{everyday:"Everyday",holiday:"Holiday",few:"A few of each"}[t]}</button>`).join("")}</div>`+(S.tab==="few"?EXTRAS.map(x=>{const q=S.cart[x.id]||0;return `<div class="row"><div class="th">${x.id==="x_nata"?`<img src="${PH.nata}" alt="">`:x.id==="x_ber"?`<img src="${PH.berlim}" alt="">`:x.id==="x_cox"?`<img src="${PH.coxinha}" alt="">`:""}</div><div><h3>${x.name}</h3><div class="d">${money(x.price*6)} per half dozen</div></div><div class="r"><span class="amt">${money(q*x.price)}</span>${stepper(x.id,q,"data-bq")}</div></div>`}).join(""):TRAYS.filter(t=>t.tab===S.tab).map(t=>trayRow(t,sug.includes(t.id))).join(""))+`<p class="fine">About 10% less than buying the same items one by one. Sample prices before tax; cash in the shop costs a little less.</p><p class="idea"><b>Idea for Sam:</b> hot breakfast trays (scrambled eggs, chouriço, home fries) if the morning crew can handle them.</p>`}
+ if(st.k==="trays"){const sug=SUGGEST[S.occ]||[];h=`<div class="tabs" role="tablist">${["everyday","holiday","few"].map(t=>`<button type="button" role="tab" data-tab="${t}" aria-selected="${S.tab===t}">${{everyday:"Everyday",holiday:"Holiday",few:"A few of each"}[t]}</button>`).join("")}</div>`+(S.tab==="few"?EXTRAS.map(x=>{const q=S.cart[x.id]||0;return `<div class="row"><div class="th">${x.id==="x_nata"?`<img src="${PH.nata}" alt="">`:x.id==="x_ber"?`<img src="${PH.berlim}" alt="">`:x.id==="x_cox"?`<img src="${PH.coxinha}" alt="">`:""}</div><div><h3>${x.name}</h3><div class="d">${money(x.price*6)} per half dozen · ${money(x.price)} each</div></div><div class="r"><span class="amt">${money(q*x.price)}</span>${stepper(x.id,q,"data-bq")}</div></div>`}).join(""):TRAYS.filter(t=>t.tab===S.tab).map(t=>trayRow(t,sug.includes(t.id))).join(""))+`<p class="fine">About 10% less than buying the same items one by one. Sample prices before tax; cash in the shop costs a little less.</p><p class="idea"><b>Idea for Sam:</b> hot breakfast trays (scrambled eggs, chouriço, home fries) if the morning crew can handle them.</p>`}
  if(st.k==="extras"){h=DRINKS.map(drinkRow).join("");const u=!S.cart.sv?"sv":(!S.cart.ds&&!S.cart.bk&&!S.cart.hp)?"ds":null;if(u)h+=`<div class="upsell"><span>Add a <b>${T(u).name}</b> for ${S.n}? ${money(tray(T(u)).price)}</span><button type="button" class="tog" data-ba="${u}">Add it</button></div>`}
  if(st.k==="when"){const t=totals(),gap=FREE-t.sub,id=["sv","ds","oj"].find(x=>!S.cart[x]);
   h=`<div class="ways"><button type="button" class="way" data-ful="Delivery" aria-pressed="${S.ful==="Delivery"}"><b>Delivery</b><span>Free over ${money(FREE)}, otherwise ${money(FEE)}</span></button><button type="button" class="way" data-ful="Pickup" aria-pressed="${S.ful==="Pickup"}"><b>Pickup</b><span>1034 North Ave, Elizabeth</span></button></div>`;
