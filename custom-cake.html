@@ -259,7 +259,7 @@ function sketch(){
  const b=tops[0],tw=(ans.writing&&ans.writing!=="No writing")?ans.writing.slice(0,26):"";
  if(tw){const fs=Math.max(11,Math.min(20,(b.w-24)/(tw.length*.52)));out+=`<text x="${cx}" y="${b.top+b.h/2+fs/2.6}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="${fs}" fill="${lum(base)>.6?"#4A3426":"#FFFFFF"}">${esc(tw)}</text>`}
  const t=tops[tops.length-1],ty=t.top,oc=(ans.occasion||"").toLowerCase();
- if(/birthday|anniversary/.test(oc)){[-24,0,24].forEach((d,i)=>{out+=`<rect x="${cx+d-3}" y="${ty-34}" width="6" height="30" rx="2" fill="${i%2?acc:acc2}" stroke="#fff"/><path d="M${cx+d} ${ty-48} q6 8 0 13 q-6 -5 0 -13z" fill="#F5A524"/>`})}
+ if(/birthday|anniversary/.test(oc)){[-24,0,24].forEach((d,i)=>{out+=`<rect x="${cx+d-3}" y="${ty-34}" width="6" height="30" rx="2" fill="${lum(acc)>.9?"#D4AC55":acc}" stroke="${shade(lum(acc)>.9?"#D4AC55":acc,.8)}"/><path d="M${cx+d} ${ty-48} q6 8 0 13 q-6 -5 0 -13z" fill="#F5A524"/>`})}
  else if(/graduation/.test(oc)){out+=`<path d="M${cx-30} ${ty-22} L${cx} ${ty-36} L${cx+30} ${ty-22} L${cx} ${ty-8}z" fill="#2E2E2E"/><rect x="${cx-14}" y="${ty-18}" width="28" height="12" fill="#2E2E2E"/><path d="M${cx} ${ty-22} L${cx+22} ${ty-14} v12" stroke="${acc}" stroke-width="2.5" fill="none"/>`}
  else{[[-26,-8],[0,-16],[26,-8],[-12,-4],[13,-4]].forEach(([d,u],i)=>{const c=i%2?acc:acc2;out+=`<circle cx="${cx+d}" cy="${ty+u}" r="9" fill="${c}"/><circle cx="${cx+d}" cy="${ty+u}" r="3.5" fill="#fff" opacity=".8"/>`})}
  return `<svg viewBox="0 0 320 260" role="img" aria-label="Sketch of your cake">${out}</svg>`;
