@@ -130,6 +130,16 @@ details[open] .caret{transform:rotate(180deg)}
 footer{padding:28px 20px 12px;text-align:center;font-size:12px;color:var(--muted);line-height:1.7}
 footer a{color:var(--olive)}
 .credits{max-width:760px;margin:8px auto 0;font-size:11px}
+.ac{position:relative;width:100%}
+.acl{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--white);overflow:hidden}
+.acl:empty{display:none}
+.acl li button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font-size:14px;line-height:1.35;border-bottom:1px solid var(--border);min-height:44px}
+.acl li:last-child button{border-bottom:0}
+.acl li button small{display:block;color:var(--muted);font-size:12px}
+.acl li button:hover,.acl li button:focus{background:var(--cream)}
+.astat{font-size:12.5px;color:var(--muted);margin-top:6px}
+.astat.ok{color:var(--olive)}.astat.far{color:#a3471d}
+.osm{font-size:10.5px;color:var(--muted);margin-top:4px}
 [hidden]{display:none!important}
 @media(max-width:560px){nav{padding:8px 16px}.brand span{display:none}.row{grid-template-columns:52px minmax(0,1fr);gap:12px}.th{width:52px;height:52px}.row .r{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center}.ways{grid-template-columns:1fr}.shead,.body{padding-left:16px;padding-right:16px}.chat{padding:16px 14px 8px}}
 </style>
@@ -243,7 +253,9 @@ const unit=(d,q)=>`${q} ${q===1?d.one:d.many}`;
 function line(id){const t=T(id),q=S.cart[id];
  if(t){const c=tray(t);return{name:t.name,sub:c.lines.join(", "),each:c.price,total:c.price*q,qlabel:q}}
  const d=D(id);return{name:d.name,sub:`${money(d.price)} each`,each:d.price,total:d.price*q,qlabel:q}}
-function totals(){let sub=0;for(const id in S.cart)sub+=line(id).total;const fee=S.ful==="Delivery"&&sub>0&&sub<FREE?FEE:0;return{sub,fee,total:sub+fee}}
+function totals(){let sub=0;for(const id in S.cart)sub+=line(id).total;const fee=S.ful==="Delivery"&&sub>0&&sub<FREE?FEE:0;const tip=Math.round(sub*(S.tip||0)*100)/100;return{sub,fee,tip,total:sub+fee+tip}}
+const taxLine=()=>S.exempt?`<div><span>Sales tax</span><span>Tax-exempt (ST-5)</span></div>`:`<div><span>Sales tax</span><span>Added on your invoice</span></div>`;
+const tipLine=t=>t.tip?`<div><span>Tip (${Math.round(S.tip*100)}%)</span><span>${money(t.tip)}</span></div>`:"";
 function add(id,q){if(T(id))S.cart[id]=(S.cart[id]||0)+(q||1);else if(E(id))S.cart[id]=(S.cart[id]||0)+(q||6);else S.cart[id]=q||sugQ(D(id))}
 function setQ(id,q){if(E(id)&&!S.cart[id]&&q===1)q=6;if(q<=0)delete S.cart[id];else S.cart[id]=q}
 
@@ -254,12 +266,12 @@ function orderHTML(withContact){
  const ids=Object.keys(S.cart),t=totals();
  if(!ids.length)return `<p class="row d" style="border:0">Nothing added yet.</p>`;
  return `<div class="ol">${ids.map(id=>{const l=line(id),d=D(id);return `<div class="li"><div>${l.name}<small>${d?unit(d,S.cart[id]):l.sub}</small></div>${stepper(id,S.cart[id])}<b>${money(l.total)}</b></div>`}).join("")}</div>
- <div class="tot"><div><span>Subtotal for ${S.n} people</span><span>${money(t.sub)}</span></div>${S.ful?`<div><span>${S.ful}${S.ful==="Delivery"&&S.addr?" to "+esc(S.addr):""}</span><span>${S.ful==="Delivery"?(t.fee?money(t.fee):"Free"):"1034 North Ave"}</span></div>`:""}${S.date?`<div><span>When</span><span>${esc(S.date)} ${esc(S.time)}</span></div>`:""}<div class="g"><span>Estimated total</span><span>${money(t.total)}</span></div></div>`;
+ <div class="tot"><div><span>Subtotal for ${S.n} people</span><span>${money(t.sub)}</span></div>${S.ful?`<div><span>${S.ful}${S.ful==="Delivery"&&S.addr?" to "+esc(S.addr):""}</span><span>${S.ful==="Delivery"?(t.fee?money(t.fee):"Free"):"1034 North Ave"}</span></div>`:""}${tipLine(t)}${taxLine()}${S.date?`<div><span>When</span><span>${esc(S.date)} ${esc(S.time)}</span></div>`:""}<div class="g"><span>${S.exempt?"Total":"Total before tax"}</span><span>${money(t.total)}</span></div></div>`;
 }
 function refresh(){
  const t=totals(),k=Object.keys(S.cart).length;
  $("sumT").textContent=money(t.total);
- $("sumS").textContent=`${S.n} people · ${k?k+(k===1?" item":" items"):"nothing added yet"}${t.fee?" · incl. delivery":""}`;
+ $("sumS").textContent=`${S.n} people · ${k?k+(k===1?" item":" items"):"nothing added yet"}${t.fee?" · incl. delivery":""}${S.exempt?" · tax-exempt":" · before tax"}`;
  if($("sheet").classList.contains("open"))$("sheetBody").innerHTML=orderHTML();
  if(S.mode==="build")renderBuild();
  fitDock();
@@ -271,6 +283,37 @@ $("closeSheet").onclick=()=>$("sheet").classList.remove("open");
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("sheet").classList.remove("open");const b=e.target.closest("[data-q]");if(b){setQ(b.dataset.q,S.cart[b.dataset.q]+ +b.dataset.d*stepOf(b.dataset.q));refresh()}});
 $("credits").textContent="Photos: pastel de nata and bola de Berlim from North Avenue Bakery. Other photos are representative, from Wikimedia Commons: "+CREDITS.join(", ")+".";
 
+/* ---------- address search (Photon / OpenStreetMap, free, no key) ---------- */
+const SHOP={lat:40.677,lon:-74.199},RADIUS=10;
+function miles(a,b){const R=3958.8,t=x=>x*Math.PI/180,dLa=t(b.lat-a.lat),dLo=t(b.lon-a.lon);const h=Math.sin(dLa/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function fmtAddr(p){const l1=[p.housenumber,p.street].filter(Boolean).join(" ")||p.name||"";const l2=[p.city||p.town||p.village||p.district,p.state,p.postcode].filter(Boolean).join(", ");return{l1,l2,full:[l1,l2].filter(Boolean).join(", ")}}
+function autoAddr(input,list,stat,onPick){
+ let timer,ctl;
+ input.addEventListener("input",()=>{
+  clearTimeout(timer);const q=input.value.trim();S.geo=null;stat.textContent="";stat.className="astat";
+  if(q.length<4){list.innerHTML="";return}
+  timer=setTimeout(async()=>{
+   try{ctl&&ctl.abort();ctl=new AbortController();
+    const u=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${SHOP.lat}&lon=${SHOP.lon}&limit=5&lang=en&bbox=-75.2,40.2,-73.6,41.3`;
+    const r=await fetch(u,{signal:ctl.signal});const j=await r.json();
+    const feats=(j.features||[]).filter(f=>f.properties&&(f.properties.street||f.properties.name));
+    list.innerHTML=feats.map((f,i)=>{const a=fmtAddr(f.properties);return `<li><button type="button" data-i="${i}">${esc(a.l1)}<small>${esc(a.l2)}</small></button></li>`}).join("");
+    list.querySelectorAll("button").forEach(b=>b.onclick=()=>{const f=feats[+b.dataset.i],a=fmtAddr(f.properties),pt={lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]};
+     input.value=a.full;list.innerHTML="";S.geo={...pt,mi:miles(SHOP,pt)};showDist(stat);onPick&&onPick(a.full);fitDock()});
+    fitDock();
+   }catch(e){if(e.name!=="AbortError"){list.innerHTML="";stat.textContent="Address suggestions aren't available right now. Type the full address and we'll confirm it."}}
+  },300);
+ });
+}
+function showDist(stat){if(!S.geo)return;const m=S.geo.mi;
+ if(m<=RADIUS){stat.className="astat ok";stat.textContent=`✓ About ${m.toFixed(1)} miles away, inside our delivery area.`}
+ else{stat.className="astat far";stat.textContent=`About ${m.toFixed(0)} miles away, outside our ${RADIUS}-mile delivery area. We'll confirm with you, or choose pickup.`}}
+function addrForm(host,onDone){
+ host.innerHTML=`<div class="dfield"><div class="ac"><input class="in" id="aIn" placeholder="Start typing your street address" aria-label="Street address" autocomplete="off" value=""><ul class="acl" id="aList"></ul></div><input class="in" id="aApt" placeholder="Apt, suite, floor or room (optional)" aria-label="Apartment, suite or room"><div class="astat" id="aStat"></div><div class="osm">Address search © OpenStreetMap contributors</div><button type="button" class="opt go" id="aGo">Continue</button></div>`;
+ autoAddr($("aIn"),$("aList"),$("aStat"));
+ $("aGo").onclick=()=>{const a=$("aIn").value.trim(),apt=$("aApt").value.trim();if(!a){$("aIn").focus();return}onDone(a+(apt?", "+apt:""))};
+ fitDock();
+}
 /* ---------- assistant ---------- */
 const log=$("log"),ask=$("ask");
 function scrollEnd(){requestAnimationFrame(()=>{const last=log.lastElementChild;if(!last)return;const r=last.getBoundingClientRect();const room=window.innerHeight-$("dock").offsetHeight-14;window.scrollTo({top:Math.max(0,window.scrollY+r.bottom-room),behavior:"smooth"})})}
@@ -281,7 +324,7 @@ function options(list,onPick){ask.innerHTML="";list.forEach(o=>{const b=document
 function fields(defs,btn,onDone){ask.innerHTML=`<div class="dfield">${defs.map(f=>`<input class="in" type="${f.type||"text"}" placeholder="${f.ph}" aria-label="${f.ph}" ${f.ac?`autocomplete="${f.ac}"`:""} value="${esc(f.v||"")}">`).join("")}<button type="button" class="opt go">${btn}</button></div>`;
  const ins=[...ask.querySelectorAll("input")];ask.querySelector("button").onclick=()=>{const v=ins.map(i=>i.value.trim());say(esc(v.filter(Boolean).join(" · ")||"Skip"),"u");ask.innerHTML="";onDone(v)};fitDock()}
 function chatStart(){
- log.innerHTML="";Object.assign(S,{occ:"",cart:{},ful:"",addr:"",date:"",time:"",sent:false,suggested:false});refresh();
+ log.innerHTML="";Object.assign(S,{occ:"",cart:{},ful:"",addr:"",date:"",time:"",sent:false,suggested:false,geo:null,tip:0,exempt:false});refresh();
  bot("Hi! I'm the North Ave catering assistant. I'll put an order together in about a minute. How many people are you feeding?",()=>
   options([10,15,20,30,50].map(v=>({label:String(v),say:v+" people",v})).concat([{label:"Other number",v:0}]),o=>{
    if(o.v){S.n=o.v;refresh();cOcc()}else fields([{ph:"Number of people",type:"number"}],"Continue",v=>{S.n=Math.max(5,Math.min(300,+v[0]||20));refresh();cOcc()})}));
@@ -348,17 +391,43 @@ function cFul(){
  bot(`Pickup or delivery? We deliver ourselves within about 10 miles of Elizabeth: free on orders of ${money(FREE)} or more, ${money(FEE)} below that.${t.sub>=FREE?" Your order already qualifies for free delivery.":` You're at ${money(t.sub)}.`}`,()=>
   options([{label:"Delivery"},{label:"Pickup"}],o=>{S.ful=o.label;refresh();
    if(o.label==="Pickup")return cWhen();
-   fields([{ph:"Delivery address",ac:"street-address"}],"Continue",v=>{S.addr=v[0];refresh();
+   addrForm(ask,full=>{S.addr=full;say(esc(full),"u");ask.innerHTML="";refresh();
+    if(S.geo&&S.geo.mi>RADIUS){bot(`That address is about ${S.geo.mi.toFixed(0)} miles from the bakery, a bit past our ${RADIUS}-mile delivery area. Want to switch to pickup, or should we check with the bakery?`,()=>options([{label:"Switch to pickup"},{label:"Ask the bakery",go:true}],x=>{if(!x.go){S.ful="Pickup";S.addr="";refresh()}cWhen()}));return}
     const t2=totals();if(!t2.fee)return cWhen();
     const gap=FREE-t2.sub;const id=["sv","ds","oj"].find(x=>!S.cart[x]);
     const lbl=id?`Add ${T(id)?T(id).name:"fresh orange juice"} (${money(T(id)?tray(T(id)).price:sugQ(D(id))*D(id).price)})`:null;
     bot(`Delivery is ${money(FEE)} on this order. Add ${money(gap)} more and it's free.`,()=>options((lbl?[{label:lbl,go:true}]:[]).concat([{label:"Keep the delivery fee"}]),x=>{
      if(x.go){add(id);refresh();if(!totals().fee)say("Nice, delivery is now free.")}cWhen()}))})}));
 }
-function cWhen(){bot("What day and time do you need it?",()=>fields([{ph:"Date",type:"date"},{ph:"Time",type:"time"}],"Continue",v=>{S.date=v[0];S.time=v[1];refresh();cWho()}))}
+const DAYS=()=>{const out=[],d=new Date();for(let i=1;i<=10;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);out.push((i===1?"Tomorrow · ":"")+x.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}))}return out};
+const TIMES=["7:00 AM","7:30 AM","8:00 AM","8:30 AM","9:00 AM","10:00 AM","11:00 AM","12:00 PM","1:00 PM","2:00 PM","3:00 PM","4:00 PM"];
+function cWhen(){
+ const verb=S.ful==="Delivery"?"delivered":"ready for pickup";
+ bot(`What day do you need it ${verb}?`,()=>options(DAYS().map(d=>({label:d})).concat([{label:"Another date"}]),o=>{
+  const next=d=>{S.date=d.replace("Tomorrow · ","");refresh();cTime()};
+  if(o.label!=="Another date")return next(o.label);
+  ask.innerHTML=`<div class="dfield"><label class="lbl" for="oDate" style="margin:0">Choose a date</label><input class="in" id="oDate" type="date"><button type="button" class="opt go" id="oGo">Continue</button></div>`;
+  const t=new Date();t.setDate(t.getDate()+1);$("oDate").min=t.toISOString().slice(0,10);
+  $("oGo").onclick=()=>{const v=$("oDate").value;if(!v)return $("oDate").focus();const [y,m,dd]=v.split("-").map(Number);const lbl=new Date(y,m-1,dd).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});say(esc(lbl),"u");ask.innerHTML="";next(lbl)};fitDock();
+ }));
+}
+function cTime(){
+ bot(`And what time on ${esc(S.date)}?`,()=>options(TIMES.map(t=>({label:t})).concat([{label:"Other time"}]),o=>{
+  if(o.label!=="Other time"){S.time=o.label;refresh();return cTip()}
+  ask.innerHTML=`<div class="dfield"><label class="lbl" for="oTime" style="margin:0">Choose a time</label><input class="in" id="oTime" type="time" value="06:30"><button type="button" class="opt go" id="oGo">Continue</button></div>`;
+  $("oGo").onclick=()=>{const v=$("oTime").value;if(!v)return;const [h,m]=v.split(":").map(Number);const lbl=`${(h%12)||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`;S.time=lbl;say(esc(lbl),"u");ask.innerHTML="";refresh();cTip()};fitDock();
+ }));
+}
+function cTip(){
+ const sub=totals().sub,who=S.ful==="Delivery"?"for the driver":"for the team";
+ bot(`Would you like to add a tip ${who}? Totally optional.`,()=>options([{label:"No tip",v:0}].concat([.1,.15,.2].map(v=>({label:`${Math.round(v*100)}% (${money(Math.round(sub*v*100)/100)})`,v}))),o=>{S.tip=o.v;refresh();cTax()}));
+}
+function cTax(){
+ bot("Is your organization tax-exempt? Schools, churches and government offices usually are.",()=>options([{label:"Yes, we'll send our ST-5 certificate",x:true},{label:"No",x:false}],o=>{S.exempt=o.x;refresh();if(o.x)say("Got it. We'll take the tax off once we have your NJ ST-5 certificate.");cWho()}));
+}
 function cWho(){bot("Last step: who should we confirm with?",()=>fields([{ph:"Your name",ac:"name"},{ph:"Organization",ac:"organization"},{ph:"Email",type:"email",ac:"email"},{ph:"Phone",type:"tel",ac:"tel"}],"Review my order",v=>{[S.name,S.org,S.email,S.phone]=v;cReview()}))}
 function cReview(){
- bot(`Here's your order${S.name?", "+esc(S.name.split(" ")[0]):""}:<div class="sugg">${Object.keys(S.cart).map(id=>{const l=line(id),d=D(id);return d?`<div><span>${unit(d,S.cart[id])}</span><b>${money(l.total)}</b></div>`:trayDet(T(id),`<b>${money(l.total)}</b>`,(S.cart[id]>1?S.cart[id]+" × ":"")+l.name)}).join("")}${totals().fee?`<div><span>Delivery</span><b>${money(FEE)}</b></div>`:""}<div><span><b>Estimated total</b></span><b>${money(totals().total)}</b></div></div>`,()=>
+ bot(`Here's your order${S.name?", "+esc(S.name.split(" ")[0]):""}:<div class="sugg">${Object.keys(S.cart).map(id=>{const l=line(id),d=D(id);return d?`<div><span>${unit(d,S.cart[id])}</span><b>${money(l.total)}</b></div>`:trayDet(T(id),`<b>${money(l.total)}</b>`,(S.cart[id]>1?S.cart[id]+" × ":"")+l.name)}).join("")}${totals().fee?`<div><span>Delivery</span><b>${money(FEE)}</b></div>`:""}${totals().tip?`<div><span>Tip</span><b>${money(totals().tip)}</b></div>`:""}<div><span>Sales tax</span><span>${S.exempt?"Tax-exempt (ST-5)":"Added on invoice"}</span></div><div><span><b>${S.exempt?"Total":"Total before tax"}</b></span><b>${money(totals().total)}</b></div></div>`,()=>
   options([{label:"Send request",go:true},{label:"Change something"}],o=>{
    if(o.go)bot("This is a preview, so nothing was sent. In the live version this goes straight to the bakery, and you'd get a confirmation with a Clover payment link or invoice.",()=>options([{label:"Start a new order"}],chatStart));
    else{$("viewOrder").click();bot("Adjust anything in Your order, then send when ready.",()=>options([{label:"Send request",go:true}],()=>bot("Preview only, nothing was sent. In the live version this goes straight to the bakery.",()=>options([{label:"Start a new order"}],chatStart))))}
@@ -389,10 +458,11 @@ function renderBuild(){
  if(st.k==="extras"){h=DRINKS.map(drinkRow).join("");const u=!S.cart.sv?"sv":(!S.cart.ds&&!S.cart.bk&&!S.cart.hp)?"ds":null;if(u)h+=`<div class="upsell"><span>Add a <b>${T(u).name}</b> for ${S.n}? ${money(tray(T(u)).price)}</span><button type="button" class="tog" data-ba="${u}">Add it</button></div>`}
  if(st.k==="when"){const t=totals(),gap=FREE-t.sub,id=["sv","ds","oj"].find(x=>!S.cart[x]);
   h=`<div class="ways"><button type="button" class="way" data-ful="Delivery" aria-pressed="${S.ful==="Delivery"}"><b>Delivery</b><span>Free over ${money(FREE)}, otherwise ${money(FEE)}</span></button><button type="button" class="way" data-ful="Pickup" aria-pressed="${S.ful==="Pickup"}"><b>Pickup</b><span>1034 North Ave, Elizabeth</span></button></div>`;
-  if(S.ful==="Delivery")h+=`<div class="lbl">Delivery address</div><input class="in" id="b_addr" autocomplete="street-address" value="${esc(S.addr)}" placeholder="Street, town"><div class="meter">${gap>0?`You're <b>${money(gap)}</b> away from free delivery.`:"<b>Free delivery</b> unlocked."}<div class="track"><i style="width:${Math.min(100,t.sub/FREE*100)}%"></i></div>${gap>0&&id?`<button type="button" class="tog" data-ba="${id}">Add ${T(id)?T(id).name:"orange juice"}</button>`:""}</div>`;
-  h+=`<div class="lbl">When do you need it?</div><div class="two"><input class="in" id="b_date" type="date" value="${esc(S.date)}" aria-label="Date"><input class="in" id="b_time" type="time" value="${esc(S.time)}" aria-label="Time"></div>`}
- if(st.k==="review")h=orderHTML()+`<div class="lbl">Who should we confirm with?</div><div class="two"><input class="in" id="b_name" autocomplete="name" placeholder="Your name" value="${esc(S.name)}"><input class="in" id="b_org" autocomplete="organization" placeholder="Organization" value="${esc(S.org)}"><input class="in" id="b_email" type="email" autocomplete="email" placeholder="Email" value="${esc(S.email)}"><input class="in" id="b_phone" type="tel" autocomplete="tel" placeholder="Phone" value="${esc(S.phone)}"></div>${S.sent?`<div class="done"><b>Preview only, nothing was sent.</b> In the live version this goes straight to the bakery, with a Clover payment link or invoice to follow.</div>`:""}`;
+  if(S.ful==="Delivery")h+=`<div class="lbl">Delivery address</div><div class="ac"><input class="in" id="b_addr" autocomplete="off" value="${esc(S.addr)}" placeholder="Start typing your street address"><ul class="acl" id="b_list"></ul></div><div class="astat" id="b_stat"></div><div class="osm">Address search © OpenStreetMap contributors</div><div class="meter">${gap>0?`You're <b>${money(gap)}</b> away from free delivery.`:"<b>Free delivery</b> unlocked."}<div class="track"><i style="width:${Math.min(100,t.sub/FREE*100)}%"></i></div>${gap>0&&id?`<button type="button" class="tog" data-ba="${id}">Add ${T(id)?T(id).name:"orange juice"}</button>`:""}</div>`;
+  h+=`<div class="lbl">When do you need it?</div><div class="two"><label><span class="lbl" style="display:block;margin:0 0 6px">Day</span><select class="in" id="b_date"><option value="">Choose a day</option>${DAYS().map(d=>{const v=d.replace("Tomorrow · ","");return `<option value="${v}"${S.date===v?" selected":""}>${d}</option>`}).join("")}</select></label><label><span class="lbl" style="display:block;margin:0 0 6px">Time</span><select class="in" id="b_time"><option value="">Choose a time</option>${TIMES.map(t=>`<option${S.time===t?" selected":""}>${t}</option>`).join("")}</select></label></div>`}
+ if(st.k==="review")h=orderHTML()+`<div class="lbl">Tip ${S.ful==="Delivery"?"for the driver":"for the team"} (optional)</div><div class="pills">${[0,.1,.15,.2].map(v=>`<button type="button" class="pill" data-tip="${v}" aria-pressed="${(S.tip||0)===v}">${v?Math.round(v*100)+"%":"No tip"}</button>`).join("")}</div><div class="lbl">Tax</div><div class="pills"><button type="button" class="pill" data-ex="1" aria-pressed="${!!S.exempt}">We're tax-exempt (NJ ST-5)</button></div>`+`<div class="lbl">Who should we confirm with?</div><div class="two"><input class="in" id="b_name" autocomplete="name" placeholder="Your name" value="${esc(S.name)}"><input class="in" id="b_org" autocomplete="organization" placeholder="Organization" value="${esc(S.org)}"><input class="in" id="b_email" type="email" autocomplete="email" placeholder="Email" value="${esc(S.email)}"><input class="in" id="b_phone" type="tel" autocomplete="tel" placeholder="Phone" value="${esc(S.phone)}"></div>${S.sent?`<div class="done"><b>Preview only, nothing was sent.</b> In the live version this goes straight to the bakery, with a Clover payment link or invoice to follow.</div>`:""}`;
  $("body").innerHTML=h;
+ if($("b_addr")){autoAddr($("b_addr"),$("b_list"),$("b_stat"),full=>{S.addr=full});showDist($("b_stat"))}
  const k=Object.keys(S.cart).length,last=S.step===STEPS.length-1;
  $("back").hidden=!S.step;$("next").textContent=last?(S.sent?"Start over":"Send request"):"Next";
  $("next").disabled=(st.k==="event"&&!S.occ)||(st.k==="trays"&&!k)||(st.k==="when"&&!S.ful);
@@ -405,6 +475,8 @@ $("body").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
  else if(b.dataset.ba){add(b.dataset.ba)}
  else if(b.dataset.bq||b.dataset.q){const id=b.dataset.bq||b.dataset.q;setQ(id,(S.cart[id]||0)+ +b.dataset.d*stepOf(id))}
  else if(b.dataset.ful){S.ful=b.dataset.ful}
+ else if(b.dataset.tip!==undefined){S.tip=+b.dataset.tip}
+ else if(b.dataset.ex){S.exempt=!S.exempt}
  refresh();if(b.dataset.ful==="Delivery"&&$("b_addr")&&!$("b_addr").value)$("b_addr").focus()});
 $("body").addEventListener("change",e=>{if(e.target.id==="nIn"){S.n=Math.max(5,Math.min(300,Math.round(+e.target.value)||20));refresh()}});
 $("next").onclick=()=>{save();const st=STEPS[S.step].k;
