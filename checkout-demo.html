@@ -39,7 +39,7 @@ a.back{display:block;text-align:center;margin-top:14px;color:#4A6B4E;font-size:1
 </div>
 <script>
 {
-const $=id=>document.getElementById(id);const money=n=>{n=Number(n);return"$"+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0))};
+const $=id=>document.getElementById(id);const money=n=>{n=Number(n);const neg=n<0;n=Math.abs(n);return(neg?"−":"")+"$"+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0))};
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let o=null;try{o=JSON.parse(sessionStorage.getItem("cakeOrder"))}catch(e){}
 const app=$("app");
