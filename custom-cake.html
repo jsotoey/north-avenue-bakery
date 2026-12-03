@@ -198,7 +198,7 @@ function photoChips(){setChips([{text:"Upload a photo",solid:true,upload:true},{
 
 function update(){
  const live=$("live"),vis=$("liveVis"),tags=$("liveTags");
- const t=[ans.changes&&ans.changes!=="Exactly like the photo"?ans.changes:"",ans.occasion,ans.date,ans.servings&&ans.servings+" people",ans.cake&&ans.cake+" cake",ans.filling&&ans.filling!=="No filling"?ans.filling+" filling":"",ans.frosting,ans.shape,ans.finish&&ans.finish!=="Not sure"?ans.finish:"",ans.decor&&ans.decor!=="None"?ans.decor:"",ans.mainColor&&ans.mainColor+" frosting",ans.accentColor&&!/choice|Same/.test(ans.accentColor)?ans.accentColor+" details":""].filter(Boolean);
+ const t=[ans.changes&&ans.changes!=="Exactly like the photo"?ans.changes:"",ans.occasion,ans.date,ans.servings&&ans.servings+" people",ans.cake&&ans.cake+" cake",ans.filling&&ans.filling!=="No filling"?ans.filling+" filling":"",ans.frosting,ans.shape,ans.finish&&ans.finish!=="Not sure"?ans.finish:"",ans.decor&&ans.decor!=="None"?ans.decor:"",ans.writingText&&!/^See:/.test(ans.writingText)?"\u201C"+ans.writingText+"\u201D":"",ans.mainColor&&ans.mainColor+" frosting",ans.accentColor&&!/choice|Same/.test(ans.accentColor)?ans.accentColor+" details":""].filter(Boolean);
  if(!photos.length&&!t.length){live.classList.remove("on");return}
  live.classList.add("on");vis.innerHTML=photos.length?`<img src="${photos[0]}" alt="">`:sketch(true);
  tags.innerHTML="";t.forEach(x=>{const i=document.createElement("i");i.textContent=x;tags.appendChild(i)});
@@ -247,7 +247,10 @@ const flow={
  accent(){say("Colors for decorations, like borders, drips and writing?",()=>{
   multi(Object.keys(COLORS),2,COLORS,(p,v)=>{pal.acc=p.map(c=>COLORS[c]);ans.accentColor=p.length?v:(photos.length?"Same as the photo":"Bakery's choice");update();flow.writing()},photos.length?"Same as the photo":"Bakery's choice")})},
  writing(){say("Where should any writing go?",()=>{
-  setChips(["On top","On the side","On a topper","No writing"].map(t=>({text:t,next:v=>{ans.writingSpot=v;flow.extras()}})))})},
+  setChips(["On top","On the side","On a topper","No writing"].map(t=>({text:t,next:v=>{ans.writingSpot=v;v==="No writing"?flow.extras():flow.writingText()}})))})},
+ writingText(){say("What should it say? Type it exactly how you want it spelled.",()=>{
+  if(ans.changes&&ans.changes!=="Exactly like the photo")setActs([{text:"What I wrote earlier",next:()=>{ans.writingText="See: "+ans.changes;flow.extras()}}]);
+  input({placeholder:"e.g. Happy 12th Birthday Richie!",focus:true},v=>{ans.writingText=v;update();flow.extras()})})},
  extras(){say("Anything else our bakers should know? Allergies, theme, a figure you want on top?",()=>{
   setActs([{text:"Nothing else",next:()=>flow.name()}]);
   input({placeholder:"e.g. nut-free please, Cars theme",focus:true},v=>{ans.extras=v;flow.name()})})},
@@ -274,7 +277,7 @@ function sketch(mini){
   let d="";const n=Math.max(6,Math.round(w/16));for(let k=0;k<n;k++){const dx=x+k*(w/n),dw=w/n,dh=8+((k*5)%3)*6;d+=`M${dx} ${top+4} h${dw} v${dh*.45} q0 ${dh*.55} ${-dw/2} ${dh*.55} q${-dw/2} 0 ${-dw/2} ${-dh*.55}z`}
   o+=`<path d="${d}" fill="${a1}"/>`;const nb=Math.floor(w/10);for(let k=0;k<=nb;k++){o+=`<circle cx="${x+k*(w/nb)}" cy="${y+Math.sin(Math.PI*k/nb)*9-2}" r="4" fill="${a2}" stroke="${shade(a2,.85)}" stroke-width=".8"/>`}
   o+=`<ellipse cx="${cx}" cy="${top+4}" rx="${w/2}" ry="10" fill="${a1}"/><ellipse cx="${cx}" cy="${top}" rx="${w/2}" ry="10" fill="${shade(base,1.04)}" stroke="${line}"/>`;tops.push({top,w,h});y=top}
- const m=(ans.changes||"").match(/['"“”‘’]([^'"“”‘’]{2,26})['"“”‘’]/);const tw=m?m[1]:"";
+ const m=(ans.changes||"").match(/['"“”‘’]([^'"“”‘’]{2,26})['"“”‘’]/);const tw=ans.writingText&&!/^See:/.test(ans.writingText)?ans.writingText.slice(0,26):(m?m[1]:"");
  if(tw&&!mini){const fs=Math.max(11,Math.min(21,(tops[0].w-28)/(tw.length*.5)));o+=`<text x="${cx}" y="${tops[0].top+tops[0].h*.62}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="700" font-size="${fs}" fill="${lum(base)>.6?shade(a1,.7):"#FFFFFF"}">${esc(tw)}</text>`}
  const t=tops[tops.length-1],ty=t.top,oc=(ans.occasion||ans.changes||"").toLowerCase();const minY=ty-60;
  if(/birthday|bday|anniversary/.test(oc)){const cc=lum(a1)>.9?"#D4AC55":a1;[-22,0,22].forEach(dx=>{o+=`<rect x="${cx+dx-3.5}" y="${ty-36}" width="7" height="34" rx="2" fill="${cc}" stroke="${shade(cc,.8)}"/><path d="M${cx+dx} ${ty-52} q7 9 0 14 q-7 -5 0 -14z" fill="#F5A524"/>`})}
@@ -317,7 +320,7 @@ function svgPng(svg){return new Promise(res=>{const im=new Image();im.onload=()=
 
 /* finish: outside view + inside diagram, optional AI preview, then send */
 const AI=document.body.dataset.ai==="1";
-const LABELS=[["What to change","changes"],["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Cake","cake"],["Filling","filling"],["Frosting","frosting"],["Shape","shape"],["Outside","finish"],["Decorations","decor"],["Main color","mainColor"],["Decoration colors","accentColor"],["Writing goes","writingSpot"],["Notes","extras"],["Photos","photos"],["Name","name"],["Email","email"],["Phone","phone"]];
+const LABELS=[["What to change","changes"],["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Cake","cake"],["Filling","filling"],["Frosting","frosting"],["Shape","shape"],["Outside","finish"],["Decorations","decor"],["Main color","mainColor"],["Decoration colors","accentColor"],["Writing goes","writingSpot"],["Writing","writingText"],["Notes","extras"],["Photos","photos"],["Name","name"],["Email","email"],["Phone","phone"]];
 function prompt(){return["A realistic, professional bakery photo of a custom cake on a white cake stand, soft natural light, plain background.",
  photos.length?"Base it on the reference photo"+(ans.changes&&ans.changes!=="Exactly like the photo"?" with these changes: "+ans.changes:", keeping the same design")+".":"Design: "+(ans.changes||"an elegant celebration cake")+".",
  ans.occasion?"Occasion: "+ans.occasion+".":"",ans.servings?"Size: serves "+ans.servings+".":"",ans.shape&&ans.shape!=="Like the photo"?"Shape: "+ans.shape+".":"",
@@ -325,7 +328,7 @@ function prompt(){return["A realistic, professional bakery photo of a custom cak
  ans.decor&&ans.decor!=="None"?"Decorations: "+ans.decor+".":"",
  ans.mainColor&&!/Same|choice/.test(ans.mainColor)?"Main color: "+ans.mainColor+".":"",
  ans.accentColor&&!/Same|choice/.test(ans.accentColor)?"Decoration colors: "+ans.accentColor+".":"",
- "Show one cake only. Spell any lettering exactly as requested."].filter(Boolean).join(" ")}
+ ans.writingText&&!/^See:/.test(ans.writingText)?`Writing ${(ans.writingSpot||"on top").toLowerCase()} that reads exactly: "${ans.writingText}".`:"","Show one cake only. Spell any lettering exactly as requested."].filter(Boolean).join(" ")}
 function finish(){
  clear();update();
  say(`Thanks, ${ans.name.split(" ")[0]}! Here's your cake and request. Check it over, then tap Send.`,async()=>{
