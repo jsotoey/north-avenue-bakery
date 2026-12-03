@@ -216,7 +216,19 @@ const FREE=150,FEE=15,DISC=.9;
 const $=id=>document.getElementById(id);
 const money=v=>"$"+v.toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const T=id=>TRAYS.find(t=>t.id===id), D=id=>DRINKS.find(d=>d.id===id);
+const EXTRAS=[
+ {id:"x_nata",name:"Pastéis de nata",price:10.42/6,one:"pastel de nata",many:"pastéis de nata"},
+ {id:"x_cox",name:"Coxinhas",price:2.86,one:"coxinha",many:"coxinhas"},
+ {id:"x_ris",name:"Rissóis de camarão",price:2.86,one:"rissol de camarão",many:"rissóis de camarão"},
+ {id:"x_bac",name:"Pastéis de bacalhau",price:1.82,one:"pastel de bacalhau",many:"pastéis de bacalhau"},
+ {id:"x_emp",name:"Empanadas",price:2.86,one:"empanada",many:"empanadas"},
+ {id:"x_pdq",name:"Pão de queijo",price:3.39,one:"pão de queijo",many:"pães de queijo"},
+ {id:"x_ber",name:"Bolas de Berlim",price:3.13,one:"bola de Berlim",many:"bolas de Berlim"},
+ {id:"x_cro",name:"Croissants do Porto",price:3.13,one:"croissant do Porto",many:"croissants do Porto"},
+ {id:"x_mal",name:"Malassadas",price:2.60,one:"malassada",many:"malassadas"}
+];
+const T=id=>TRAYS.find(t=>t.id===id), E=id=>EXTRAS.find(x=>x.id===id), D=id=>DRINKS.find(d=>d.id===id)||E(id);
+const stepOf=id=>E(id)?6:1;
 const S={mode:"chat",step:0,n:20,occ:"",cart:{},tab:"everyday",ful:"",addr:"",date:"",time:"",name:"",org:"",email:"",phone:"",sent:false,suggested:false};
 
 /* ---------- pricing ---------- */
@@ -232,7 +244,7 @@ function line(id){const t=T(id),q=S.cart[id];
  if(t){const c=tray(t);return{name:t.name,sub:c.lines.join(", "),each:c.price,total:c.price*q,qlabel:q}}
  const d=D(id);return{name:d.name,sub:`${money(d.price)} each`,each:d.price,total:d.price*q,qlabel:q}}
 function totals(){let sub=0;for(const id in S.cart)sub+=line(id).total;const fee=S.ful==="Delivery"&&sub>0&&sub<FREE?FEE:0;return{sub,fee,total:sub+fee}}
-function add(id,q){if(T(id))S.cart[id]=(S.cart[id]||0)+(q||1);else S.cart[id]=q||sugQ(D(id))}
+function add(id,q){if(T(id))S.cart[id]=(S.cart[id]||0)+(q||1);else if(E(id))S.cart[id]=(S.cart[id]||0)+(q||6);else S.cart[id]=q||sugQ(D(id))}
 function setQ(id,q){if(q<=0)delete S.cart[id];else S.cart[id]=q}
 
 /* ---------- shared UI ---------- */
@@ -256,7 +268,7 @@ function fitDock(){const h=$("dock").offsetHeight+16;document.documentElement.st
 new ResizeObserver(fitDock).observe($("dock"));
 $("viewOrder").onclick=()=>{$("sheetBody").innerHTML=orderHTML();$("sheet").classList.add("open")};
 $("closeSheet").onclick=()=>$("sheet").classList.remove("open");
-$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("sheet").classList.remove("open");const b=e.target.closest("[data-q]");if(b){setQ(b.dataset.q,S.cart[b.dataset.q]+ +b.dataset.d);refresh()}});
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("sheet").classList.remove("open");const b=e.target.closest("[data-q]");if(b){setQ(b.dataset.q,S.cart[b.dataset.q]+ +b.dataset.d*stepOf(b.dataset.q));refresh()}});
 $("credits").textContent="Photos: pastel de nata and bola de Berlim from North Avenue Bakery. Other photos are representative, from Wikimedia Commons: "+CREDITS.join(", ")+".";
 
 /* ---------- assistant ---------- */
@@ -308,13 +320,19 @@ function pairFor(){
  return null}
 function cMore(){
  const rec=pairFor(),have=Object.keys(S.cart).filter(id=>T(id)).map(id=>T(id).name).join(" and ");
- const why={sv:"a savory tray to go with it",ds:"something sweet to round it out",sw:"hot sandwiches for the bigger appetites",rs:"a Bolo Rei for Dia de Reis on January 6"}[rec];
- bot(`${have} added. Want to mix in anything else?${rec?` I'd suggest ${why}.`:""} You can add more than one of any tray.`,()=>{
+ let view="few";
+ bot(`${have} added. Want a few other things to try? Add a half dozen of anything below, or switch to Full trays for more.`,()=>{
   const order=[rec,...TRAYS.map(t=>t.id).filter(id=>id!==rec)].filter(Boolean);
-  const draw=()=>{ask.innerHTML=order.map(id=>{const t=T(id),q=S.cart[id];return `<div class="drow"><details><summary>${t.name}${id===rec?' <span class="sug">Popular pairing</span>':""}<span class="caret">▾</span><small>${money(tray(t).price)} for ${S.n}</small></summary>${incl(t)}</details>${q?stepper(id,q,"data-c"):`<button type="button" class="opt" data-a="${id}">Add</button>`}</div>`}).join("")+`<button type="button" class="opt go" id="moreDone" style="margin-top:6px">That's all the food</button>`;
+  const draw=()=>{
+   const tabs=`<div class="tabs" style="width:100%;margin-bottom:2px"><button type="button" data-v="few" aria-selected="${view==="few"}">A few of each</button><button type="button" data-v="full" aria-selected="${view==="full"}">Full trays</button></div>`;
+   const body=view==="few"
+    ?EXTRAS.map(x=>{const q=S.cart[x.id]||0;return `<div class="drow"><div>${x.name}<small>${q?unit(x,q)+" · "+money(q*x.price):money(x.price*6)+" per half dozen"}</small></div>${q?stepper(x.id,q,"data-c"):`<button type="button" class="opt" data-a="${x.id}">Add 6</button>`}</div>`}).join("")
+    :order.map(id=>{const t=T(id),q=S.cart[id];return `<div class="drow"><details><summary>${t.name}${id===rec?' <span class="sug">Pairs well</span>':""}<span class="caret">▾</span><small>${money(tray(t).price)} for ${S.n}</small></summary>${incl(t)}</details>${q?stepper(id,q,"data-c"):`<button type="button" class="opt" data-a="${id}">Add</button>`}</div>`}).join("");
+   ask.innerHTML=tabs+body+`<button type="button" class="opt go" id="moreDone" style="margin-top:6px">That's all the food</button>`;
+   ask.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});
    ask.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{add(b.dataset.a);refresh();draw()});
-   ask.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{setQ(b.dataset.c,S.cart[b.dataset.c]+ +b.dataset.d);refresh();draw()});
-   $("moreDone").onclick=()=>{const k=Object.keys(S.cart).filter(id=>T(id));if(!k.length)return;say(esc(k.map(id=>(S.cart[id]>1?S.cart[id]+" × ":"")+T(id).name).join(", ")),"u");ask.innerHTML="";cDrinks()};fitDock()};
+   ask.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const id=b.dataset.c;setQ(id,S.cart[id]+ +b.dataset.d*stepOf(id));refresh();draw()});
+   $("moreDone").onclick=()=>{const k=Object.keys(S.cart).filter(id=>T(id)||E(id));if(!k.length)return;say(esc(k.map(id=>T(id)?(S.cart[id]>1?S.cart[id]+" × ":"")+T(id).name:unit(E(id),S.cart[id])).join(", ")),"u");ask.innerHTML="";cDrinks()};fitDock()};
   draw()});
 }
 function cUpsell(){
@@ -367,7 +385,7 @@ function renderBuild(){
  $("prog").innerHTML=STEPS.map((_,i)=>`<i class="${i<=S.step?"on":""}"></i>`).join("");
  $("shead").innerHTML=`<small>Step ${S.step+1} of ${STEPS.length}</small><h2>${st.t}</h2><p>${st.p}</p>`;
  if(st.k==="event")h=`<div class="lbl">How many people?</div><div class="pills">${[10,15,20,30,50].map(v=>`<button type="button" class="pill" data-n="${v}" aria-pressed="${S.n===v}">${v}</button>`).join("")}<input class="num" id="nIn" type="number" min="5" max="300" inputmode="numeric" value="${S.n}" aria-label="Number of people"></div><div class="lbl">What's the occasion?</div><div class="occ">${OCC.map(o=>`<button type="button" class="pill" data-occ="${o.k}" aria-pressed="${S.occ===o.k}">${o.t}<small>${o.s}</small></button>`).join("")}</div>`;
- if(st.k==="trays"){const sug=SUGGEST[S.occ]||[];h=`<div class="tabs" role="tablist">${["everyday","holiday"].map(t=>`<button type="button" role="tab" data-tab="${t}" aria-selected="${S.tab===t}">${t==="everyday"?"Everyday":"Holiday"}</button>`).join("")}</div>`+TRAYS.filter(t=>t.tab===S.tab).map(t=>trayRow(t,sug.includes(t.id))).join("")+`<p class="fine">About 10% less than buying the same items one by one. Sample prices before tax; cash in the shop costs a little less.</p><p class="idea"><b>Idea for Sam:</b> hot breakfast trays (scrambled eggs, chouriço, home fries) if the morning crew can handle them.</p>`}
+ if(st.k==="trays"){const sug=SUGGEST[S.occ]||[];h=`<div class="tabs" role="tablist">${["everyday","holiday","few"].map(t=>`<button type="button" role="tab" data-tab="${t}" aria-selected="${S.tab===t}">${{everyday:"Everyday",holiday:"Holiday",few:"A few of each"}[t]}</button>`).join("")}</div>`+(S.tab==="few"?EXTRAS.map(x=>{const q=S.cart[x.id]||0;return `<div class="row"><div class="th">${x.id==="x_nata"?`<img src="${PH.nata}" alt="">`:x.id==="x_ber"?`<img src="${PH.berlim}" alt="">`:x.id==="x_cox"?`<img src="${PH.coxinha}" alt="">`:""}</div><div><h3>${x.name}</h3><div class="d">${money(x.price*6)} per half dozen</div></div><div class="r"><span class="amt">${money(q*x.price)}</span>${stepper(x.id,q,"data-bq")}</div></div>`}).join(""):TRAYS.filter(t=>t.tab===S.tab).map(t=>trayRow(t,sug.includes(t.id))).join(""))+`<p class="fine">About 10% less than buying the same items one by one. Sample prices before tax; cash in the shop costs a little less.</p><p class="idea"><b>Idea for Sam:</b> hot breakfast trays (scrambled eggs, chouriço, home fries) if the morning crew can handle them.</p>`}
  if(st.k==="extras"){h=DRINKS.map(drinkRow).join("");const u=!S.cart.sv?"sv":(!S.cart.ds&&!S.cart.bk&&!S.cart.hp)?"ds":null;if(u)h+=`<div class="upsell"><span>Add a <b>${T(u).name}</b> for ${S.n}? ${money(tray(T(u)).price)}</span><button type="button" class="tog" data-ba="${u}">Add it</button></div>`}
  if(st.k==="when"){const t=totals(),gap=FREE-t.sub,id=["sv","ds","oj"].find(x=>!S.cart[x]);
   h=`<div class="ways"><button type="button" class="way" data-ful="Delivery" aria-pressed="${S.ful==="Delivery"}"><b>Delivery</b><span>Free over ${money(FREE)}, otherwise ${money(FEE)}</span></button><button type="button" class="way" data-ful="Pickup" aria-pressed="${S.ful==="Pickup"}"><b>Pickup</b><span>1034 North Ave, Elizabeth</span></button></div>`;
@@ -385,7 +403,7 @@ $("body").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
  else if(b.dataset.occ){S.occ=b.dataset.occ;S.suggested=false}
  else if(b.dataset.tab){S.tab=b.dataset.tab}
  else if(b.dataset.ba){add(b.dataset.ba)}
- else if(b.dataset.bq||b.dataset.q){const id=b.dataset.bq||b.dataset.q;setQ(id,(S.cart[id]||0)+ +b.dataset.d)}
+ else if(b.dataset.bq||b.dataset.q){const id=b.dataset.bq||b.dataset.q;setQ(id,(S.cart[id]||0)+ +b.dataset.d*stepOf(id))}
  else if(b.dataset.ful){S.ful=b.dataset.ful}
  refresh();if(b.dataset.ful==="Delivery"&&$("b_addr")&&!$("b_addr").value)$("b_addr").focus()});
 $("body").addEventListener("change",e=>{if(e.target.id==="nIn"){S.n=Math.max(5,Math.min(300,Math.round(+e.target.value)||20));refresh()}});
