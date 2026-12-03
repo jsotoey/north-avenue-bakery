@@ -76,8 +76,8 @@ module.exports = async (req, res) => {
     // The customer copy is best effort: the bakery already has the request.
     await sendMail(key, {
       from, to: [email], reply_to: to.split(",")[0].trim(),
-      subject: "We got your cake request",
-      html: `<div style="font:15px Arial,sans-serif;color:#222"><p>Hi ${esc(name.split(" ")[0])},</p><p>Thanks for your custom cake request. Our bakers will review it and email you a quote soon. Here's what you sent:</p>${table}<p>Questions? Just reply to this email.</p><p>North Avenue Bakery<br>1034 North Avenue, Elizabeth, NJ</p></div>`,
+      subject: paid ? "Your cake is booked!" : "We got your cake request",
+      html: `<div style="font:15px Arial,sans-serif;color:#222"><p>Hi ${esc(name.split(" ")[0])},</p><p>${paid ? `Thanks for your order! Your cake is booked${needed ? " for " + esc(needed) : ""}. Here are your order details:` : "Thanks for your custom cake request. Our bakers will review it and email you your price soon. Here's what you sent:"}</p>${table}<p>Questions? Just reply to this email.</p><p>North Avenue Bakery<br>1034 North Avenue, Elizabeth, NJ</p></div>`,
       attachments: [render, diagram].filter(Boolean),
     }).catch(e => console.error("Customer copy not sent:", e.message));
     return res.status(200).json({ ok: true });

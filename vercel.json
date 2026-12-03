@@ -5,10 +5,6 @@
       "destination": "/custom-cake.html"
     },
     {
-      "source": "/cake-ai",
-      "destination": "/custom-cake-ai.html"
-    },
-    {
       "source": "/cake-plan",
       "destination": "/custom-cake-plan.html"
     },
@@ -41,9 +37,6 @@
     }
   ],
   "functions": {
-    "api/cake-render.js": {
-      "maxDuration": 60
-    },
     "api/cake-request.js": {
       "maxDuration": 20
     },
@@ -53,5 +46,17 @@
     "api/send-text.js": {
       "maxDuration": 15
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/cake-ai",
+      "destination": "/cake",
+      "permanent": false
+    },
+    {
+      "source": "/custom-cake-ai.html",
+      "destination": "/cake",
+      "permanent": false
+    }
+  ]
 }
