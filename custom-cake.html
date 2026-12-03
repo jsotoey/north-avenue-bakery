@@ -130,7 +130,7 @@ footer a{color:var(--olive)}
       <p>Send a photo of the cake you want, see your price, and pay to lock in your date.</p>
       <img src="tradition-photo.jpg" alt="Baking at North Avenue Bakery">
       <ul class="how">
-        <li><b>1</b><span>Upload a photo of the cake you love.</span></li>
+        <li><b>1</b><span>Upload a photo of the cake you love. Already ordered? Add your photos to your order.</span></li>
         <li><b>2</b><span>Tell us what to change and when you need it.</span></li>
         <li><b>3</b><span>See a preview, then get your quote by email.</span></li>
       </ul>
@@ -153,6 +153,7 @@ footer a{color:var(--olive)}
 
 <footer>North Avenue Bakery · 1034 North Avenue, Elizabeth, NJ 07201 · (908) 352-9145<br><a href="https://northavenuebakery.cloveronline.com/menu/all" target="_blank" rel="noopener">Order online</a> · <a href="index.html">Home</a></footer>
 
+<script src="demo-orders.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -218,6 +219,11 @@ file.addEventListener("change",async()=>{
 });
 function photoChips(){setChips([{text:"Upload a photo",solid:true,upload:true},{text:"No photo, I'll describe it",fn:()=>{bubble("No photo, I'll describe it","me");flow.occasion()}}])}
 
+const ex={};
+function fmtPhone(d){d=String(d||"");return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:d}
+function orderCard(o){const c=document.createElement("div");c.className="sum";
+ const rows=[["Order",o.id],["Pickup",o.date+", "+o.time],["Servings",o.servings],["Cake",o.cake],["Filling",o.filling],["Frosting",o.frosting],["Shape",o.shape],["Colors",o.colors],["Writing",o.writing?"“"+o.writing+"”":""],["Notes",o.notes],["Price","$"+o.price+" · "+o.paid]].filter(r=>r[1]);
+ c.innerHTML=`<h3>${esc(o.name)}</h3><div class="sub">${esc(o.taken)}</div><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;log.appendChild(c);scroll()}
 function update(){
  const live=$("live"),vis=$("liveVis"),tags=$("liveTags");
  const t=[ans.changes&&ans.changes!=="Exactly like the photo"?ans.changes:"",ans.occasion,ans.date,ans.servings&&ans.servings+" people",ans.cake&&ans.cake+" cake",ans.filling&&ans.filling!=="No filling"?ans.filling+" filling":"",ans.frosting,ans.shape,ans.finish&&ans.finish!=="Not sure"?ans.finish:"",ans.decor&&ans.decor!=="None"?ans.decor:"",ans.writingText&&!/^See:/.test(ans.writingText)?"\u201C"+ans.writingText+"\u201D":"",ans.mainColor&&ans.mainColor+" frosting",ans.accentColor&&!/choice|Same/.test(ans.accentColor)?ans.accentColor+" details":""].filter(Boolean);
@@ -228,7 +234,31 @@ function update(){
 }
 
 const flow={
- start(){afterPhotos=null;say("Hi! Have a photo of the cake you want? Upload it and we'll start from there.",photoChips)},
+ start(){afterPhotos=null;const q=new URLSearchParams(location.search);
+  const o=q.get("d")?unpackOrder(q.get("d")):q.get("o")?findDemoOrder(q.get("o")):null;
+  if(o){ex.order=o;return say(`Hi ${o.name.split(" ")[0]}! This link is for your cake order on ${o.date}. Here's what we took down.`,()=>{orderCard(o);flow.exAsk()})}
+  say("Hi! Is this a new cake, or one you already ordered by phone or in the store?",()=>setChips([{text:"New cake order",solid:true,next:()=>flow.newStart()},{text:"I already ordered",next:()=>flow.lookup()}]))},
+ newStart(){afterPhotos=null;say("Have a photo of the cake you want? Upload it and we'll start from there.",photoChips)},
+ /* existing order: find it, show what staff took down, attach photos */
+ lookup(){say("No problem. What phone number or email is on your order?",()=>input({placeholder:"Phone number or email",auto:"tel",focus:true},v=>{
+  const o=findDemoOrder(v);if(o){ex.order=o;return say(`Found it, ${o.name.split(" ")[0]}! Here's what we took down.`,()=>{orderCard(o);flow.exAsk()})}
+  say("Hmm, we couldn't find an order with that. Want to try again, or send your photos and we'll match them up?",()=>setChips([{text:"Try again",next:()=>flow.lookup()},{text:"Send photos anyway",next:()=>flow.exName()},{text:"Start a new order",next:()=>flow.newStart()}]))}))},
+ exAsk(){afterPhotos=flow.exNote;setChips([{text:"Upload photos",solid:true,upload:true}]);
+  setActs([{text:"Something's not right",next:()=>say("Sorry about that! Tell us what to fix and we'll update the order.",()=>input({placeholder:"e.g. Pickup is at 1pm, not 11am",focus:true},v=>{ex.fix=v;say("Got it, we'll fix that. Now add your photos.",()=>flow.exAsk())}))}],"Is this right?")},
+ exName(){say("What's the name on the order?",()=>input({placeholder:"Full name",auto:"name",focus:true},v=>{ex.name=v;
+  say("And the best phone number or email to reach you?",()=>input({placeholder:"Phone or email",auto:"tel"},c=>{ex.contact=c;afterPhotos=flow.exNote;
+   say("Thanks! Upload your photos and we'll find your order.",()=>setChips([{text:"Upload photos",solid:true,upload:true}]))}))}))},
+ exNote(){say(`Got ${photos.length} photo${photos.length>1?"s":""}. Anything else the bakers should know?`,()=>{
+  setChips([{text:"No, that's it",solid:true,next:()=>flow.exSend()}]);if(photos.length<MAXP)setActs([{text:"Add another photo",upload:true}]);
+  input({placeholder:"e.g. Make the gold a little lighter"},v=>{ex.note=v;flow.exSend()})})},
+ async exSend(){clear();const o=ex.order;
+  const answers=o?{"Order":o.id,"Name":o.name,"Phone":fmtPhone(o.phone),"Email":o.email,"Needed by":o.date+", "+o.time,"Taken":o.taken,"Servings":o.servings,"Cake":o.cake,"Filling":o.filling,"Frosting":o.frosting,"Shape":o.shape,"Colors":o.colors,"Writing":o.writing,"Order notes":o.notes,"Price":"$"+o.price,"Payment":o.paid}:{"Order":"Not found, please match","Name":ex.name,"Contact":ex.contact};
+  if(ex.fix)answers["Customer says to fix"]=ex.fix;if(ex.note)answers["Customer note"]=ex.note;answers["Photos"]=photos.length+" attached";
+  const email=o?o.email:(/@/.test(ex.contact)?ex.contact:"no-email@example.com");
+  let ok=false;try{const r=await fetch("/api/cake-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"existing",orderId:o?o.id:"",answers,name:o?o.name:ex.name,email,photos})});ok=r.ok}catch(e){}
+  const c=document.createElement("div");c.className="sum";
+  c.innerHTML=`<h3>Photos added</h3><div class="sub">${o?"Attached to order "+esc(o.id)+" for "+esc(o.date):"Sent to the bakery. They'll match them to your order."}</div><div class="ph"></div><p style="font-size:13.5px;margin-top:12px;color:var(--text-light)">${ok?"The bakery has them now. If anything needs to change, they'll reach out.":"Preview mode: in the live version these go straight to the bakery."} Need to add more? Just open this link again.</p>`;
+  const ph=c.querySelector(".ph");photos.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="";ph.appendChild(i)});log.appendChild(c);scroll()},
  changes(){afterPhotos=()=>say(`Got ${photos.length} photos. What would you like changed?`,flow.changesAsk);
   say("Love it! Tell us in one line what to change, or keep it exactly like the photo.",flow.changesAsk)},
  changesAsk(){setChips([{text:"Exactly like the photo",next:v=>{ans.changes=v;update();flow.date()}}]);
@@ -380,7 +410,7 @@ function finish(){
    qb.innerHTML=`<h4>Custom quote</h4><p>This one needs a quick look from our bakers. Cakes like this usually run <b>${money(PRICES.custom[0])} to ${money(PRICES.custom[1])}</b>. Send your request and we'll confirm the price and send a payment link today.</p>`;
    bt.innerHTML=`<button type="button" class="solid" id="send">Send my request</button>`}
   bt.insertAdjacentHTML("beforeend",`<button type="button" id="again">Start over</button>`);
-  c.querySelector("#again").onclick=()=>{ans={};photos=[];pal={};log.innerHTML="";update();flow.start()};
+  c.querySelector("#again").onclick=()=>{ans={};photos=[];pal={};for(const k in ex)delete ex[k];log.innerHTML="";update();flow.start()};
   const sb=c.querySelector("#send");if(sb)sb.onclick=()=>{ans.payment="Not paid yet";send()};
   ans._diagram=inside?await svgPng(diagram()):null;
   const r=$("render");const plain=()=>photos.length?`<img src="${photos[0]}" alt="Your inspiration photo"><span>Your photo${ans.changes&&ans.changes!=="Exactly like the photo"?" · Changes: "+esc(ans.changes):""}</span>`:`${sketch()}<span>Rough sketch of the outside</span>`;

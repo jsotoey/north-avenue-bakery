@@ -49,6 +49,22 @@ module.exports = async (req, res) => {
   const rows = answers.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#6f6f6f;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;font-weight:600">${esc(v)}</td></tr>`).join("");
   const table = `<table style="font:15px Arial,sans-serif;border-collapse:collapse">${rows}</table>`;
   const needed = (answers.find(([k]) => k === "Needed by") || [, ""])[1];
+  const existing = b.kind === "existing";
+  const orderId = String(b.orderId || "").slice(0, 20);
+  if (existing) {
+    const head = orderId ? `Photos for order ${esc(orderId)}` : "Photos for an order we couldn't find";
+    const msg = orderId ? "The customer added photos to an order you already took. Add them to the ticket." : `${esc(name)} couldn't find their order. Match these photos to it, or call them back.`;
+    const fix = answers.find(([k]) => k === "Customer says to fix");
+    try {
+      await sendMail(key, {
+        from, to: to.split(",").map(s => s.trim()), reply_to: /example\.com$/.test(email) ? undefined : email,
+        subject: `${fix ? "Fix needed + photos" : "Photos added"}: ${orderId ? orderId + ", " : ""}${name}${needed ? ", " + needed : ""}`,
+        html: `<div style="font:15px Arial,sans-serif;color:#222"><h2 style="font-weight:600;margin-bottom:4px">${head}</h2><p style="margin-top:0;color:#C87941;font-weight:600">${msg}${fix ? " The customer also asked for a change, see below." : ""}</p>${table}<p style="color:#6f6f6f">${photos.length} photo${photos.length === 1 ? "" : "s"} attached.</p></div>`,
+        attachments: photos,
+      });
+      return res.status(200).json({ ok: true });
+    } catch (e) { console.error(e); return res.status(502).json({ error: "Email failed" }); }
+  }
 
   try {
     await sendMail(key, {

@@ -23,6 +23,10 @@
     {
       "source": "/workflow",
       "destination": "/workflow.html"
+    },
+    {
+      "source": "/staff",
+      "destination": "/staff.html"
     }
   ],
   "headers": [

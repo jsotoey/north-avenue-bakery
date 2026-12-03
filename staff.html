@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Staff: Cake Orders | North Avenue Bakery</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--cream:#FAF8F4;--white:#fff;--sage:#6B8F71;--sage-light:#E8EFE9;--olive:#4A6B4E;--dark:#1E1E1E;--text:#2a2a2a;--text-light:#6f6f6f;--accent:#C87941;--accent-light:#F5EDE5;--border:#EBE5DD}
+body{font-family:'Inter',sans-serif;color:var(--text);background:var(--cream);-webkit-font-smoothing:antialiased}
+h1,h2{font-family:'Cormorant Garamond',serif;font-weight:400;color:var(--dark);line-height:1.15}
+.bar{background:var(--dark);color:#fff;text-align:center;font-size:12.5px;padding:7px 14px}
+.bar a{color:#F3C79F}
+header{display:flex;align-items:center;gap:12px;padding:12px 28px;border-bottom:1px solid var(--border);background:var(--white)}
+header img{width:44px;height:44px}
+header b{font-size:15px}header span{display:block;font-size:12px;color:var(--sage)}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:400px 1fr;gap:24px;align-items:start}
+.card{background:var(--white);border:1px solid var(--border);border-radius:18px;padding:20px}
+h1{font-size:30px;margin-bottom:4px}h2{font-size:24px;margin-bottom:12px}
+.sub{font-size:13.5px;color:var(--text-light);margin-bottom:16px;line-height:1.5}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--text-light)}
+label.full{grid-column:1/-1}
+input,select,textarea{font:15px 'Inter',sans-serif;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--cream);color:var(--text);min-height:44px}
+textarea{min-height:64px;resize:vertical}
+.btn{min-height:46px;border-radius:999px;border:none;background:var(--olive);color:#fff;font:600 14.5px 'Inter',sans-serif;padding:0 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.ghost{background:var(--white);color:var(--olive);border:1.5px solid var(--olive)}
+.btn.sm{min-height:38px;font-size:13px;padding:0 14px}
+form .btn{grid-column:1/-1;margin-top:6px}
+.sent{display:none;margin-top:16px;background:var(--sage-light);border:1.5px solid var(--sage);border-radius:14px;padding:14px}
+.sent.on{display:block}
+.sent p{font-size:14px;line-height:1.5;margin-bottom:10px}
+.msgbox{background:var(--white);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin-bottom:10px;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.orders{display:grid;gap:12px}
+.o{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:16px;display:grid;grid-template-columns:1fr auto;gap:6px 16px}
+.o h3{font-size:16px;font-weight:600}
+.o .id{font-size:12px;color:var(--text-light);font-weight:500;margin-left:6px}
+.o .meta{font-size:13.5px;color:var(--text-light);line-height:1.5}
+.o .what{grid-column:1/-1;font-size:14px;line-height:1.55}
+.o .acts{grid-column:1/-1;margin-top:6px}
+.pill{align-self:start;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--accent-light);color:var(--accent);white-space:nowrap}
+.pill.ok{background:var(--sage-light);color:var(--olive)}
+.note{font-size:13px;color:var(--text-light);line-height:1.55;margin-top:16px;padding:12px 14px;border:1px dashed var(--border);border-radius:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:900px){main{grid-template-columns:1fr}header{padding:10px 16px}}
+</style>
+</head>
+<body>
+<div class="bar">DEMO staff screen with sample orders. <a href="/cake">Customer page</a> · <a href="/workflow">Workflow</a></div>
+<header><img src="logo.png" alt=""><div><b>Cake Orders</b><span>North Avenue Bakery · staff</span></div></header>
+
+<main>
+  <section class="card">
+    <h1>Take a phone order</h1>
+    <p class="sub">Type it in while you're on the phone. When you save, you get a text to send the customer so they can add their photos to this order.</p>
+    <form id="f" autocomplete="off">
+      <label class="full">Customer name<input name="name" required placeholder="Jesus Perez"></label>
+      <label>Phone<input name="phone" required inputmode="tel" placeholder="201-850-7249"></label>
+      <label>Email (optional)<input name="email" type="email" placeholder="name@email.com"></label>
+      <label>Pickup date<input name="date" type="date" required></label>
+      <label>Pickup time<input name="time" type="time" value="12:00"></label>
+      <label>Servings<select name="servings"><option>Up to 10</option><option>About 15</option><option selected>About 20</option><option>About 30</option><option>40 or more</option></select></label>
+      <label>Shape<select name="shape"><option>Round, 1 tier</option><option>Sheet</option><option>Heart</option><option>2 tiers</option><option>3 tiers</option></select></label>
+      <label>Cake<select name="cake"><option>Vanilla</option><option>Chocolate</option><option>Tres leches</option><option>Strawberry</option><option>Red velvet</option><option>Marble</option></select></label>
+      <label>Filling<select name="filling"><option>Strawberry</option><option>Custard</option><option>Chocolate mousse</option><option>Dulce de leche</option><option>Guava</option><option>Cream cheese</option></select></label>
+      <label>Frosting<select name="frosting"><option>Buttercream</option><option>Whipped cream</option><option>Fondant</option><option>Cream cheese</option></select></label>
+      <label>Colors<input name="colors" placeholder="White and gold"></label>
+      <label class="full">Writing on the cake<input name="writing" placeholder="Happy Birthday Richie"></label>
+      <label class="full">Notes<textarea name="notes" placeholder="Anything else they asked for"></textarea></label>
+      <label>Price ($)<input name="price" inputmode="decimal" placeholder="95"></label>
+      <label>Payment<select name="paid"><option>Not paid yet</option><option>Deposit paid</option><option>Paid in full</option></select></label>
+      <label class="full">Taken by<select name="by"><option>Sam</option><option>Maria</option><option>Other</option></select></label>
+      <button class="btn" type="submit">Save order</button>
+    </form>
+    <div class="sent" id="sent">
+      <p><b>Saved.</b> Send this to the customer so they can add their photos:</p>
+      <div class="msgbox" id="msg"></div>
+      <div class="row"><a class="btn sm" id="sms" href="#">Text it</a><button class="btn sm ghost" type="button" id="copy">Copy</button><a class="btn sm ghost" id="open" href="#" target="_blank">See what they see</a></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Upcoming cake orders</h2>
+    <div class="orders" id="list"></div>
+    <p class="note"><b>Demo note:</b> these are sample orders. Customers who tap "I already ordered" on the cake page can type 201-850-7249 to find Jesus Perez's order. In the live version, orders saved here would go to one shared list (or Clover), and photos customers send would show up on the order and in the bakery's email.</p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="demo-orders.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtPhone=d=>d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:d;
+const linkFor=o=>location.origin+(o.packed?"/cake?d="+packOrder(o):"/cake?o="+o.id);
+const textFor=o=>`Hi ${o.name.split(" ")[0]}, it's North Avenue Bakery! Here's the link to add photos to your cake order for ${o.date}: ${linkFor(o)}`;
+const smsHref=o=>`sms:+1${o.phone}${/iPhone|iPad|Mac/.test(navigator.userAgent)?"&":"?"}body=${encodeURIComponent(textFor(o))}`;
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied"),()=>prompt("Copy this:",t))}
+
+function render(){
+  const all=staffOrders().slice().reverse().concat(DEMO_ORDERS);
+  $("list").innerHTML=all.map((o,i)=>`<div class="o">
+    <div><h3>${esc(o.name)}<span class="id">${esc(o.id)}</span></h3><div class="meta">${esc(fmtPhone(o.phone))} · ${esc(o.date)}, ${esc(o.time)} · ${esc(o.taken)}</div></div>
+    <span class="pill${o.photos?" ok":""}">${o.photos?o.photos+" photos in":"Waiting on photos"}</span>
+    <div class="what">${esc([o.servings+" servings",o.shape,o.cake+" with "+o.filling,o.frosting,o.colors].filter(Boolean).join(" · "))}${o.writing?`<br>Writing: “${esc(o.writing)}”`:""}${o.notes?`<br><span style="color:var(--text-light)">${esc(o.notes)}</span>`:""}<br><b>$${esc(o.price||"?")}</b> · ${esc(o.paid)}</div>
+    <div class="acts row"><a class="btn sm" href="${esc(smsHref(o))}">Text photo link</a><button class="btn sm ghost" type="button" data-i="${i}">Copy text</button><a class="btn sm ghost" href="${esc(linkFor(o))}" target="_blank">Open link</a></div>
+  </div>`).join("");
+  $("list").querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>copy(textFor(all[+b.dataset.i])));
+}
+
+const f=$("f");
+f.date.value=(d=>{d.setDate(d.getDate()+3);return d.toISOString().slice(0,10)})(new Date());
+f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));
+  const phone=v.phone.replace(/\D/g,"").slice(-10);if(phone.length!==10){toast("Check the phone number");return}
+  const d=new Date(v.date+"T12:00");const [h,m]=v.time.split(":").map(Number);
+  const o={id:"NAB-"+(1045+staffOrders().length),name:v.name.trim(),phone,email:v.email.trim()||"no-email@example.com",
+    taken:`Taken by ${v.by}, by phone`,date:d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}),
+    time:"Pickup "+((h%12)||12)+":"+String(m).padStart(2,"0")+(h<12?" AM":" PM"),servings:v.servings,cake:v.cake,filling:v.filling,
+    frosting:v.frosting,shape:v.shape,colors:v.colors.trim(),writing:v.writing.trim(),notes:v.notes.trim(),price:v.price.replace(/[^\d.]/g,""),paid:v.paid,photos:0,packed:true};
+  try{localStorage.setItem("nabStaffOrders",JSON.stringify(staffOrders().concat(o)))}catch(e){}
+  $("msg").textContent=textFor(o);$("sms").href=smsHref(o);$("open").href=linkFor(o);$("copy").onclick=()=>copy(textFor(o));
+  $("sent").classList.add("on");$("sent").scrollIntoView({behavior:"smooth",block:"nearest"});render();f.reset();f.date.value=v.date;
+};
+render();
+</script>
+</body>
+</html>
