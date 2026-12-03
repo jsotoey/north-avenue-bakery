@@ -92,6 +92,13 @@ button:focus-visible,input:focus-visible,a:focus-visible,label:focus-visible{out
 .sum .btns button{min-height:44px;padding:0 18px;border-radius:999px;font:500 14px 'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;border:1.5px solid var(--olive);background:var(--white);color:var(--olive)}
 .sum .btns .solid{background:var(--olive);color:#fff}
 .sum .btns button:disabled{opacity:.6}
+.quote{background:var(--white);border-radius:12px;padding:14px;margin-bottom:10px}
+.quote h4{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;margin-bottom:6px}
+.quote p{font-size:14px;line-height:1.55;margin:0}
+.ql{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0}
+.ql.tot{border-top:1px solid var(--border);margin-top:6px;padding-top:8px;font-weight:700;font-size:16px}
+.quote small{display:block;font-size:12px;color:var(--text-light);margin-top:6px}
+.sum .btns .link{border:none;background:none;text-decoration:underline;padding:0 4px;min-height:36px;font-size:13px}
 .status{font-size:13.5px;margin-top:10px;font-weight:500;line-height:1.5}
 footer{padding:28px 48px;text-align:center;font-size:13px;color:var(--text-light);border-top:1px solid var(--border)}
 footer a{color:var(--olive)}
@@ -112,7 +119,7 @@ footer a{color:var(--olive)}
 </style>
 </head>
 <body data-ai="1">
-<div class="preview-bar">Preview for North Avenue Bakery: AI picture version (paid add-on). <a href="custom-cake.html">Free version</a> · <a href="custom-cake-plan.html">How it works</a></div>
+<div class="preview-bar">Preview for North Avenue Bakery: AI picture version (paid add-on). <a href="/cake">Free version</a> · <a href="/workflow">How it works</a></div>
 <nav>
   <a href="index.html" class="nav-brand"><img src="logo.png" alt="North Avenue Bakery" class="nav-logo"><span class="nav-location">Custom Cakes</span></a>
   <div class="nav-links"><a href="index.html">Home</a></div>
@@ -123,10 +130,10 @@ footer a{color:var(--olive)}
     <div class="intro">
       <div class="tag">Custom cakes</div>
       <h1>Let's make your <span>cake</span></h1>
-      <p>Send a photo of the cake you want and tell us what to change. We'll email you a quote.</p>
+      <p>Send a photo of the cake you want, see your price, and pay to lock in your date.</p>
       <img src="tradition-photo.jpg" alt="Baking at North Avenue Bakery">
       <ul class="how">
-        <li><b>1</b><span>Upload a photo of the cake you love.</span></li>
+        <li><b>1</b><span>Upload a photo of the cake you love. Already ordered? Add your photos to your order.</span></li>
         <li><b>2</b><span>Tell us what to change and when you need it.</span></li>
         <li><b>3</b><span>See a preview, then get your quote by email.</span></li>
       </ul>
@@ -149,6 +156,7 @@ footer a{color:var(--olive)}
 
 <footer>North Avenue Bakery · 1034 North Avenue, Elizabeth, NJ 07201 · (908) 352-9145<br><a href="https://northavenuebakery.cloveronline.com/menu/all" target="_blank" rel="noopener">Order online</a> · <a href="index.html">Home</a></footer>
 
+<script src="demo-orders.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -159,6 +167,21 @@ let ans={},photos=[],pal={},busy=false,onSubmit=null,afterPhotos=null;
 const COLORS={White:"#FFFFFF",Pink:"#F2B3C6",Blue:"#A8CBEA",Navy:"#2F4A7A",Lavender:"#CDB8E6",Mint:"#BCE2CC",Yellow:"#F6DE84",Gold:"#D4AC55",Red:"#D2524D",Black:"#2E2E2E",Chocolate:"#6B4330"};
 const FLAVORS={Vanilla:"#F3E3B5",Chocolate:"#6B4330","Tres leches":"#F6EBCF",Strawberry:"#F4B9C4","Red velvet":"#A8323A",Marble:"#CDB28C"};
 const FILLINGS={Strawberry:"#D9475B",Custard:"#F2D277","Chocolate mousse":"#5A3726","Dulce de leche":"#C98A3E",Guava:"#E0707A","Cream cheese":"#FBF7EE"};
+/* SAMPLE prices for the demo. Sam replaces these with real ones. */
+const PRICES={size:{"Up to 10":45,"About 15":60,"About 20":75,"About 30":110},tiers:{2:40,3:90},
+ addons:{"Fondant":25,"Edible photo print":15,"Toppers":20,"Fresh flowers":20,"Gold leaf":15,"Drip":10},photoDesign:25,custom:[200,250],deposit:.5};
+const money=n=>"$"+n.toFixed(0);
+function quote(){
+ if(!ans.servings)return null;
+ const txt=(ans.extras||"")+" "+(ans.changes||"");
+ if(!(ans.servings in PRICES.size)||pal.tiers===3||/figur|sculpt|3d|tier.*(3|three)/i.test(txt))return{custom:true};
+ const L=[[`Cake for ${ans.servings.toLowerCase()} people`,PRICES.size[ans.servings]]];
+ if(pal.tiers===2)L.push(["Second tier",PRICES.tiers[2]]);
+ if(photos.length)L.push(["Custom design from your photo",PRICES.photoDesign]);
+ if(ans.frosting==="Fondant")L.push(["Fondant finish",PRICES.addons.Fondant]);
+ (pal.decor||[]).forEach(d=>{if(PRICES.addons[d])L.push([d,PRICES.addons[d]])});
+ const total=L.reduce((a,[,v])=>a+v,0);return{lines:L,total,deposit:Math.round(total*PRICES.deposit)};
+}
 const FROSTINGS=["Buttercream","Whipped cream","Fondant","Chocolate ganache","Not sure"];
 
 function scroll(){log.scrollTop=log.scrollHeight}
@@ -211,16 +234,46 @@ file.addEventListener("change",async()=>{
 });
 function photoChips(){setChips([{text:"Upload a photo",solid:true,upload:true},{text:"No photo, I'll describe it",fn:()=>{bubble("No photo, I'll describe it","me");flow.occasion()}}])}
 
+const ex={};
+function fmtPhone(d){d=String(d||"");return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:d}
+function orderCard(o){const c=document.createElement("div");c.className="sum";
+ const rows=[["Order",o.id],["Pickup",o.date+", "+o.time],["Servings",o.servings],["Cake",o.cake],["Filling",o.filling],["Frosting",o.frosting],["Shape",o.shape],["Colors",o.colors],["Writing",o.writing?"“"+o.writing+"”":""],["Notes",o.notes],["Price","$"+o.price+" · "+o.paid]].filter(r=>r[1]);
+ c.innerHTML=`<h3>${esc(o.name)}</h3><div class="sub">${esc(o.taken)}</div><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;log.appendChild(c);scroll()}
 function update(){
  const live=$("live"),vis=$("liveVis"),tags=$("liveTags");
  const t=[ans.changes&&ans.changes!=="Exactly like the photo"?ans.changes:"",ans.occasion,ans.date,ans.servings&&ans.servings+" people",ans.cake&&ans.cake+" cake",ans.filling&&ans.filling!=="No filling"?ans.filling+" filling":"",ans.frosting,ans.shape,ans.finish&&ans.finish!=="Not sure"?ans.finish:"",ans.decor&&ans.decor!=="None"?ans.decor:"",ans.writingText&&!/^See:/.test(ans.writingText)?"\u201C"+ans.writingText+"\u201D":"",ans.mainColor&&ans.mainColor+" frosting",ans.accentColor&&!/choice|Same/.test(ans.accentColor)?ans.accentColor+" details":""].filter(Boolean);
+ const q=quote();if(q)t.unshift(q.custom?"Custom quote":"Est. "+money(q.total));
  if(!photos.length&&!t.length){live.classList.remove("on");return}
  live.classList.add("on");vis.innerHTML=photos.length?`<img src="${photos[0]}" alt="">`:sketch(true);
  tags.innerHTML="";t.forEach(x=>{const i=document.createElement("i");i.textContent=x;tags.appendChild(i)});
 }
 
 const flow={
- start(){afterPhotos=null;say("Hi! Have a photo of the cake you want? Upload it and we'll start from there.",photoChips)},
+ start(){afterPhotos=null;const q=new URLSearchParams(location.search);
+  const o=q.get("d")?unpackOrder(q.get("d")):q.get("o")?findDemoOrder(q.get("o")):null;
+  if(o){ex.order=o;return say(`Hi ${o.name.split(" ")[0]}! This link is for your cake order on ${o.date}. Here's what we took down.`,()=>{orderCard(o);flow.exAsk()})}
+  say("Hi! Is this a new cake, or one you already ordered by phone or in the store?",()=>setChips([{text:"New cake order",solid:true,next:()=>flow.newStart()},{text:"I already ordered",next:()=>flow.lookup()}]))},
+ newStart(){afterPhotos=null;say("Have a photo of the cake you want? Upload it and we'll start from there.",photoChips)},
+ /* existing order: find it, show what staff took down, attach photos */
+ lookup(){say("No problem. What phone number or email is on your order?",()=>input({placeholder:"Phone number or email",auto:"tel",focus:true},v=>{
+  const o=findDemoOrder(v);if(o){ex.order=o;return say(`Found it, ${o.name.split(" ")[0]}! Here's what we took down.`,()=>{orderCard(o);flow.exAsk()})}
+  say("Hmm, we couldn't find an order with that. Want to try again, or send your photos and we'll match them up?",()=>setChips([{text:"Try again",next:()=>flow.lookup()},{text:"Send photos anyway",next:()=>flow.exName()},{text:"Start a new order",next:()=>flow.newStart()}]))}))},
+ exAsk(){afterPhotos=flow.exNote;setChips([{text:"Upload photos",solid:true,upload:true}]);
+  setActs([{text:"Something's not right",next:()=>say("Sorry about that! Tell us what to fix and we'll update the order.",()=>input({placeholder:"e.g. Pickup is at 1pm, not 11am",focus:true},v=>{ex.fix=v;say("Got it, we'll fix that. Now add your photos.",()=>flow.exAsk())}))}],"Is this right?")},
+ exName(){say("What's the name on the order?",()=>input({placeholder:"Full name",auto:"name",focus:true},v=>{ex.name=v;
+  say("And the best phone number or email to reach you?",()=>input({placeholder:"Phone or email",auto:"tel"},c=>{ex.contact=c;afterPhotos=flow.exNote;
+   say("Thanks! Upload your photos and we'll find your order.",()=>setChips([{text:"Upload photos",solid:true,upload:true}]))}))}))},
+ exNote(){say(`Got ${photos.length} photo${photos.length>1?"s":""}. Anything else the bakers should know?`,()=>{
+  setChips([{text:"No, that's it",solid:true,next:()=>flow.exSend()}]);if(photos.length<MAXP)setActs([{text:"Add another photo",upload:true}]);
+  input({placeholder:"e.g. Make the gold a little lighter"},v=>{ex.note=v;flow.exSend()})})},
+ async exSend(){clear();const o=ex.order;
+  const answers=o?{"Order":o.id,"Name":o.name,"Phone":fmtPhone(o.phone),"Email":o.email,"Needed by":o.date+", "+o.time,"Taken":o.taken,"Servings":o.servings,"Cake":o.cake,"Filling":o.filling,"Frosting":o.frosting,"Shape":o.shape,"Colors":o.colors,"Writing":o.writing,"Order notes":o.notes,"Price":"$"+o.price,"Payment":o.paid}:{"Order":"Not found, please match","Name":ex.name,"Contact":ex.contact};
+  if(ex.fix)answers["Customer says to fix"]=ex.fix;if(ex.note)answers["Customer note"]=ex.note;answers["Photos"]=photos.length+" attached";
+  const email=o?o.email:(/@/.test(ex.contact)?ex.contact:"no-email@example.com");
+  let ok=false;try{const r=await fetch("/api/cake-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"existing",orderId:o?o.id:"",answers,name:o?o.name:ex.name,email,photos})});ok=r.ok}catch(e){}
+  const c=document.createElement("div");c.className="sum";
+  c.innerHTML=`<h3>Photos added</h3><div class="sub">${o?"Attached to order "+esc(o.id)+" for "+esc(o.date):"Sent to the bakery. They'll match them to your order."}</div><div class="ph"></div><p style="font-size:13.5px;margin-top:12px;color:var(--text-light)">${ok?"The bakery has them now. If anything needs to change, they'll reach out.":"Preview mode: in the live version these go straight to the bakery."} Need to add more? Just open this link again.</p>`;
+  const ph=c.querySelector(".ph");photos.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="";ph.appendChild(i)});log.appendChild(c);scroll()},
  changes(){afterPhotos=()=>say(`Got ${photos.length} photos. What would you like changed?`,flow.changesAsk);
   say("Love it! Tell us in one line what to change, or keep it exactly like the photo.",flow.changesAsk)},
  changesAsk(){setChips([{text:"Exactly like the photo",next:v=>{ans.changes=v;update();flow.date()}}]);
@@ -335,7 +388,7 @@ function svgPng(svg){return new Promise(res=>{const im=new Image();im.onload=()=
 
 /* finish: outside view + inside diagram, optional AI preview, then send */
 const AI=document.body.dataset.ai==="1";
-const LABELS=[["What to change","changes"],["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Cake","cake"],["Filling","filling"],["Frosting","frosting"],["Shape","shape"],["Outside","finish"],["Decorations","decor"],["Main color","mainColor"],["Decoration colors","accentColor"],["Writing goes","writingSpot"],["Writing","writingText"],["Notes","extras"],["Photos","photos"],["Name","name"],["Email","email"],["Phone","phone"]];
+const LABELS=[["What to change","changes"],["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Cake","cake"],["Filling","filling"],["Frosting","frosting"],["Shape","shape"],["Outside","finish"],["Decorations","decor"],["Main color","mainColor"],["Decoration colors","accentColor"],["Writing goes","writingSpot"],["Writing","writingText"],["Notes","extras"],["Photos","photos"],["Price","price"],["Payment","payment"],["Name","name"],["Email","email"],["Phone","phone"]];
 function prompt(){return["A realistic, professional bakery photo of a custom cake on a white cake stand, soft natural light, plain background.",
  photos.length?"Use the reference photo as the design inspiration"+(ans.changes&&ans.changes!=="Exactly like the photo"?" but apply these changes: "+ans.changes+". Replace any name, age or number shown in the reference with the requested ones":", keeping the same design")+".":"Design: "+(ans.changes||"an elegant celebration cake")+".",
  ans.extras?"Also: "+ans.extras+".":"",
@@ -356,15 +409,24 @@ function gptPrompt(){const w=ans.writingText&&!/^See:/.test(ans.writingText)?ans
 function gptInside(){const lay=pal.layers&&pal.layers.length?pal.layers:[];const fi=pal.fill||[];if(!lay.length&&!fi.length&&!ans.frosting)return"";return["Now show the same cake with one slice cut out and set on a plate in front, so the inside is clearly visible. High resolution, realistic.",lay.length?"Cake layers: "+(lay.length>1?lay[0]+", "+lay[1]+", "+lay[0]+" (alternating)":lay[0]+", three layers")+".":"",fi.length?"Filling between layers: "+fi.join(" and ")+".":"Thin frosting between layers.",ans.frosting&&ans.frosting!=="Not sure"?"Outside coating: "+ans.frosting.toLowerCase()+(ans.mainColor&&!/Same|choice/.test(ans.mainColor)?", "+ans.mainColor.toLowerCase():"")+".":"",ans.shape&&/2 tiers/.test(ans.shape)?"It is two stacked tiers, the top one smaller.":"","Keep the outside decorations the same as the first picture."].filter(Boolean).join(" ")}
 function finish(){
  clear();update();
- say(`Thanks, ${ans.name.split(" ")[0]}! Here's your cake and request. Check it over, then tap Send.`,async()=>{
+ say(`Thanks, ${ans.name.split(" ")[0]}! Here's your cake and your price. Check it over, then pay to lock in your date.`,async()=>{
   const c=document.createElement("div");c.className="sum";const inside=!!(pal.layers||pal.fill||ans.frosting);
-  c.innerHTML=`<h3>Your cake request</h3><div class="sub">Review it before sending</div><div class="render" id="render"></div>${inside?`<div class="render" id="inside">${diagram()}<span>Inside your cake, layer by layer</span></div>`:""}<dl></dl><div class="ph"></div>
-  <div class="btns"><button type="button" class="solid" id="send">Send my request</button><button type="button" id="again">Start over</button></div><div class="status" id="status"></div>`;
+  c.innerHTML=`<h3>Your cake request</h3><div class="sub">Review it before sending</div><div class="render" id="render"></div>${inside?`<div class="render" id="inside">${diagram()}<span>Inside your cake, layer by layer</span></div>`:""}<div class="quote" id="quote"></div><dl></dl><div class="ph"></div>
+  <div class="btns" id="btns"></div><div class="status" id="status"></div>`;
   const dl=c.querySelector("dl");LABELS.forEach(([l,k])=>{if(!ans[k])return;const dt=document.createElement("dt");dt.textContent=l;const dd=document.createElement("dd");dd.textContent=ans[k];dl.append(dt,dd)});
   const ph=c.querySelector(".ph");photos.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="";ph.appendChild(i)});
   log.appendChild(c);scroll();
-  c.querySelector("#again").onclick=()=>{ans={};photos=[];pal={};log.innerHTML="";update();flow.start()};
-  c.querySelector("#send").onclick=send;
+  const q=quote(),qb=c.querySelector("#quote"),bt=c.querySelector("#btns");
+  if(q&&!q.custom){ans.price=money(q.total)+" (sample pricing)";
+   qb.innerHTML=`<h4>Your price</h4>${q.lines.map(([l,v])=>`<div class="ql"><span>${esc(l)}</span><span>${money(v)}</span></div>`).join("")}<div class="ql tot"><span>Total</span><span>${money(q.total)}</span></div><small>Sample prices for this demo. Pay now to lock in your date.</small>`;
+   bt.innerHTML=`<button type="button" class="solid" data-pay="full">Pay ${money(q.total)} now</button><button type="button" data-pay="dep">Pay ${money(q.deposit)} deposit</button><button type="button" class="link" id="send">Questions first? Send without paying</button>`;
+   bt.querySelectorAll("[data-pay]").forEach(x=>x.onclick=()=>pay(x.dataset.pay==="full"?q.total:q.deposit,x.dataset.pay==="full"?"Paid in full":"50% deposit",q));
+  }else{ans.price="Custom quote, usually "+money(PRICES.custom[0])+" to "+money(PRICES.custom[1]);
+   qb.innerHTML=`<h4>Custom quote</h4><p>This one needs a quick look from our bakers. Cakes like this usually run <b>${money(PRICES.custom[0])} to ${money(PRICES.custom[1])}</b>. Send your request and we'll confirm the price and send a payment link today.</p>`;
+   bt.innerHTML=`<button type="button" class="solid" id="send">Send my request</button>`}
+  bt.insertAdjacentHTML("beforeend",`<button type="button" id="again">Start over</button>`);
+  c.querySelector("#again").onclick=()=>{ans={};photos=[];pal={};for(const k in ex)delete ex[k];log.innerHTML="";update();flow.start()};
+  const sb=c.querySelector("#send");if(sb)sb.onclick=()=>{ans.payment="Not paid yet";send()};
   ans._diagram=inside?await svgPng(diagram()):null;
   const r=$("render");const plain=()=>photos.length?`<img src="${photos[0]}" alt="Your inspiration photo"><span>Your photo${ans.changes&&ans.changes!=="Exactly like the photo"?" · Changes: "+esc(ans.changes):""}</span>`:`${sketch()}<span>Rough sketch of the outside</span>`;
   let rendered=null;
@@ -376,6 +438,12 @@ function finish(){
   }else r.innerHTML=plain();
   ans._render=rendered;scroll();
  });
+}
+async function pay(amount,kind,q){
+ ans.payment=kind+": "+money(amount)+" (demo)";const s=$("status");s.textContent="Opening checkout...";s.style.color="var(--olive)";
+ try{await fetch("/api/cake-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answers:Object.fromEntries(LABELS.map(([l,k])=>[l,ans[k]||""])),email:ans.email,name:ans.name,photos,render:ans._render||null,diagram:ans._diagram||null,gptPrompt:gptPrompt(),gptInside:gptInside()})})}catch(e){}
+ try{sessionStorage.setItem("cakeOrder",JSON.stringify({amount,kind,total:q.total,lines:q.lines,date:ans.date,name:ans.name,email:ans.email,photo:photos[0]||null}))}catch(e){}
+ location.href="checkout-demo.html";
 }
 async function send(){
  const b=$("send"),s=$("status");b.disabled=true;b.textContent="Sending...";s.textContent="";

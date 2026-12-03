@@ -409,7 +409,7 @@ function gptPrompt(){const w=ans.writingText&&!/^See:/.test(ans.writingText)?ans
 function gptInside(){const lay=pal.layers&&pal.layers.length?pal.layers:[];const fi=pal.fill||[];if(!lay.length&&!fi.length&&!ans.frosting)return"";return["Now show the same cake with one slice cut out and set on a plate in front, so the inside is clearly visible. High resolution, realistic.",lay.length?"Cake layers: "+(lay.length>1?lay[0]+", "+lay[1]+", "+lay[0]+" (alternating)":lay[0]+", three layers")+".":"",fi.length?"Filling between layers: "+fi.join(" and ")+".":"Thin frosting between layers.",ans.frosting&&ans.frosting!=="Not sure"?"Outside coating: "+ans.frosting.toLowerCase()+(ans.mainColor&&!/Same|choice/.test(ans.mainColor)?", "+ans.mainColor.toLowerCase():"")+".":"",ans.shape&&/2 tiers/.test(ans.shape)?"It is two stacked tiers, the top one smaller.":"","Keep the outside decorations the same as the first picture."].filter(Boolean).join(" ")}
 function finish(){
  clear();update();
- say(`Thanks, ${ans.name.split(" ")[0]}! Here's your cake and request. Check it over, then tap Send.`,async()=>{
+ say(`Thanks, ${ans.name.split(" ")[0]}! Here's your cake and your price. Check it over, then pay to lock in your date.`,async()=>{
   const c=document.createElement("div");c.className="sum";const inside=!!(pal.layers||pal.fill||ans.frosting);
   c.innerHTML=`<h3>Your cake request</h3><div class="sub">Review it before sending</div><div class="render" id="render"></div>${inside?`<div class="render" id="inside">${diagram()}<span>Inside your cake, layer by layer</span></div>`:""}<div class="quote" id="quote"></div><dl></dl><div class="ph"></div>
   <div class="btns" id="btns"></div><div class="status" id="status"></div>`;
@@ -441,7 +441,7 @@ function finish(){
 }
 async function pay(amount,kind,q){
  ans.payment=kind+": "+money(amount)+" (demo)";const s=$("status");s.textContent="Opening checkout...";s.style.color="var(--olive)";
- try{await fetch("/api/cake-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answers:Object.fromEntries(LABELS.map(([l,k])=>[l,ans[k]||""])),email:ans.email,name:ans.name,photos,render:null,diagram:ans._diagram||null,gptPrompt:gptPrompt(),gptInside:gptInside()})})}catch(e){}
+ try{await fetch("/api/cake-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answers:Object.fromEntries(LABELS.map(([l,k])=>[l,ans[k]||""])),email:ans.email,name:ans.name,photos,render:ans._render||null,diagram:ans._diagram||null,gptPrompt:gptPrompt(),gptInside:gptInside()})})}catch(e){}
  try{sessionStorage.setItem("cakeOrder",JSON.stringify({amount,kind,total:q.total,lines:q.lines,date:ans.date,name:ans.name,email:ans.email,photo:photos[0]||null}))}catch(e){}
  location.href="checkout-demo.html";
 }
