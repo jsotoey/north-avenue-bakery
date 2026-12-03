@@ -52,7 +52,9 @@ nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px}
 .chips button{min-height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--olive);background:var(--white);color:var(--olive);font:500 13.5px 'Inter',sans-serif;cursor:pointer}
-.chips button:hover{background:var(--sage-light)}
+.chips button:hover,.chips label.up:hover{background:var(--sage-light)}
+.chips label.up{display:inline-flex;align-items:center;min-height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--olive);background:var(--white);color:var(--olive);font:500 13.5px 'Inter',sans-serif;cursor:pointer}
+.chips label.up.solid{background:var(--olive);color:#fff}
 .chips button.solid{background:var(--olive);color:#fff}
 .composer{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--border);background:var(--white)}
 .composer input{flex:1;font:16px 'Inter',sans-serif;padding:11px 14px;border:1px solid var(--border);border-radius:999px;background:var(--cream);color:var(--text);min-height:46px}
@@ -123,7 +125,7 @@ footer a{color:var(--olive)}
         <input id="inp" type="text" aria-label="Your answer" placeholder="Type your answer">
         <button id="send" type="submit" aria-label="Send">Send</button>
       </form>
-      <input type="file" id="file" accept="image/*" multiple hidden>
+      <input type="file" id="file" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true">
     </section>
   </main>
 </div>
@@ -148,7 +150,9 @@ function say(text,then){
  setTimeout(()=>{t.remove();bubble(text,"bot");busy=false;then&&then()},Math.min(1100,350+text.length*8));
 }
 function setChips(list){
- chips.innerHTML="";(list||[]).forEach(c=>{if(typeof c==="string")c={text:c};const b=document.createElement("button");b.type="button";b.textContent=c.text;if(c.solid)b.className="solid";if(c.pressed!==undefined)b.setAttribute("aria-pressed",c.pressed);b.onclick=()=>{if(!busy)(c.fn||(()=>reply(c.text,c.next)))(b)};chips.appendChild(b)});
+ chips.innerHTML="";(list||[]).forEach(c=>{if(typeof c==="string")c={text:c};
+  if(c.upload){const l=document.createElement("label");l.htmlFor="file";l.className="up"+(c.solid?" solid":"");l.textContent=c.text;l.tabIndex=0;l.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click()}};chips.appendChild(l);return}
+  const b=document.createElement("button");b.type="button";b.textContent=c.text;if(c.solid)b.className="solid";if(c.pressed!==undefined)b.setAttribute("aria-pressed",c.pressed);b.onclick=()=>{if(!busy)(c.fn||(()=>reply(c.text,c.next)))(b)};chips.appendChild(b)});
  scroll();
 }
 function hideInput(){composer.classList.add("off");onSubmit=null}
@@ -194,7 +198,7 @@ const flow={
   showInput({placeholder:"e.g. chocolate with strawberry filling"},v=>{reply(v);next(v)});
  })},
  photos(){say("Now the fun part! Upload a photo of a cake you love, and our bakers will make something based on it.\n\nNo photo? You can describe it instead.",()=>{
-  setChips([{text:"Upload photos",solid:true,fn:()=>file.click()},{text:"Describe it instead",fn:()=>{bubble("I'll describe it","me");flow.describe()}}]);
+  setChips([{text:"Upload photos",solid:true,upload:true},{text:"Describe it instead",fn:()=>{bubble("I'll describe it","me");flow.describe()}}]);
  })},
  describe(){say("Tell us what you have in mind: theme, tiers, decorations, anything that helps.",()=>{
   showInput({placeholder:"e.g. two tiers, fresh flowers, gold drip",focus:true},v=>{reply(v);ans.design=v;ans.photos="None";flow.colors()});
@@ -203,7 +207,7 @@ const flow={
   const left=MAXP-photos.length;
   say(left>0?`Love it! Got ${photos.length} photo${photos.length>1?"s":""}. Add more, or keep going.`:"That's 5 photos, perfect.",()=>{
    const done={text:left>0?"That's all":"Continue",solid:true,fn:()=>{ans.photos=photos.length+" attached";bubble("That's all","me");flow.changes()}};
-   setChips(left>0?[{text:"Add more",fn:()=>file.click()},done]:[done]);
+   setChips(left>0?[{text:"Add more",upload:true},done]:[done]);
   });
  },
  changes(){say("Anything you'd like different from the photo? Colors, size, decorations?",()=>{
@@ -232,6 +236,7 @@ const flow={
 };
 
 file.addEventListener("change",()=>{
+ if(busy){setTimeout(()=>file.dispatchEvent(new Event("change")),300);return}
  const fs=[...file.files].filter(f=>f.type.startsWith("image/")).slice(0,MAXP-photos.length);file.value="";if(!fs.length)return;
  const urls=fs.map(f=>URL.createObjectURL(f));photos.push(...urls);
  const g=document.createElement("div");g.className="msg me photos";urls.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="Inspiration photo";i.onload=scroll;g.appendChild(i)});log.appendChild(g);scroll();
