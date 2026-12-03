@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Custom Cakes | North Avenue Bakery</title>
+<meta property="og:title" content="Custom Cakes | North Avenue Bakery">
+<meta property="og:description" content="Tell us about your cake and share photos of what you love. We'll text you a quote.">
+<link rel="icon" href="/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;min-width:0}
+:root{--cream:#FAF8F4;--white:#FFFFFF;--sage:#6B8F71;--sage-light:#E8EFE9;--olive:#4A6B4E;--dark:#1E1E1E;--text:#2a2a2a;--text-light:#6f6f6f;--accent:#C87941;--accent-light:#F5EDE5;--border:#EBE5DD;--gold:#C4956A}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;color:var(--text);background:var(--cream);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:400;color:var(--dark);line-height:1.15}
+.preview{background:var(--dark);color:#fff;text-align:center;font-size:13px;padding:8px 16px;line-height:1.5}
+.preview a{color:#f3c9a5}
+nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:8px 48px;background:rgba(250,248,244,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav-brand{display:flex;align-items:center;text-decoration:none;gap:14px}
+.nav-logo{height:56px;width:56px;border-radius:50%;object-fit:cover}
+.nav-location{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-light);border-left:1px solid var(--border);padding-left:14px}
+.nav-links a{font-size:12px;color:var(--text);text-decoration:none;letter-spacing:1.5px;text-transform:uppercase}
+.wrap{max-width:1100px;margin:0 auto;padding:0 48px}
+.page{display:grid;grid-template-columns:.85fr 1.15fr;gap:48px;align-items:start;padding:48px 0 64px}
+.intro .tag{font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--sage);margin-bottom:10px}
+.intro h1{font-size:clamp(36px,4.2vw,52px);margin-bottom:14px}
+.intro h1 span{color:var(--accent)}
+.intro p{font-size:15.5px;line-height:1.75;color:var(--text-light);font-weight:300;margin-bottom:22px;max-width:420px}
+.intro img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:160px 160px 22px 22px;display:block;background:#E8E0D6;margin-bottom:22px}
+.how{list-style:none;display:grid;gap:12px;font-size:14px;line-height:1.55}
+.how li{display:flex;gap:12px;align-items:flex-start}
+.how b{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sage-light);color:var(--olive);font-size:13px;font-weight:600}
+.facts{margin-top:22px;font-size:13px;color:var(--text-light);line-height:1.7}
+/* chat */
+.chat{background:var(--white);border:1px solid var(--border);border-radius:22px;display:flex;flex-direction:column;height:min(700px,calc(100vh - 180px));min-height:520px;overflow:hidden;box-shadow:0 10px 40px rgba(30,30,30,.06)}
+.chat-hd{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.chat-hd img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.chat-hd b{display:block;font-size:14.5px;font-weight:600}
+.chat-hd span{font-size:12px;color:var(--sage)}
+.log{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{max-width:84%;padding:11px 15px;border-radius:18px;font-size:15px;line-height:1.5;white-space:pre-wrap;animation:pop .2s ease-out}
+.bot{background:var(--cream);border:1px solid var(--border);border-bottom-left-radius:6px;align-self:flex-start}
+.me{background:var(--olive);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.me.photos{background:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(84%,300px)}
+.me.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.typing{align-self:flex-start;display:flex;gap:4px;padding:14px 16px;background:var(--cream);border:1px solid var(--border);border-radius:18px;border-bottom-left-radius:6px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--text-light);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.25}30%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px}
+.chips button{min-height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--olive);background:var(--white);color:var(--olive);font:500 13.5px 'Inter',sans-serif;cursor:pointer}
+.chips button:hover{background:var(--sage-light)}
+.chips button.solid{background:var(--olive);color:#fff}
+.composer{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--border);background:var(--white)}
+.composer input{flex:1;font:16px 'Inter',sans-serif;padding:11px 14px;border:1px solid var(--border);border-radius:999px;background:var(--cream);color:var(--text);min-height:46px}
+.composer button{flex:none;min-width:46px;min-height:46px;border-radius:999px;border:none;background:var(--olive);color:#fff;font:600 14px 'Inter',sans-serif;padding:0 18px;cursor:pointer}
+.composer button:disabled{opacity:.4;cursor:default}
+.composer.off{display:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* summary */
+.sum{align-self:stretch;border:1.5px solid var(--sage);background:var(--sage-light);border-radius:18px;padding:18px;animation:pop .25s ease-out}
+.sum h3{font-size:24px;margin-bottom:4px}
+.sum .sub{font-size:13px;color:var(--olive);margin-bottom:12px}
+.sum dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-size:14px;background:var(--white);border-radius:12px;padding:14px}
+.sum dt{color:var(--text-light)}
+.sum dd{font-weight:500;overflow-wrap:anywhere}
+.sum .ph{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.sum .ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.sum p{font-size:13px;color:var(--text);line-height:1.6;margin-top:12px}
+.sum .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sum .acts a,.sum .acts button{min-height:42px;padding:0 18px;border-radius:999px;font:500 13.5px 'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.sum .acts button{border:1.5px solid var(--olive);background:var(--white);color:var(--olive)}
+.sum .acts a{background:var(--olive);color:#fff;border:1.5px solid var(--olive)}
+footer{padding:32px 48px;text-align:center;font-size:13px;color:var(--text-light);border-top:1px solid var(--border)}
+footer a{color:var(--olive)}
+@media(max-width:860px){
+ nav{padding:8px 18px}.nav-location{display:none}.wrap{padding:0 14px}
+ .page{grid-template-columns:1fr;gap:20px;padding:20px 0 40px}
+ .intro img,.how,.facts{display:none}
+ .intro h1{font-size:34px;margin-bottom:8px}.intro p{margin-bottom:0;font-size:15px}
+ .chat{height:calc(100svh - 230px);min-height:480px;border-radius:18px}
+ .sum dl{grid-template-columns:92px minmax(0,1fr)}
+ .sum .ph{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="preview">Preview for North Avenue Bakery. Requests aren't sent anywhere yet. <a href="custom-cake-plan.html">See how it would work</a></div>
+<nav>
+  <a href="index.html" class="nav-brand"><img src="logo.png" alt="North Avenue Bakery" class="nav-logo"><span class="nav-location">Custom Cakes</span></a>
+  <div class="nav-links"><a href="index.html">Home</a></div>
+</nav>
+
+<div class="wrap">
+  <main class="page">
+    <div class="intro">
+      <div class="tag">Custom cakes</div>
+      <h1>Let's design your <span>cake</span></h1>
+      <p>Answer a few quick questions and share photos of cakes you love. Our bakers will text you a quote.</p>
+      <img src="tradition-photo.jpg" alt="Baking at North Avenue Bakery">
+      <ul class="how">
+        <li><b>1</b><span>Tell us the occasion, date and size.</span></li>
+        <li><b>2</b><span>Upload photos of cakes you'd like us to recreate.</span></li>
+        <li><b>3</b><span>We text you a quote and confirm the details.</span></li>
+      </ul>
+      <div class="facts">1034 North Avenue, Elizabeth, NJ · Open daily 4:30am to 9pm</div>
+    </div>
+
+    <section class="chat" aria-label="Custom cake assistant">
+      <div class="chat-hd"><img src="logo.png" alt=""><div><b>Cake Assistant</b><span>North Avenue Bakery</span></div></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="composer" id="composer" autocomplete="on">
+        <input id="inp" type="text" aria-label="Your answer" placeholder="Type your answer">
+        <button id="send" type="submit" aria-label="Send">Send</button>
+      </form>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+    </section>
+  </main>
+</div>
+
+<footer>North Avenue Bakery · 1034 North Avenue, Elizabeth, NJ 07201 · (908) 352-9145<br><a href="https://northavenuebakery.cloveronline.com/menu/all" target="_blank" rel="noopener">Order online</a> · <a href="index.html">Home</a></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const log=$("log"),chips=$("chips"),composer=$("composer"),inp=$("inp"),file=$("file");
+const MAXP=5;
+let ans={},photos=[],step=0,busy=false;
+
+const STEPS=[
+ {key:"occasion",label:"Occasion",ask:"Hi! I'm the North Avenue Bakery cake assistant. I'll ask a few quick questions so our bakers can quote your cake.\n\nWhat's the occasion?",chips:["Birthday","Wedding","Baby shower","Baptism or Communion","Graduation","Other"]},
+ {key:"date",label:"Needed by",ask:"Congrats! When do you need the cake?",type:"date",chips:["Not sure yet"]},
+ {key:"servings",label:"Servings",ask:"About how many people should it serve?",chips:["10 or fewer","About 20","About 30","40 or more","Not sure"]},
+ {key:"flavor",label:"Flavor",ask:"What flavor are you thinking? Type it in, or let us suggest one.",chips:["Suggest one for me"]},
+ {key:"design",label:"Design",ask:"Describe the look you have in mind: colors, theme, decorations, anything that helps.",placeholder:"e.g. white and gold, two tiers, fresh flowers"},
+ {key:"photos",label:"Photos",ask:"Do you have photos of cakes you love? Add up to 5 and our bakers will use them as a guide.",photo:true},
+ {key:"writing",label:"Writing",ask:"What should it say on the cake?",chips:["No writing"],placeholder:"e.g. Happy 30th Maria!"},
+ {key:"budget",label:"Budget",ask:"Do you have a budget in mind?",chips:["Under $50","$50 to $100","$100 to $200","$200 or more","Not sure"]},
+ {key:"name",label:"Name",ask:"Almost done! What's your name?",auto:"name"},
+ {key:"phone",label:"Phone",ask:"And the best number to text your quote to?",type:"tel",auto:"tel",valid:v=>v.replace(/\D/g,"").length>=10||"That number looks short. Could you double check it?"}
+];
+
+function scroll(){log.scrollTop=log.scrollHeight}
+function bubble(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;log.appendChild(d);scroll();return d}
+function botSay(text,then){
+ busy=true;const t=document.createElement("div");t.className="typing";t.innerHTML="<i></i><i></i><i></i>";log.appendChild(t);scroll();
+ setTimeout(()=>{t.remove();bubble(text,"bot");busy=false;then&&then()},Math.min(1100,350+text.length*8));
+}
+function setChips(list){
+ chips.innerHTML="";(list||[]).forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c.text||c;if(c.solid)b.className="solid";b.onclick=c.fn||(()=>answer(c));chips.appendChild(b)});
+}
+function setComposer(s){
+ composer.classList.toggle("off",!!s.photo);
+ inp.type=s.type||"text";inp.value="";inp.placeholder=s.placeholder||(s.type==="date"?"":"Type your answer");
+ inp.autocomplete=s.auto||"off";if(s.type==="tel")inp.inputMode="tel";else inp.removeAttribute("inputmode");
+ if(!s.photo&&window.matchMedia("(min-width:861px)").matches)inp.focus();
+}
+function ask(){
+ const s=STEPS[step];setChips([]);composer.classList.add("off");
+ botSay(s.ask,()=>{
+  if(s.photo){setChips([{text:"Add photos",solid:true,fn:()=>file.click()},{text:"Skip",fn:()=>answer("No photos")}])}
+  else setChips(s.chips);
+  setComposer(s);
+ });
+}
+function fmtDate(v){const d=new Date(v+"T12:00:00");return isNaN(d)?v:d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"})}
+function answer(v){
+ if(busy)return;const s=STEPS[step];v=String(v).trim();if(!v)return;
+ if(s.valid){const ok=s.valid(v);if(ok!==true){bubble(v,"me");botSay(ok);inp.value="";return}}
+ const shown=s.type==="date"&&/^\d{4}-\d{2}-\d{2}$/.test(v)?fmtDate(v):v;
+ ans[s.key]=shown;bubble(shown,"me");setChips([]);
+ step++;step<STEPS.length?ask():finish();
+}
+composer.addEventListener("submit",e=>{e.preventDefault();answer(inp.value)});
+file.addEventListener("change",()=>{
+ const fs=[...file.files].filter(f=>f.type.startsWith("image/")).slice(0,MAXP-photos.length);file.value="";if(!fs.length)return;
+ const urls=fs.map(f=>URL.createObjectURL(f));photos.push(...urls);
+ const g=document.createElement("div");g.className="msg me photos";urls.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="Inspiration photo";i.onload=scroll;g.appendChild(i)});log.appendChild(g);scroll();
+ setChips([]);
+ const left=MAXP-photos.length;
+ botSay(left>0?`Love it! Got ${photos.length} photo${photos.length>1?"s":""}. Add more, or keep going.`:"That's 5 photos, perfect.",()=>{
+  setChips(left>0?[{text:"Add more",fn:()=>file.click()},{text:"That's all",solid:true,fn:()=>{ans.photos=photos.length+" attached";setChips([]);step++;ask()}}]
+   :[{text:"Continue",solid:true,fn:()=>{ans.photos=photos.length+" attached";setChips([]);step++;ask()}}]);
+ });
+});
+function finish(){
+ composer.classList.add("off");setChips([]);
+ botSay(`Thanks, ${ans.name.split(" ")[0]}! Here's your request. Our bakers will review it and text you a quote.`,()=>{
+  const c=document.createElement("div");c.className="sum";
+  c.innerHTML=`<h3>Custom cake request</h3><div class="sub">Preview of what the bakery receives</div><dl></dl><div class="ph"></div>
+  <p>In the live version this goes straight to the bakery by email and text alert, photos included, and they reply to the customer with a quote.</p>
+  <div class="acts"><button type="button" id="again">Start over</button><a href="custom-cake-plan.html">How it would work</a></div>`;
+  const dl=c.querySelector("dl");
+  STEPS.forEach(s=>{const dt=document.createElement("dt");dt.textContent=s.label;const dd=document.createElement("dd");dd.textContent=ans[s.key]||"";dl.append(dt,dd)});
+  const ph=c.querySelector(".ph");photos.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="";ph.appendChild(i)});
+  log.appendChild(c);scroll();
+  c.querySelector("#again").onclick=()=>{photos.forEach(u=>URL.revokeObjectURL(u));ans={};photos=[];step=0;log.innerHTML="";ask()};
+ });
+}
+ask();
+}
+</script>
+</body>
+</html>
