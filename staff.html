@@ -122,7 +122,7 @@ f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));
   const d=new Date(v.date+"T12:00");const [h,m]=v.time.split(":").map(Number);
   const o={id:"NAB-"+(1045+staffOrders().length),name:v.name.trim(),phone,email:v.email.trim()||"no-email@example.com",
     taken:`Taken by ${v.by}, by phone`,date:d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}),
-    time:"Pickup "+((h%12)||12)+":"+String(m).padStart(2,"0")+(h<12?" AM":" PM"),servings:v.servings,cake:v.cake,filling:v.filling,
+    time:((h%12)||12)+":"+String(m).padStart(2,"0")+(h<12?" AM":" PM"),servings:v.servings,cake:v.cake,filling:v.filling,
     frosting:v.frosting,shape:v.shape,colors:v.colors.trim(),writing:v.writing.trim(),notes:v.notes.trim(),price:v.price.replace(/[^\d.]/g,""),paid:v.paid,photos:0,packed:true};
   try{localStorage.setItem("nabStaffOrders",JSON.stringify(staffOrders().concat(o)))}catch(e){}
   $("msg").textContent=textFor(o);$("sms").href=smsHref(o);$("open").href=linkFor(o);$("copy").onclick=()=>copy(textFor(o));

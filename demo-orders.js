@@ -3,7 +3,7 @@
 window.DEMO_ORDERS = [
   {
     id: "NAB-1042", name: "Jesus Perez", phone: "2018507249", email: "jesus.perez@example.com",
-    taken: "Taken by Maria, by phone", date: "Sat, Dec 5", time: "Pickup 11:00 AM",
+    taken: "Taken by Maria, by phone", date: "Sat, Dec 5", time: "11:00 AM",
     servings: "About 20", cake: "Tres leches", filling: "Dulce de leche", frosting: "Whipped cream",
     shape: "Round, 1 tier", colors: "White and gold",
     writing: "Felicidades Abuela", notes: "Gold sprinkles on the sides. Customer will text a photo of the design.",
@@ -11,7 +11,7 @@ window.DEMO_ORDERS = [
   },
   {
     id: "NAB-1043", name: "Ana Rodriguez", phone: "9085551234", email: "ana.rodriguez@example.com",
-    taken: "Taken by Sam, in store", date: "Sun, Dec 6", time: "Pickup 2:00 PM",
+    taken: "Taken by Sam, in store", date: "Sun, Dec 6", time: "2:00 PM",
     servings: "About 30", cake: "Chocolate", filling: "Chocolate mousse", frosting: "Buttercream",
     shape: "2 tiers", colors: "Pink and white",
     writing: "Happy 1st Birthday Sofia", notes: "Baby shoes topper. Wants it like the picture she has on her phone.",
@@ -19,7 +19,7 @@ window.DEMO_ORDERS = [
   },
   {
     id: "NAB-1044", name: "Mike Johnson", phone: "9735550188", email: "mike.j@example.com",
-    taken: "Taken by Maria, by phone", date: "Wed, Dec 9", time: "Pickup 5:30 PM",
+    taken: "Taken by Maria, by phone", date: "Wed, Dec 9", time: "5:30 PM",
     servings: "Up to 10", cake: "Red velvet", filling: "Cream cheese", frosting: "Cream cheese",
     shape: "Heart", colors: "Red",
     writing: "Happy Anniversary", notes: "",
