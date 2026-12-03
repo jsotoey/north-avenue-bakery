@@ -57,7 +57,13 @@ nav .ph{font-size:13px;color:var(--text);text-decoration:none}
 .msg.b{background:var(--sage-light);border-bottom-left-radius:4px}
 .msg.u{background:var(--dark);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
 .sugg{background:var(--white);border-radius:12px;padding:8px 12px;font-size:13px;margin-top:8px}
-.sugg div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.sugg div,.sugg summary{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.sugg details{border-bottom:1px solid var(--border);padding:2px 0}.sugg details:last-of-type{border-bottom:0}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+.caret{display:inline-block;margin-left:6px;font-size:10px;color:var(--olive);transition:transform .2s}
+details[open] .caret{transform:rotate(180deg)}
+.inc{margin:4px 0 6px;padding-left:16px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.drow details{flex:1}.drow summary{display:block}
 .typing{display:inline-flex;gap:4px;padding:12px 14px;background:var(--sage-light);border-radius:16px;align-self:flex-start}
 .typing i{width:6px;height:6px;border-radius:50%;background:var(--sage);animation:blink 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
@@ -218,6 +224,8 @@ function tray(t){let full=0,lines;
  if(t.set){const k=Math.ceil(S.n/t.set);full=t.parts.reduce((s,p)=>s+p[2],0)*k;lines=t.parts.map(p=>`${k} ${p[0]}`)}
  else lines=t.parts.map(p=>{const q=Math.max(1,Math.ceil(S.n*p[1]));full+=q*p[2];return `${q} ${p[0]}`});
  return{lines,price:Math.floor(full*DISC*2)/2}}
+const incl=t=>`<ul class="inc">${tray(t).lines.map(l=>`<li>${l}</li>`).join("")}${t.note?`<li>${t.note}</li>`:""}</ul>`;
+const trayDet=(t,right,label)=>`<details><summary><span>${label||t.name}<span class="caret">▾</span></span>${right}</summary>${incl(t)}</details>`;
 const sugQ=d=>Math.max(1,Math.ceil(S.n*d.per));
 const unit=(d,q)=>`${q} ${q===1?d.one:d.many}`;
 function line(id){const t=T(id),q=S.cart[id];
@@ -269,14 +277,14 @@ function chatStart(){
 function cOcc(){bot(`Got it, ${S.n} people. What's the occasion?`,()=>options(OCC.map(o=>({label:o.t,k:o.k})),o=>{S.occ=o.k;cSuggest()}))}
 function cSuggest(){
  const pick=SUGGEST[S.occ];
- bot(`For ${S.n} people I'd suggest:<div class="sugg">${pick.map(id=>`<div><span>${T(id).name}</span><b>${money(tray(T(id)).price)}</b></div>`).join("")}</div>`,()=>
+ bot(`For ${S.n} people I'd suggest:<div class="sugg">${pick.map(id=>trayDet(T(id),`<b>${money(tray(T(id)).price)}</b>`)).join("")}</div><small style="display:block;margin-top:6px;font-size:12px;color:var(--muted)">Tap a tray to see what's in it.</small>`,()=>
   options([{label:"Add these",go:true},{label:"Show me all trays"}],o=>{
    if(o.go){pick.forEach(id=>add(id));refresh();cDrinks()}
    else cBrowse()}));
 }
 function cBrowse(){
  bot("Here's everything, sized for your group. Tap to add, then Continue.",()=>{
-  const draw=()=>{ask.innerHTML=TRAYS.map(t=>`<div class="drow"><div>${t.name}<small>${money(tray(t).price)}</small></div>${S.cart[t.id]?stepper(t.id,S.cart[t.id],"data-c"):`<button type="button" class="opt" data-a="${t.id}">Add</button>`}</div>`).join("")+`<button type="button" class="opt go" id="cont" style="margin-top:6px">Continue</button>`;
+  const draw=()=>{ask.innerHTML=TRAYS.map(t=>`<div class="drow"><details><summary>${t.name}<span class="caret">▾</span><small>${money(tray(t).price)}</small></summary>${incl(t)}</details>${S.cart[t.id]?stepper(t.id,S.cart[t.id],"data-c"):`<button type="button" class="opt" data-a="${t.id}">Add</button>`}</div>`).join("")+`<button type="button" class="opt go" id="cont" style="margin-top:6px">Continue</button>`;
    ask.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{add(b.dataset.a);refresh();draw()});
    ask.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{setQ(b.dataset.c,S.cart[b.dataset.c]+ +b.dataset.d);refresh();draw()});
    $("cont").onclick=()=>{const k=Object.keys(S.cart).filter(id=>T(id));if(!k.length)return;say(esc(k.map(id=>T(id).name).join(", ")),"u");ask.innerHTML="";cDrinks()};fitDock()};
@@ -315,13 +323,14 @@ function cFul(){
 function cWhen(){bot("What day and time do you need it?",()=>fields([{ph:"Date",type:"date"},{ph:"Time",type:"time"}],"Continue",v=>{S.date=v[0];S.time=v[1];refresh();cWho()}))}
 function cWho(){bot("Last step: who should we confirm with?",()=>fields([{ph:"Your name",ac:"name"},{ph:"Organization",ac:"organization"},{ph:"Email",type:"email",ac:"email"},{ph:"Phone",type:"tel",ac:"tel"}],"Review my order",v=>{[S.name,S.org,S.email,S.phone]=v;cReview()}))}
 function cReview(){
- bot(`Here's your order${S.name?", "+esc(S.name.split(" ")[0]):""}:<div class="sugg">${Object.keys(S.cart).map(id=>{const l=line(id),d=D(id);return `<div><span>${d?unit(d,S.cart[id]):(S.cart[id]>1?S.cart[id]+" × ":"")+l.name}</span><b>${money(l.total)}</b></div>`}).join("")}${totals().fee?`<div><span>Delivery</span><b>${money(FEE)}</b></div>`:""}<div><span><b>Estimated total</b></span><b>${money(totals().total)}</b></div></div>`,()=>
+ bot(`Here's your order${S.name?", "+esc(S.name.split(" ")[0]):""}:<div class="sugg">${Object.keys(S.cart).map(id=>{const l=line(id),d=D(id);return d?`<div><span>${unit(d,S.cart[id])}</span><b>${money(l.total)}</b></div>`:trayDet(T(id),`<b>${money(l.total)}</b>`,(S.cart[id]>1?S.cart[id]+" × ":"")+l.name)}).join("")}${totals().fee?`<div><span>Delivery</span><b>${money(FEE)}</b></div>`:""}<div><span><b>Estimated total</b></span><b>${money(totals().total)}</b></div></div>`,()=>
   options([{label:"Send request",go:true},{label:"Change something"}],o=>{
    if(o.go)bot("This is a preview, so nothing was sent. In the live version this goes straight to the bakery, and you'd get a confirmation with a Clover payment link or invoice.",()=>options([{label:"Start a new order"}],chatStart));
    else{$("viewOrder").click();bot("Adjust anything in Your order, then send when ready.",()=>options([{label:"Send request",go:true}],()=>bot("Preview only, nothing was sent. In the live version this goes straight to the bakery.",()=>options([{label:"Start a new order"}],chatStart))))}
   }));
 }
 $("restart").onclick=chatStart;
+log.addEventListener("toggle",e=>{const d=e.target;if(!d.open)return;const r=d.getBoundingClientRect(),room=window.innerHeight-$("dock").offsetHeight-14;if(r.bottom>room)window.scrollBy({top:r.bottom-room,behavior:"smooth"})},true);
 
 /* ---------- build it myself ---------- */
 const STEPS=[
