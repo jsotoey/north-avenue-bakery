@@ -322,7 +322,8 @@ function svgPng(svg){return new Promise(res=>{const im=new Image();im.onload=()=
 const AI=document.body.dataset.ai==="1";
 const LABELS=[["What to change","changes"],["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Cake","cake"],["Filling","filling"],["Frosting","frosting"],["Shape","shape"],["Outside","finish"],["Decorations","decor"],["Main color","mainColor"],["Decoration colors","accentColor"],["Writing goes","writingSpot"],["Writing","writingText"],["Notes","extras"],["Photos","photos"],["Name","name"],["Email","email"],["Phone","phone"]];
 function prompt(){return["A realistic, professional bakery photo of a custom cake on a white cake stand, soft natural light, plain background.",
- photos.length?"Base it on the reference photo"+(ans.changes&&ans.changes!=="Exactly like the photo"?" with these changes: "+ans.changes:", keeping the same design")+".":"Design: "+(ans.changes||"an elegant celebration cake")+".",
+ photos.length?"Use the reference photo as the design inspiration"+(ans.changes&&ans.changes!=="Exactly like the photo"?" but apply these changes: "+ans.changes+". Replace any name, age or number shown in the reference with the requested ones":", keeping the same design")+".":"Design: "+(ans.changes||"an elegant celebration cake")+".",
+ ans.extras?"Also: "+ans.extras+".":"",
  ans.occasion?"Occasion: "+ans.occasion+".":"",ans.servings?"Size: serves "+ans.servings+".":"",ans.shape&&ans.shape!=="Like the photo"?"Shape: "+ans.shape+".":"",
  ans.frosting&&ans.frosting!=="Not sure"?"Finished in "+ans.frosting.toLowerCase()+(ans.finish&&ans.finish!=="Not sure"?", "+ans.finish.toLowerCase():"")+".":"",
  ans.decor&&ans.decor!=="None"?"Decorations: "+ans.decor+".":"",

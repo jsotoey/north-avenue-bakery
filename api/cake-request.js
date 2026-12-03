@@ -52,12 +52,13 @@ module.exports = async (req, res) => {
       html: `<div style="font:15px Arial,sans-serif;color:#222"><h2 style="font-weight:600">New custom cake request</h2>${table}<p style="color:#6f6f6f">${files.length ? `${files.length} image${files.length > 1 ? "s" : ""} attached${render ? ", including the AI preview" : ""}${diagram ? " and the layer diagram" : ""}.` : "No photos attached."} Reply to this email to answer ${esc(name)} directly.</p></div>`,
       attachments: files,
     });
+    // The customer copy is best effort: the bakery already has the request.
     await sendMail(key, {
       from, to: [email], reply_to: to.split(",")[0].trim(),
       subject: "We got your cake request",
       html: `<div style="font:15px Arial,sans-serif;color:#222"><p>Hi ${esc(name.split(" ")[0])},</p><p>Thanks for your custom cake request. Our bakers will review it and email you a quote soon. Here's what you sent:</p>${table}<p>Questions? Just reply to this email.</p><p>North Avenue Bakery<br>1034 North Avenue, Elizabeth, NJ</p></div>`,
       attachments: [render, diagram].filter(Boolean),
-    });
+    }).catch(e => console.error("Customer copy not sent:", e.message));
     return res.status(200).json({ ok: true });
   } catch (e) {
     console.error(e);
