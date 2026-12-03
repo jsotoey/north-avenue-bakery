@@ -180,7 +180,7 @@ function quote(){
  if(photos.length)L.push(["Custom design from your photo",PRICES.photoDesign]);
  if(ans.frosting==="Fondant")L.push(["Fondant finish",PRICES.addons.Fondant]);
  (pal.decor||[]).forEach(d=>{if(PRICES.addons[d])L.push([d,PRICES.addons[d]])});
- const total=L.reduce((a,[,v])=>a+v,0);return{lines:L,total,deposit:Math.round(total*PRICES.deposit)};
+ const total=L.reduce((a,[,v])=>a+v,0);return{lines:L,total,deposit:Math.round(total*PRICES.deposit*100)/100};
 }
 const FROSTINGS=["Buttercream","Whipped cream","Fondant","Chocolate ganache","Not sure"];
 
