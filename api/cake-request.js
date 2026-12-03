@@ -1,0 +1,65 @@
+// Sends a custom cake request to the bakery and a copy to the customer.
+// Needs these Vercel environment variables:
+//   RESEND_API_KEY  - from resend.com
+//   BAKERY_EMAIL    - where requests go, e.g. orders@example.com (comma-separate for more)
+//   FROM_EMAIL      - a sender on a domain verified in Resend, e.g. "North Avenue Bakery <cakes@yourdomain.com>"
+// Until they're set, it answers 503 and the page stays in preview mode.
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const hits = new Map(); // light per-IP limit, best effort
+
+function attachment(dataUrl, name) {
+  const m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(dataUrl || "");
+  return m ? { filename: `${name}.${m[1] === "jpeg" ? "jpg" : m[1]}`, content: m[2] } : null;
+}
+
+async function sendMail(key, msg) {
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify(msg),
+  });
+  if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
+}
+
+module.exports = async (req, res) => {
+  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  const { RESEND_API_KEY: key, BAKERY_EMAIL: to, FROM_EMAIL: from } = process.env;
+  if (!key || !to || !from) return res.status(503).json({ error: "Sending is not switched on yet" });
+
+  const ip = (req.headers["x-forwarded-for"] || "").split(",")[0] || "x";
+  const now = Date.now(), recent = (hits.get(ip) || []).filter(t => now - t < 3600e3);
+  if (recent.length >= 5) return res.status(429).json({ error: "Too many requests, try again later" });
+  hits.set(ip, [...recent, now]);
+
+  const b = req.body || {};
+  const email = String(b.email || "").trim(), name = String(b.name || "").trim().slice(0, 80);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !name) return res.status(400).json({ error: "Name and email are required" });
+  const answers = Object.entries(b.answers || {}).filter(([, v]) => v).slice(0, 20).map(([k, v]) => [String(k).slice(0, 40), String(v).slice(0, 500)]);
+  const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, 5).map((p, i) => attachment(p, `inspiration-${i + 1}`)).filter(Boolean);
+  const render = attachment(b.render, "ai-preview");
+  const files = render ? [render, ...photos] : photos;
+
+  const rows = answers.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#6f6f6f;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;font-weight:600">${esc(v)}</td></tr>`).join("");
+  const table = `<table style="font:15px Arial,sans-serif;border-collapse:collapse">${rows}</table>`;
+  const needed = (answers.find(([k]) => k === "Needed by") || [, ""])[1];
+
+  try {
+    await sendMail(key, {
+      from, to: to.split(",").map(s => s.trim()), reply_to: email,
+      subject: `New custom cake request: ${name}${needed ? ", " + needed : ""}`,
+      html: `<div style="font:15px Arial,sans-serif;color:#222"><h2 style="font-weight:600">New custom cake request</h2>${table}<p style="color:#6f6f6f">${files.length ? `${files.length} image${files.length > 1 ? "s" : ""} attached${render ? ", including the AI preview" : ""}.` : "No photos attached."} Reply to this email to answer ${esc(name)} directly.</p></div>`,
+      attachments: files,
+    });
+    await sendMail(key, {
+      from, to: [email], reply_to: to.split(",")[0].trim(),
+      subject: "We got your cake request",
+      html: `<div style="font:15px Arial,sans-serif;color:#222"><p>Hi ${esc(name.split(" ")[0])},</p><p>Thanks for your custom cake request. Our bakers will review it and email you a quote soon. Here's what you sent:</p>${table}<p>Questions? Just reply to this email.</p><p>North Avenue Bakery<br>1034 North Avenue, Elizabeth, NJ</p></div>`,
+      attachments: render ? [render] : [],
+    });
+    return res.status(200).json({ ok: true });
+  } catch (e) {
+    console.error(e);
+    return res.status(502).json({ error: "Email failed" });
+  }
+};

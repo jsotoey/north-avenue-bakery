@@ -2,102 +2,108 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Custom Cakes | North Avenue Bakery</title>
 <meta property="og:title" content="Custom Cakes | North Avenue Bakery">
-<meta property="og:description" content="Tell us about your cake and share photos of what you love. We'll text you a quote.">
+<meta property="og:description" content="Send us a photo of the cake you want. We'll email you a quote.">
 <link rel="icon" href="/logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;min-width:0}
 :root{--cream:#FAF8F4;--white:#FFFFFF;--sage:#6B8F71;--sage-light:#E8EFE9;--olive:#4A6B4E;--dark:#1E1E1E;--text:#2a2a2a;--text-light:#6f6f6f;--accent:#C87941;--accent-light:#F5EDE5;--border:#EBE5DD;--gold:#C4956A}
-html{scroll-behavior:smooth}
 body{font-family:'Inter',sans-serif;color:var(--text);background:var(--cream);-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:400;color:var(--dark);line-height:1.15}
-.preview{background:var(--dark);color:#fff;text-align:center;font-size:13px;padding:8px 16px;line-height:1.5}
-.preview a{color:#f3c9a5}
+.preview-bar{background:var(--dark);color:#fff;text-align:center;font-size:12.5px;padding:7px 14px;line-height:1.5}
+.preview-bar a{color:#f3c9a5}
 nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:8px 48px;background:rgba(250,248,244,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
 .nav-brand{display:flex;align-items:center;text-decoration:none;gap:14px}
-.nav-logo{height:56px;width:56px;border-radius:50%;object-fit:cover}
+.nav-logo{height:52px;width:52px;border-radius:50%;object-fit:cover}
 .nav-location{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-light);border-left:1px solid var(--border);padding-left:14px}
 .nav-links a{font-size:12px;color:var(--text);text-decoration:none;letter-spacing:1.5px;text-transform:uppercase}
 .wrap{max-width:1100px;margin:0 auto;padding:0 48px}
-.page{display:grid;grid-template-columns:.85fr 1.15fr;gap:48px;align-items:start;padding:48px 0 64px}
+.page{display:grid;grid-template-columns:.8fr 1.2fr;gap:44px;align-items:start;padding:40px 0 56px}
 .intro .tag{font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--sage);margin-bottom:10px}
-.intro h1{font-size:clamp(36px,4.2vw,52px);margin-bottom:14px}
+.intro h1{font-size:clamp(34px,4vw,50px);margin-bottom:12px}
 .intro h1 span{color:var(--accent)}
-.intro p{font-size:15.5px;line-height:1.75;color:var(--text-light);font-weight:300;margin-bottom:22px;max-width:420px}
-.intro img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:160px 160px 22px 22px;display:block;background:#E8E0D6;margin-bottom:22px}
-.how{list-style:none;display:grid;gap:12px;font-size:14px;line-height:1.55}
+.intro p{font-size:15.5px;line-height:1.7;color:var(--text-light);font-weight:300;margin-bottom:20px;max-width:420px}
+.intro img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:160px 160px 22px 22px;display:block;background:#E8E0D6;margin-bottom:20px}
+.how{list-style:none;display:grid;gap:11px;font-size:14px;line-height:1.55}
 .how li{display:flex;gap:12px;align-items:flex-start}
 .how b{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--sage-light);color:var(--olive);font-size:13px;font-weight:600}
-.facts{margin-top:22px;font-size:13px;color:var(--text-light);line-height:1.7}
-/* chat */
-.chat{background:var(--white);border:1px solid var(--border);border-radius:22px;display:flex;flex-direction:column;height:min(700px,calc(100vh - 180px));min-height:520px;overflow:hidden;box-shadow:0 10px 40px rgba(30,30,30,.06)}
-.chat-hd{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border)}
-.chat-hd img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.chat{background:var(--white);border:1px solid var(--border);border-radius:22px;display:flex;flex-direction:column;height:min(760px,calc(100vh - 150px));min-height:540px;overflow:hidden;box-shadow:0 10px 40px rgba(30,30,30,.06)}
+.chat-hd{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.chat-hd img{width:38px;height:38px;border-radius:50%;object-fit:cover}
 .chat-hd b{display:block;font-size:14.5px;font-weight:600}
 .chat-hd span{font-size:12px;color:var(--sage)}
-.log{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
-.msg{max-width:84%;padding:11px 15px;border-radius:18px;font-size:15px;line-height:1.5;white-space:pre-wrap;animation:pop .2s ease-out}
+.live{display:none;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--cream)}
+.live.on{display:flex}
+.live .vis{flex:none;width:84px;height:84px;border-radius:14px;overflow:hidden;background:var(--white);border:1px solid var(--border);display:grid;place-items:center}
+.live .vis img{width:100%;height:100%;object-fit:cover}
+.live .vis svg{width:100%;height:100%}
+.live .txt{flex:1;font-size:12.5px;line-height:1.45;color:var(--text)}
+.live .txt b{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--sage);margin-bottom:3px}
+.live .tags{display:flex;flex-wrap:wrap;gap:4px;max-height:58px;overflow:hidden}
+.live .tags i{font-style:normal;background:var(--white);border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:11.5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.log{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:11px 15px;border-radius:18px;font-size:15px;line-height:1.5;white-space:pre-wrap;animation:pop .2s ease-out;overflow-wrap:anywhere}
 .bot{background:var(--cream);border:1px solid var(--border);border-bottom-left-radius:6px;align-self:flex-start}
 .me{background:var(--olive);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
-.me.photos{background:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(84%,300px)}
+.me.photos{background:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(86%,300px)}
 .me.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
 .typing{align-self:flex-start;display:flex;gap:4px;padding:14px 16px;background:var(--cream);border:1px solid var(--border);border-radius:18px;border-bottom-left-radius:6px}
 .typing i{width:6px;height:6px;border-radius:50%;background:var(--text-light);animation:dot 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,60%,100%{opacity:.25}30%{opacity:1}}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px}
-.chips button{min-height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--olive);background:var(--white);color:var(--olive);font:500 13.5px 'Inter',sans-serif;cursor:pointer}
-.chips button:hover,.chips label.up:hover{background:var(--sage-light)}
-.chips label.up{display:inline-flex;align-items:center;min-height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--olive);background:var(--white);color:var(--olive);font:500 13.5px 'Inter',sans-serif;cursor:pointer}
-.chips label.up.solid{background:var(--olive);color:#fff}
-.chips button.solid{background:var(--olive);color:#fff}
-.composer{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--border);background:var(--white)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 14px 8px;max-height:150px;overflow-y:auto}
+.chips:empty{display:none}
+.chips button,.chips label.up,.acts button,.acts label.up{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--olive);background:var(--white);color:var(--olive);font:500 13.5px 'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center}
+.chips button[aria-pressed=true]{background:var(--sage-light);font-weight:600}
+.chips button[aria-pressed=true]::before{content:"✓";margin-right:6px}
+.chips .solid,.acts .solid{background:var(--olive)!important;color:#fff!important}
+.chips .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;border:1px solid rgba(0,0,0,.18)}
+.acts{display:flex;gap:8px;padding:0 14px 10px;justify-content:flex-end;flex-wrap:wrap}
+.acts:empty{display:none}
+.acts .hint{margin-right:auto;align-self:center;font-size:12px;color:var(--text-light)}
+.composer{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border);background:var(--white)}
 .composer input{flex:1;font:16px 'Inter',sans-serif;padding:11px 14px;border:1px solid var(--border);border-radius:999px;background:var(--cream);color:var(--text);min-height:46px}
-.composer button{flex:none;min-width:46px;min-height:46px;border-radius:999px;border:none;background:var(--olive);color:#fff;font:600 14px 'Inter',sans-serif;padding:0 18px;cursor:pointer}
-.composer button:disabled{opacity:.4;cursor:default}
+.composer button{flex:none;min-height:46px;border-radius:999px;border:none;background:var(--olive);color:#fff;font:600 14px 'Inter',sans-serif;padding:0 18px;cursor:pointer}
 .composer.off{display:none}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-/* summary */
-.sum{align-self:stretch;border:1.5px solid var(--sage);background:var(--sage-light);border-radius:18px;padding:18px;animation:pop .25s ease-out}
-.sum h3{font-size:24px;margin-bottom:4px}
+button:focus-visible,input:focus-visible,a:focus-visible,label:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sum{align-self:stretch;border:1.5px solid var(--sage);background:var(--sage-light);border-radius:18px;padding:16px;animation:pop .25s ease-out}
+.sum h3{font-size:24px;margin-bottom:2px}
 .sum .sub{font-size:13px;color:var(--olive);margin-bottom:12px}
-.sum dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-size:14px;background:var(--white);border-radius:12px;padding:14px}
+.render{background:var(--white);border-radius:14px;padding:10px;margin-bottom:10px;text-align:center}
+.render img{width:100%;border-radius:10px;display:block}
+.render svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.render span{display:block;font-size:12px;color:var(--text-light);margin-top:6px}
+.render .wait{padding:40px 10px;font-size:14px;color:var(--olive)}
+.sum dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 12px;font-size:14px;background:var(--white);border-radius:12px;padding:14px}
 .sum dt{color:var(--text-light)}
 .sum dd{font-weight:500;overflow-wrap:anywhere}
 .sum .ph{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
 .sum .ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
-.sum p{font-size:13px;color:var(--text);line-height:1.6;margin-top:12px}
-.sum .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.sum .acts a,.sum .acts button{min-height:42px;padding:0 18px;border-radius:999px;font:500 13.5px 'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
-.sum .acts button{border:1.5px solid var(--olive);background:var(--white);color:var(--olive)}
-.sum .acts a{background:var(--olive);color:#fff;border:1.5px solid var(--olive)}
-.chips button[aria-pressed=true]{background:var(--sage-light);border-color:var(--olive);font-weight:600}
-.chips button[aria-pressed=true]::before{content:"✓ "}
-.chips .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:1px solid rgba(0,0,0,.18)}
-.chips{max-height:34%;overflow-y:auto}
-.sketch{background:var(--white);border-radius:12px;padding:10px 10px 8px;margin-bottom:10px;text-align:center}
-.sketch svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
-.sketch span{font-size:12px;color:var(--text-light)}
-footer{padding:32px 48px;text-align:center;font-size:13px;color:var(--text-light);border-top:1px solid var(--border)}
+.sum .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.sum .btns button{min-height:44px;padding:0 18px;border-radius:999px;font:500 14px 'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;border:1.5px solid var(--olive);background:var(--white);color:var(--olive)}
+.sum .btns .solid{background:var(--olive);color:#fff}
+.sum .btns button:disabled{opacity:.6}
+.status{font-size:13.5px;margin-top:10px;font-weight:500;line-height:1.5}
+footer{padding:28px 48px;text-align:center;font-size:13px;color:var(--text-light);border-top:1px solid var(--border)}
 footer a{color:var(--olive)}
 @media(max-width:860px){
- nav{padding:8px 18px}.nav-location{display:none}.wrap{padding:0 14px}
- .page{grid-template-columns:1fr;gap:20px;padding:20px 0 40px}
- .intro img,.how,.facts{display:none}
- .intro h1{font-size:34px;margin-bottom:8px}.intro p{margin-bottom:0;font-size:15px}
- .chat{height:calc(100svh - 230px);min-height:480px;border-radius:18px}
+ nav{padding:6px 16px}.nav-logo{height:44px;width:44px}.nav-location{display:none}.wrap{padding:0 10px}
+ .page{grid-template-columns:1fr;gap:12px;padding:14px 0 30px}
+ .intro img,.how{display:none}
+ .intro h1{font-size:30px;margin-bottom:4px}.intro p{margin-bottom:0;font-size:14.5px}.intro{padding:0 6px}
+ .chat{height:calc(100svh - 150px);min-height:500px;border-radius:18px}
  .sum dl{grid-template-columns:92px minmax(0,1fr)}
- .sum .ph{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sum .ph{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 </style>
 </head>
 <body>
-<div class="preview">Preview for North Avenue Bakery. Requests aren't sent anywhere yet. <a href="custom-cake-plan.html">See how it would work</a></div>
+<div class="preview-bar">Preview for North Avenue Bakery. <a href="custom-cake-plan.html">See how it works</a></div>
 <nav>
   <a href="index.html" class="nav-brand"><img src="logo.png" alt="North Avenue Bakery" class="nav-logo"><span class="nav-location">Custom Cakes</span></a>
   <div class="nav-links"><a href="index.html">Home</a></div>
@@ -107,24 +113,25 @@ footer a{color:var(--olive)}
   <main class="page">
     <div class="intro">
       <div class="tag">Custom cakes</div>
-      <h1>Let's design your <span>cake</span></h1>
-      <p>Share a photo of a cake you love and answer a few quick questions. Our bakers will text you a quote.</p>
+      <h1>Let's make your <span>cake</span></h1>
+      <p>Send a photo of the cake you want and tell us what to change. We'll email you a quote.</p>
       <img src="tradition-photo.jpg" alt="Baking at North Avenue Bakery">
       <ul class="how">
-        <li><b>1</b><span>Tell us the occasion, date and size.</span></li>
-        <li><b>2</b><span>Upload photos of cakes you'd like us to make, or describe it.</span></li>
-        <li><b>3</b><span>We text you a quote and confirm the details.</span></li>
+        <li><b>1</b><span>Upload a photo of the cake you love.</span></li>
+        <li><b>2</b><span>Tell us what to change and when you need it.</span></li>
+        <li><b>3</b><span>See a preview, then get your quote by email.</span></li>
       </ul>
-      <div class="facts">1034 North Avenue, Elizabeth, NJ · Open daily 4:30am to 9pm</div>
     </div>
 
     <section class="chat" aria-label="Custom cake assistant">
       <div class="chat-hd"><img src="logo.png" alt=""><div><b>Cake Assistant</b><span>North Avenue Bakery</span></div></div>
+      <div class="live" id="live" aria-live="polite"><div class="vis" id="liveVis"></div><div class="txt"><b>Your cake so far</b><div class="tags" id="liveTags"></div></div></div>
       <div class="log" id="log" aria-live="polite"></div>
       <div class="chips" id="chips"></div>
-      <form class="composer" id="composer" autocomplete="on">
+      <div class="acts" id="acts"></div>
+      <form class="composer off" id="composer" autocomplete="on">
         <input id="inp" type="text" aria-label="Your answer" placeholder="Type your answer">
-        <button id="send" type="submit" aria-label="Send">Send</button>
+        <button type="submit">Send</button>
       </form>
       <input type="file" id="file" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true">
     </section>
@@ -136,181 +143,164 @@ footer a{color:var(--olive)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const log=$("log"),chips=$("chips"),composer=$("composer"),inp=$("inp"),file=$("file");
+const log=$("log"),chips=$("chips"),acts=$("acts"),composer=$("composer"),inp=$("inp"),file=$("file");
 const MAXP=5,LEAD=2;
-let ans={},photos=[],busy=false,onSubmit=null,pal={};
+let ans={},photos=[],pal={},busy=false,onSubmit=null,afterPhotos=null;
 
-const COLORS={White:"#FFFFFF",Ivory:"#F4ECDA",Pink:"#F2B3C6",Blue:"#A8CBEA",Navy:"#2F4A7A",Lavender:"#CDB8E6",Mint:"#BCE2CC",Green:"#5E9C6B",Yellow:"#F6DE84",Gold:"#D4AC55",Silver:"#C8CCD2",Red:"#D2524D",Chocolate:"#6B4330",Black:"#2E2E2E"};
-const FLAVORS={Vanilla:"#F3E3B5",Chocolate:"#6B4330","Tres leches":"#F6EBCF",Strawberry:"#F4B9C4","Red velvet":"#A8323A",Lemon:"#F5E18A",Coconut:"#F7F3EA",Coffee:"#A9785A",Marble:"#CDB28C","Funfetti":"#F5EBD3"};
-const FILLINGS={"No filling":null,"Strawberry":"#D9475B","Custard":"#F2D277","Chocolate mousse":"#5A3726","Dulce de leche":"#C98A3E","Fresh fruit":"#E06A6A","Cream cheese":"#FBF7EE","Nutella":"#4E2F22","Guava":"#E0707A"};
-const FROSTINGS=["Buttercream","Whipped cream","Fondant","Chocolate ganache","Cream cheese","Not sure"];
+const COLORS={White:"#FFFFFF",Pink:"#F2B3C6",Blue:"#A8CBEA",Navy:"#2F4A7A",Lavender:"#CDB8E6",Mint:"#BCE2CC",Yellow:"#F6DE84",Gold:"#D4AC55",Red:"#D2524D",Black:"#2E2E2E",Chocolate:"#6B4330"};
+const FLAVORS={Vanilla:"#F3E3B5",Chocolate:"#6B4330","Tres leches":"#F6EBCF",Strawberry:"#F4B9C4","Red velvet":"#A8323A",Marble:"#CDB28C"};
+const FILLINGS={Strawberry:"#D9475B",Custard:"#F2D277","Chocolate mousse":"#5A3726","Dulce de leche":"#C98A3E",Guava:"#E0707A","Cream cheese":"#FBF7EE"};
+const FROSTINGS=["Buttercream","Whipped cream","Fondant","Chocolate ganache","Not sure"];
 
 function scroll(){log.scrollTop=log.scrollHeight}
 function bubble(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;log.appendChild(d);scroll();return d}
-function say(text,then){
- busy=true;hideInput();setChips([]);
- const t=document.createElement("div");t.className="typing";t.innerHTML="<i></i><i></i><i></i>";log.appendChild(t);scroll();
- setTimeout(()=>{t.remove();bubble(text,"bot");busy=false;then&&then()},Math.min(1100,350+text.length*8));
-}
-function setChips(list){
- chips.innerHTML="";(list||[]).forEach(c=>{if(typeof c==="string")c={text:c};
-  if(c.upload){const l=document.createElement("label");l.htmlFor="file";l.className="up"+(c.solid?" solid":"");l.textContent=c.text;l.tabIndex=0;l.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click()}};chips.appendChild(l);return}
-  const b=document.createElement("button");b.type="button";
-  if(c.swatch){const d=document.createElement("span");d.className="dot";d.style.background=c.swatch;b.appendChild(d)}
-  b.appendChild(document.createTextNode(c.text));if(c.solid)b.className="solid";if(c.pressed!==undefined)b.setAttribute("aria-pressed",c.pressed);
-  b.onclick=()=>{if(!busy)(c.fn||(()=>reply(c.text,c.next)))(b)};chips.appendChild(b)});
- scroll();
-}
-function hideInput(){composer.classList.add("off");onSubmit=null}
-function showInput(opts,handler){
- composer.classList.remove("off");inp.type=opts.type||"text";inp.value="";inp.placeholder=opts.placeholder||"Type your answer";
- inp.autocomplete=opts.auto||"off";if(opts.type==="tel")inp.inputMode="tel";else inp.removeAttribute("inputmode");
- inp.min=opts.min||"";onSubmit=handler;
- if(opts.focus||window.matchMedia("(min-width:861px)").matches)inp.focus();
-}
-composer.addEventListener("submit",e=>{e.preventDefault();const v=inp.value.trim();if(!v||busy||!onSubmit)return;const h=onSubmit;h(v)});
-function reply(text,next){bubble(text,"me");next&&next(text)}
-/* multi-select chips */
-function multi(options,max,swatches,done,skipText){
- const picked=[];const draw=()=>setChips([...options.map(o=>({text:o,swatch:swatches&&swatches[o],pressed:picked.includes(o),fn:()=>{const i=picked.indexOf(o);if(i>-1)picked.splice(i,1);else if(picked.length<max)picked.push(o);draw()}})),
-  {text:picked.length?"Done":skipText,solid:true,fn:()=>{const v=picked.length?picked.join(", "):skipText;bubble(v,"me");done(picked.slice(),v)}}]);
- draw();
-}
-function colorChips(done,extra){setChips([...Object.keys(COLORS).map(c=>({text:c,swatch:COLORS[c],next:()=>done(c)})),...(extra||[])])}
+function clear(){chips.innerHTML="";acts.innerHTML="";composer.classList.add("off");onSubmit=null}
+function say(text,then){busy=true;clear();const t=document.createElement("div");t.className="typing";t.innerHTML="<i></i><i></i><i></i>";log.appendChild(t);scroll();
+ setTimeout(()=>{t.remove();bubble(text,"bot");busy=false;then&&then()},Math.min(1000,320+text.length*7))}
+function mkBtn(c){
+ if(c.upload){const l=document.createElement("label");l.htmlFor="file";l.className="up"+(c.solid?" solid":"");l.textContent=c.text;l.tabIndex=0;l.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click()}};return l}
+ const b=document.createElement("button");b.type="button";if(c.solid)b.className="solid";
+ if(c.swatch){const d=document.createElement("span");d.className="dot";d.style.background=c.swatch;b.appendChild(d)}
+ b.appendChild(document.createTextNode(c.text));if(c.pressed!==undefined)b.setAttribute("aria-pressed",c.pressed);
+ b.onclick=()=>{if(busy)return;if(c.fn)c.fn(b);else{bubble(c.text,"me");c.next&&c.next(c.text)}};return b}
+function setChips(list){chips.innerHTML="";list.forEach(c=>chips.appendChild(mkBtn(typeof c==="string"?{text:c}:c)));chips.scrollTop=0;scroll()}
+function setActs(list,hint){acts.innerHTML="";if(hint){const h=document.createElement("span");h.className="hint";h.textContent=hint;acts.appendChild(h)}list.forEach(c=>acts.appendChild(mkBtn(c)))}
+function input(opts,handler){composer.classList.remove("off");inp.type=opts.type||"text";inp.value="";inp.placeholder=opts.placeholder||"Type your answer";
+ inp.autocomplete=opts.auto||"off";if(opts.mode)inp.inputMode=opts.mode;else inp.removeAttribute("inputmode");inp.min=opts.min||"";onSubmit=handler;
+ if(opts.focus||matchMedia("(min-width:861px)").matches)inp.focus()}
+composer.addEventListener("submit",e=>{e.preventDefault();const v=inp.value.trim();if(!v||busy||!onSubmit)return;bubble(inp.type==="date"?fmtLong(v):v,"me");onSubmit(v)});
+function multi(opts,max,sw,done,skip){const picked=[];
+ const draw=()=>{setChips(opts.map(o=>({text:o,swatch:sw&&sw[o],pressed:picked.includes(o),fn:()=>{const i=picked.indexOf(o);if(i>-1)picked.splice(i,1);else if(picked.length<max)picked.push(o);draw()}})));
+  setActs([{text:picked.length?"Done":skip,solid:true,fn:()=>{const v=picked.length?picked.join(", "):skip;bubble(v,"me");done(picked.slice(),v)}}],max>1?`Pick up to ${max}`:"")};draw()}
 
-/* dates */
 function addDays(n){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d}
 const fmt=d=>d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+const fmtLong=v=>{const d=new Date(v+"T12:00:00");return isNaN(d)?v:d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"})};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 
+/* photos are shrunk on the phone so uploads stay small */
+function shrink(f){return new Promise(res=>{const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.82))};im.onerror=()=>{URL.revokeObjectURL(url);res(null)};im.src=url})}
+file.addEventListener("change",async()=>{
+ const fs=[...file.files].slice(0,MAXP-photos.length);file.value="";if(!fs.length)return;
+ while(busy)await new Promise(r=>setTimeout(r,150));
+ const urls=(await Promise.all(fs.map(shrink))).filter(Boolean);
+ if(!urls.length){say("Sorry, that photo didn't load. Could you try a screenshot of it instead?",photoChips);return}
+ photos.push(...urls);const g=document.createElement("div");g.className="msg me photos";urls.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="Inspiration photo";g.appendChild(i)});log.appendChild(g);scroll();
+ ans.photos=photos.length+" attached";update();(afterPhotos||flow.changes)();
+});
+function photoChips(){setChips([{text:"Upload a photo",solid:true,upload:true},{text:"No photo, I'll describe it",fn:()=>{bubble("No photo, I'll describe it","me");flow.occasion()}}])}
+
+function update(){
+ const live=$("live"),vis=$("liveVis"),tags=$("liveTags");
+ const t=[ans.changes&&ans.changes!=="Exactly like the photo"?ans.changes:"",ans.occasion,ans.date,ans.servings&&ans.servings+" people",ans.cake&&ans.cake+" cake",ans.filling&&ans.filling!=="No filling"?ans.filling+" filling":"",ans.frosting,ans.mainColor&&ans.mainColor+" frosting",ans.accentColor&&!/choice|Same/.test(ans.accentColor)?ans.accentColor+" details":""].filter(Boolean);
+ if(!photos.length&&!t.length){live.classList.remove("on");return}
+ live.classList.add("on");vis.innerHTML=photos.length?`<img src="${photos[0]}" alt="">`:sketch(true);
+ tags.innerHTML="";t.forEach(x=>{const i=document.createElement("i");i.textContent=x;tags.appendChild(i)});
+}
+
 const flow={
- start(){say("Hi! I'm the North Avenue Bakery cake assistant. I'll ask a few quick questions so our bakers can quote your cake.\n\nWhat's the occasion?",()=>{
-  const next=v=>{ans.occasion=v;flow.date()};
-  setChips(["Birthday","Wedding","Baby shower","Baptism or Communion","Graduation","Anniversary","Other"].map(t=>({text:t,next})));
-  showInput({placeholder:"Or type the occasion"},v=>{reply(v);next(v)});
- })},
- date(){
-  say(`When do you need it? We ask for at least ${LEAD} days' notice.\n\nTap a date below, or tap "Pick another date" to open the calendar.`,()=>{
-   const next=v=>{ans.date=v;flow.servings()};
-   const days=[0,1,2,3,4].map(i=>addDays(LEAD+i));
-   setChips([...days.map(d=>({text:fmt(d),next})),{text:"Pick another date",solid:true,fn:()=>{
-     showInput({type:"date",min:iso(days[0]),focus:true},v=>{const d=new Date(v+"T12:00:00");if(d<days[0]){bubble(v,"me");say(`We need at least ${LEAD} days' notice. The earliest we can do is ${fmt(days[0])}.`,flow.date);return}reply(d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}),next)});
-     try{inp.showPicker()}catch(e){}
-   }},{text:"Not sure yet",next}]);
-  });
- },
- servings(){say("About how many people should it serve?",()=>{
-  const next=v=>{ans.servings=v;flow.cake()};
-  setChips(["10 or fewer","About 15","About 20","About 30","40 or more","Not sure"].map(t=>({text:t,next})));
- })},
- cake(){say("Let's start inside. What cake flavor? Pick up to 2 if you'd like different layers.",()=>{
-  multi(Object.keys(FLAVORS),2,FLAVORS,(p,v)=>{pal.layers=p;ans.cake=v;flow.filling()},"Bakery's choice");
- })},
- filling(){say("Any filling between the layers? Pick up to 2.",()=>{
-  multi(Object.keys(FILLINGS).filter(f=>f!=="No filling"),2,FILLINGS,(p,v)=>{pal.fill=p;ans.filling=p.length?v:"No filling";flow.frosting()},"No filling");
- })},
+ start(){afterPhotos=null;say("Hi! Have a photo of the cake you want? Upload it and we'll start from there.",photoChips)},
+ changes(){afterPhotos=()=>say(`Got ${photos.length} photos. What would you like changed?`,flow.changesAsk);
+  say("Love it! Tell us in one line what to change, or keep it exactly like the photo.",flow.changesAsk)},
+ changesAsk(){setChips([{text:"Exactly like the photo",next:v=>{ans.changes=v;update();flow.date()}}]);
+  if(photos.length<MAXP)setActs([{text:"Add another photo",upload:true}]);
+  input({placeholder:"e.g. Same cake, name Richie, 12th birthday",focus:true},v=>{ans.changes=v;update();flow.date()})},
+ occasion(){afterPhotos=()=>flow.date();say("No problem. What's the occasion?",()=>{
+  const next=v=>{ans.occasion=v;update();flow.describe()};
+  setChips(["Birthday","Wedding","Baby shower","Baptism or Communion","Graduation","Other"].map(t=>({text:t,next})));
+  input({placeholder:"Or type it"},next)})},
+ describe(){say("Describe the cake you're imagining. Include any writing you want on it.",()=>{
+  input({placeholder:"e.g. two tiers, pink and gold, 'Happy 30th Maria'",focus:true},v=>{ans.changes=v;update();flow.date()});
+  setActs([{text:"Upload a photo after all",upload:true}])})},
+ date(){afterPhotos=()=>flow.date();say(`When do you need it? We ask for at least ${LEAD} days' notice.`,()=>{
+  const next=v=>{ans.date=v;update();flow.servings()};const days=[0,1,2,3].map(i=>addDays(LEAD+i));
+  setChips(days.map(d=>({text:fmt(d),next})));
+  setActs([{text:"Other date",fn:()=>{input({type:"date",min:iso(days[0]),focus:true},v=>{const d=new Date(v+"T12:00:00");if(d<days[0]){say(`The earliest we can do is ${fmt(days[0])}.`,flow.date);return}next(fmtLong(v))});try{inp.showPicker()}catch(e){}}},{text:"Not sure yet",next}])})},
+ servings(){say("About how many people?",()=>{const next=v=>{ans.servings=v;update();flow.choose()};
+  setChips(["Up to 10","About 15","About 20","About 30","40+"].map(t=>({text:t,next})));setActs([{text:"Not sure",next}])})},
+ choose(){if(!photos.length)return flow.cake();
+  say("Want to pick the flavor, filling and colors, or leave it to our bakers?",()=>{
+   setChips([{text:"Leave it to the bakers",next:()=>flow.name()},{text:"Let me choose",solid:true,next:()=>flow.cake()}])})},
+ cake(){say("What cake flavor? Pick 2 if you want different layers.",()=>{
+  multi(Object.keys(FLAVORS),2,FLAVORS,(p,v)=>{pal.layers=p;ans.cake=p.length?v:"Bakery's choice";update();flow.filling()},"Bakery's choice")})},
+ filling(){say("Any filling between the layers?",()=>{
+  multi(Object.keys(FILLINGS),2,FILLINGS,(p,v)=>{pal.fill=p;ans.filling=p.length?v:"No filling";update();flow.frosting()},"No filling")})},
  frosting(){say("And the frosting on the outside?",()=>{
-  setChips(FROSTINGS.map(t=>({text:t,next:v=>{ans.frosting=v;pal.frostType=v;flow.photos()}})));
- })},
- photos(){say("Now the fun part! Upload a photo of a cake you love, and our bakers will make something based on it.\n\nNo photo? You can describe it instead.",()=>{
-  setChips([{text:"Upload photos",solid:true,upload:true},{text:"Describe it instead",fn:()=>{bubble("I'll describe it","me");flow.describe()}}]);
- })},
- describe(){say("Tell us what you have in mind: theme, tiers, decorations, anything that helps.",()=>{
-  showInput({placeholder:"e.g. two tiers, fresh flowers, gold drip",focus:true},v=>{reply(v);ans.design=v;ans.photos="None";flow.mainColor()});
- })},
- morePhotos(){
-  const left=MAXP-photos.length;
-  say(left>0?`Love it! Got ${photos.length} photo${photos.length>1?"s":""}. Add more, or keep going.`:"That's 5 photos, perfect.",()=>{
-   const done={text:left>0?"That's all":"Continue",solid:true,fn:()=>{ans.photos=photos.length+" attached";bubble("That's all","me");flow.changes()}};
-   setChips(left>0?[{text:"Add more",upload:true},done]:[done]);
-  });
- },
- changes(){say("Anything you'd like different from the photo? Size, decorations, theme?",()=>{
-  setChips([{text:"Keep it like the photo",next:()=>{ans.design="Like the photo";flow.mainColor()}}]);
-  showInput({placeholder:"e.g. same cake but two tiers"},v=>{reply(v);ans.design=v;flow.mainColor()});
- })},
- mainColor(){say("Now the colors. What color should the main frosting be?",()=>{
-  colorChips(c=>{ans.mainColor=c;pal.main=COLORS[c];flow.accentColor()},[{text:"Same as the photo",next:()=>{ans.mainColor="Same as the photo";flow.accentColor()}}]);
- })},
- accentColor(){say("What color for the decorations, like borders, drips and trim? Pick up to 2.",()=>{
-  multi(Object.keys(COLORS),2,COLORS,(p,v)=>{pal.acc=p.map(c=>COLORS[c]);ans.accentColor=p.length?v:"Bakery's choice";flow.writing()},"Bakery's choice");
- })},
- writing(){say("What should it say on the cake?",()=>{
-  setChips([{text:"No writing",next:()=>{ans.writing="No writing";flow.budget()}}]);
-  showInput({placeholder:"e.g. Happy 30th Maria!"},v=>{reply(v);ans.writing=v;flow.writingColor()});
- })},
- writingColor(){say("What color should the writing be?",()=>{
-  colorChips(c=>{ans.writingColor=c;pal.text=COLORS[c];flow.budget()},[{text:"Bakery's choice",next:()=>{ans.writingColor="Bakery's choice";flow.budget()}}]);
- })},
- budget(){say("Do you have a budget in mind?",()=>{
-  const next=v=>{ans.budget=v;flow.name()};
-  setChips(["Under $50","$50 to $100","$100 to $200","$200 or more","Not sure"].map(t=>({text:t,next})));
- })},
- name(){say("Almost done! What's your name?",()=>showInput({auto:"name"},v=>{reply(v);ans.name=v;flow.phone()}))},
- phone(){say("And the best number to text your quote to?",flow.phoneIn)},
- phoneIn(){showInput({type:"tel",auto:"tel"},v=>{reply(v);if(v.replace(/\D/g,"").length<10){say("That number looks short. Please include the area code.",flow.phoneIn);return}ans.phone=v;finish()})}
+  setChips(FROSTINGS.map(t=>({text:t,next:v=>{ans.frosting=v;pal.frost=v;update();flow.mainColor()}})))})},
+ mainColor(){say("Main frosting color?",()=>{
+  setChips(Object.keys(COLORS).map(c=>({text:c,swatch:COLORS[c],next:()=>{ans.mainColor=c;pal.main=COLORS[c];update();flow.accent()}})));
+  setActs([{text:photos.length?"Same as the photo":"Bakery's choice",next:v=>{ans.mainColor=v;update();flow.accent()}}])})},
+ accent(){say("Colors for decorations, like borders, drips and writing?",()=>{
+  multi(Object.keys(COLORS),2,COLORS,(p,v)=>{pal.acc=p.map(c=>COLORS[c]);ans.accentColor=p.length?v:(photos.length?"Same as the photo":"Bakery's choice");update();flow.name()},photos.length?"Same as the photo":"Bakery's choice")})},
+ name(){say("Almost done! What's your name?",()=>input({auto:"name",focus:true},v=>{ans.name=v;flow.email()}))},
+ email(){say("What email should we send your quote to?",flow.emailIn)},
+ emailIn(){input({type:"email",auto:"email",mode:"email",placeholder:"you@example.com",focus:true},v=>{if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){say("That email doesn't look right. Could you check it?",flow.emailIn);return}ans.email=v;flow.phone()})},
+ phone(){say("And a phone number, in case we have a quick question?",flow.phoneIn)},
+ phoneIn(){setActs([{text:"Skip, email is fine",next:()=>{ans.phone="Not given";finish()}}]);
+  input({type:"tel",auto:"tel",mode:"tel",placeholder:"(908) 555-1234",focus:true},v=>{if(v.replace(/\D/g,"").length<10){say("That looks short. Please include the area code.",flow.phoneIn);return}ans.phone=v;finish()})}
 };
 
-file.addEventListener("change",()=>{
- if(busy){setTimeout(()=>file.dispatchEvent(new Event("change")),300);return}
- const fs=[...file.files].filter(f=>f.type.startsWith("image/")).slice(0,MAXP-photos.length);file.value="";if(!fs.length)return;
- const urls=fs.map(f=>URL.createObjectURL(f));photos.push(...urls);
- const g=document.createElement("div");g.className="msg me photos";urls.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="Inspiration photo";i.onload=scroll;g.appendChild(i)});log.appendChild(g);scroll();
- flow.morePhotos();
-});
-
-/* sketch */
+/* sketch: used when there's no photo, and as a fallback */
 function lum(h){const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255}
 function shade(h,a){const n=parseInt(h.slice(1),16);const f=c=>Math.max(0,Math.min(255,Math.round(c*a)));return"#"+[n>>16,n>>8&255,n&255].map(f).map(x=>x.toString(16).padStart(2,"0")).join("")}
-function esc(t){return t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function sketch(){
- const base=pal.main||(pal.frostType==="Chocolate ganache"?"#5A3726":"#F4ECDA");
- const accs=(pal.acc&&pal.acc.length?pal.acc:[lum(base)>.75?"#D4AC55":"#FFFFFF"]);const a1=accs[0],a2=accs[1]||accs[0];
- const line=shade(base,.8);
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function sketch(mini){
+ const base=pal.main||(pal.frost==="Chocolate ganache"?"#5A3726":"#F4ECDA");
+ const accs=(pal.acc&&pal.acc.length?pal.acc:[lum(base)>.75?"#D4AC55":"#FFFFFF"]);const a1=accs[0],a2=accs[1]||accs[0];const line=shade(base,.8);
  const sv=ans.servings||"";const tiers=/40/.test(sv)?3:/30|20/.test(sv)?2:1;
  const W=[200,142,92],H=[74,62,52];const cx=150;let y=250,o="",tops=[];
  o+=`<ellipse cx="${cx+20}" cy="${y+8}" rx="150" ry="18" fill="#E9E1D5"/><ellipse cx="${cx+20}" cy="${y+3}" rx="142" ry="14" fill="#fff" stroke="#E2D8C8"/>`;
  for(let i=0;i<tiers;i++){const w=W[i],h=H[i],x=cx-w/2,top=y-h;
-  o+=`<path d="M${x} ${top} V${y} A${w/2} 10 0 0 0 ${x+w} ${y} V${top}Z" fill="${base}" stroke="${line}"/>`;
-  o+=`<path d="M${x} ${top} V${y} A${w/2} 10 0 0 0 ${x+12} ${y+6} V${top+6}Z" fill="${shade(base,.94)}"/>`;
+  o+=`<path d="M${x} ${top} V${y} A${w/2} 10 0 0 0 ${x+w} ${y} V${top}Z" fill="${base}" stroke="${line}"/><path d="M${x} ${top} V${y} A${w/2} 10 0 0 0 ${x+12} ${y+6} V${top+6}Z" fill="${shade(base,.94)}"/>`;
   let d="";const n=Math.max(6,Math.round(w/16));for(let k=0;k<n;k++){const dx=x+k*(w/n),dw=w/n,dh=8+((k*5)%3)*6;d+=`M${dx} ${top+4} h${dw} v${dh*.45} q0 ${dh*.55} ${-dw/2} ${dh*.55} q${-dw/2} 0 ${-dw/2} ${-dh*.55}z`}
-  o+=`<path d="${d}" fill="${a1}"/>`;
-  const nb=Math.floor(w/10);for(let k=0;k<=nb;k++){const bx=x+k*(w/nb),by=y+Math.sin(Math.PI*k/nb)*9-2;o+=`<circle cx="${bx}" cy="${by}" r="4" fill="${a2}" stroke="${shade(a2,.85)}" stroke-width=".8"/>`}
-  o+=`<ellipse cx="${cx}" cy="${top+4}" rx="${w/2}" ry="10" fill="${a1}"/><ellipse cx="${cx}" cy="${top}" rx="${w/2}" ry="10" fill="${shade(base,1.04)}" stroke="${line}"/>`;
-  tops.push({top,w,h,y});y=top;}
- /* writing */
- const b=tops[0],tw=(ans.writing&&ans.writing!=="No writing")?ans.writing.slice(0,26):"";
- if(tw){const fs=Math.max(11,Math.min(21,(b.w-28)/(tw.length*.5)));const tc=pal.text||(lum(base)>.6?"#4A3426":"#FFFFFF");
-  o+=`<text x="${cx}" y="${b.top+b.h*.62}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="700" font-size="${fs}" fill="${tc}" stroke="${lum(tc)>.6?"#00000033":"#FFFFFF66"}" stroke-width=".4">${esc(tw)}</text>`}
- /* topper */
- const t=tops[tops.length-1],ty=t.top,oc=(ans.occasion||"").toLowerCase();let minY=ty-60;
- if(/birthday|anniversary/.test(oc)){const cc=lum(a1)>.9?"#D4AC55":a1;[-22,0,22].forEach(dx=>{o+=`<rect x="${cx+dx-3.5}" y="${ty-36}" width="7" height="34" rx="2" fill="${cc}" stroke="${shade(cc,.8)}"/><path d="M${cx+dx} ${ty-52} q7 9 0 14 q-7 -5 0 -14z" fill="#F5A524"/>`})}
- else if(/graduation/.test(oc)){o+=`<path d="M${cx-34} ${ty-26} L${cx} ${ty-42} L${cx+34} ${ty-26} L${cx} ${ty-10}z" fill="#2E2E2E"/><rect x="${cx-16}" y="${ty-22}" width="32" height="14" fill="#2E2E2E"/><path d="M${cx} ${ty-26} L${cx+24} ${ty-16} v14" stroke="${a1}" stroke-width="3" fill="none"/>`}
+  o+=`<path d="${d}" fill="${a1}"/>`;const nb=Math.floor(w/10);for(let k=0;k<=nb;k++){o+=`<circle cx="${x+k*(w/nb)}" cy="${y+Math.sin(Math.PI*k/nb)*9-2}" r="4" fill="${a2}" stroke="${shade(a2,.85)}" stroke-width=".8"/>`}
+  o+=`<ellipse cx="${cx}" cy="${top+4}" rx="${w/2}" ry="10" fill="${a1}"/><ellipse cx="${cx}" cy="${top}" rx="${w/2}" ry="10" fill="${shade(base,1.04)}" stroke="${line}"/>`;tops.push({top,w,h});y=top}
+ const m=(ans.changes||"").match(/['"“”‘’]([^'"“”‘’]{2,26})['"“”‘’]/);const tw=m?m[1]:"";
+ if(tw&&!mini){const fs=Math.max(11,Math.min(21,(tops[0].w-28)/(tw.length*.5)));o+=`<text x="${cx}" y="${tops[0].top+tops[0].h*.62}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="700" font-size="${fs}" fill="${lum(base)>.6?shade(a1,.7):"#FFFFFF"}">${esc(tw)}</text>`}
+ const t=tops[tops.length-1],ty=t.top,oc=(ans.occasion||ans.changes||"").toLowerCase();const minY=ty-60;
+ if(/birthday|bday|anniversary/.test(oc)){const cc=lum(a1)>.9?"#D4AC55":a1;[-22,0,22].forEach(dx=>{o+=`<rect x="${cx+dx-3.5}" y="${ty-36}" width="7" height="34" rx="2" fill="${cc}" stroke="${shade(cc,.8)}"/><path d="M${cx+dx} ${ty-52} q7 9 0 14 q-7 -5 0 -14z" fill="#F5A524"/>`})}
  else{[[-28,-6],[0,-14],[28,-6],[-14,-2],[14,-2]].forEach(([dx,u],i)=>{const c=i%2?a2:a1;o+=`<circle cx="${cx+dx}" cy="${ty+u}" r="10" fill="${c}" stroke="${shade(c,.85)}"/><circle cx="${cx+dx}" cy="${ty+u}" r="4" fill="#fff" opacity=".85"/>`})}
- /* slice showing the inside */
- const lay=(pal.layers&&pal.layers.length?pal.layers:["Vanilla"]).map(f=>FLAVORS[f]);const fills=(pal.fill||[]).map(f=>FILLINGS[f]).filter(Boolean);
- const sx=258,sw=46,sh=Math.min(96,tops[0].h+10),sy=250-sh;let sl=`<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="3" fill="${base}" stroke="${line}"/>`;
- const nL=3,gap=fills.length?6:0,inner=sh-10,lh=(inner-gap*(nL-1))/nL;let yy=sy+6;
- for(let i=0;i<nL;i++){sl+=`<rect x="${sx+5}" y="${yy}" width="${sw-10}" height="${lh}" fill="${lay[i%lay.length]}"/>`;yy+=lh;if(i<nL-1&&gap){sl+=`<rect x="${sx+5}" y="${yy}" width="${sw-10}" height="${gap}" fill="${fills[i%fills.length]}"/>`;yy+=gap}}
- sl+=`<path d="M${sx-4} ${sy+sh+2} h${sw+8}" stroke="#E2D8C8" stroke-width="2"/>`;
- o+=sl;
- return `<svg viewBox="-8 ${minY} 336 ${290-minY}" role="img" aria-label="Sketch of your cake with a slice showing the inside">${o}</svg>`;
+ const lay=(pal.layers&&pal.layers.length?pal.layers:["Vanilla"]).map(f=>FLAVORS[f]);const fills=(pal.fill||[]).map(f=>FILLINGS[f]);
+ const sx=258,sw=46,sh=Math.min(96,tops[0].h+10),sy=250-sh,gap=fills.length?6:0,lh=(sh-10-gap*2)/3;let yy=sy+6;
+ o+=`<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="3" fill="${base}" stroke="${line}"/>`;
+ for(let i=0;i<3;i++){o+=`<rect x="${sx+5}" y="${yy}" width="${sw-10}" height="${lh}" fill="${lay[i%lay.length]}"/>`;yy+=lh;if(i<2&&gap){o+=`<rect x="${sx+5}" y="${yy}" width="${sw-10}" height="${gap}" fill="${fills[i%fills.length]}"/>`;yy+=gap}}
+ return `<svg viewBox="-8 ${minY} 336 ${290-minY}" role="img" aria-label="Sketch of your cake">${o}</svg>`;
 }
 
+/* finish: AI preview (when switched on), then send */
+const LABELS=[["What to change","changes"],["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Cake","cake"],["Filling","filling"],["Frosting","frosting"],["Main color","mainColor"],["Decorations","accentColor"],["Photos","photos"],["Name","name"],["Email","email"],["Phone","phone"]];
+function prompt(){return["A realistic, professional bakery photo of a custom cake on a white cake stand, soft natural light, plain background.",
+ photos.length?"Base it on the reference photo"+(ans.changes&&ans.changes!=="Exactly like the photo"?" with these changes: "+ans.changes:", keeping the same design")+".":"Design: "+(ans.changes||"an elegant celebration cake")+".",
+ ans.occasion?"Occasion: "+ans.occasion+".":"",ans.servings?"Size: serves "+ans.servings+".":"",
+ ans.frosting&&ans.frosting!=="Not sure"?"Finished in "+ans.frosting.toLowerCase()+".":"",
+ ans.mainColor&&!/Same|choice/.test(ans.mainColor)?"Main color: "+ans.mainColor+".":"",
+ ans.accentColor&&!/Same|choice/.test(ans.accentColor)?"Decoration colors: "+ans.accentColor+".":"",
+ "Show one cake only. Spell any lettering exactly as requested."].filter(Boolean).join(" ")}
 function finish(){
- hideInput();setChips([]);
- say(`Thanks, ${ans.name.split(" ")[0]}! Here's a quick sketch from your choices and your full request. Our bakers will use your photos for the real thing and text you a quote.`,()=>{
+ clear();update();
+ say(`Thanks, ${ans.name.split(" ")[0]}! Here's your cake preview and request. Check it over, then tap Send.`,async()=>{
   const c=document.createElement("div");c.className="sum";
-  c.innerHTML=`<h3>Your cake request</h3><div class="sub">Preview of what the bakery receives</div>
-  <div class="sketch">${sketch()}<span>Rough sketch. The slice on the right shows the inside.</span></div><dl></dl><div class="ph"></div>
-  <p>In the live version this goes straight to the bakery by email and text alert, photos included, and they reply with a quote.</p>
-  <div class="acts"><button type="button" id="again">Start over</button><a href="custom-cake-plan.html">How it would work</a></div>`;
-  const dl=c.querySelector("dl");
-  [["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Cake","cake"],["Filling","filling"],["Frosting","frosting"],["Photos","photos"],["Design","design"],["Main color","mainColor"],["Decorations","accentColor"],["Writing","writing"],["Writing color","writingColor"],["Budget","budget"],["Name","name"],["Phone","phone"]].forEach(([l,k])=>{if(!ans[k])return;const dt=document.createElement("dt");dt.textContent=l;const dd=document.createElement("dd");dd.textContent=ans[k];dl.append(dt,dd)});
+  c.innerHTML=`<h3>Your cake request</h3><div class="sub">Review it before sending</div><div class="render" id="render"><div class="wait">Creating your cake preview...</div></div><dl></dl><div class="ph"></div>
+  <div class="btns"><button type="button" class="solid" id="send">Send my request</button><button type="button" id="again">Start over</button></div><div class="status" id="status"></div>`;
+  const dl=c.querySelector("dl");LABELS.forEach(([l,k])=>{if(!ans[k])return;const dt=document.createElement("dt");dt.textContent=l;const dd=document.createElement("dd");dd.textContent=ans[k];dl.append(dt,dd)});
   const ph=c.querySelector(".ph");photos.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="";ph.appendChild(i)});
   log.appendChild(c);scroll();
-  c.querySelector("#again").onclick=()=>{photos.forEach(u=>URL.revokeObjectURL(u));ans={};photos=[];pal={};log.innerHTML="";flow.start()};
+  c.querySelector("#again").onclick=()=>{ans={};photos=[];pal={};log.innerHTML="";update();flow.start()};
+  c.querySelector("#send").onclick=send;
+  const r=$("render");let rendered=null;
+  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),70000);
+   const res=await fetch("/api/cake-render",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:prompt(),photo:photos[0]||null})});
+   if(res.ok){const j=await res.json();if(j.image){rendered=j.image;r.innerHTML=`<img src="${j.image}" alt="AI preview of your cake"><span>AI preview. Your real cake is made by hand and may look a little different.</span>`}}}catch(e){}
+  if(!rendered)r.innerHTML=photos.length?`<img src="${photos[0]}" alt="Your inspiration photo"><span>Your photo${ans.changes&&ans.changes!=="Exactly like the photo"?" · Changes: "+esc(ans.changes):""}</span>`:`${sketch()}<span>Rough sketch. The slice on the right shows the inside.</span>`;
+  ans._render=rendered;scroll();
  });
+}
+async function send(){
+ const b=$("send"),s=$("status");b.disabled=true;b.textContent="Sending...";s.textContent="";
+ try{const res=await fetch("/api/cake-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answers:Object.fromEntries(LABELS.map(([l,k])=>[l,ans[k]||""])),email:ans.email,name:ans.name,photos,render:ans._render||null})});
+  if(res.ok){b.textContent="Sent";s.textContent="Sent! We emailed you a copy, and the bakery will reply with your quote.";s.style.color="var(--olive)";return}
+  throw new Error(res.status)}
+ catch(e){b.disabled=false;b.textContent="Send my request";s.textContent="Preview mode: sending isn't switched on yet. In the live version this goes straight to the bakery and you get a copy by email.";s.style.color="var(--accent)"}
 }
 flow.start();
 }

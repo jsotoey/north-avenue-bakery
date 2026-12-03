@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "api/cake-render.js": { "maxDuration": 60 },
+    "api/cake-request.js": { "maxDuration": 20 }
+  }
+}
