@@ -145,7 +145,7 @@ footer a{color:var(--olive)}
 </style>
 </head>
 <body>
-<div class="preview">Preview for North Avenue Bakery. Not live: prices, delivery terms and packages are samples for Sam to confirm. <a href="catering-pilot.html">Pilot plan</a></div>
+<div class="preview">Preview for North Avenue Bakery. Not live: prices, delivery terms and packages are samples for Sam to confirm. Demo requests go to Jon's inbox. <a href="catering-pilot.html">Pilot plan</a></div>
 <nav><a href="index.html" class="brand"><img src="logo.png" alt="North Avenue Bakery"><span>Catering</span></a><a class="ph" href="tel:+19083529145">(908) 352-9145</a></nav>
 
 <div class="wrap">
@@ -314,6 +314,35 @@ function addrForm(host,onDone){
  $("aGo").onclick=()=>{const a=$("aIn").value.trim(),apt=$("aApt").value.trim();if(!a){$("aIn").focus();return}onDone(a+(apt?", "+apt:""))};
  fitDock();
 }
+/* ---------- send request (FormSubmit, free, demo inbox) ---------- */
+const INBOX="jonathan.r.soto@gmail.com";
+function orderText(){
+ const t=totals(),L=[];
+ Object.keys(S.cart).forEach(id=>{const l=line(id),d=D(id);L.push(`${d?unit(d,S.cart[id]):(S.cart[id]>1?S.cart[id]+" x ":"")+l.name}  ${money(l.total)}`);if(T(id))L.push("    "+tray(T(id)).lines.join(", "))});
+ return [`Headcount: ${S.n}`,`Occasion: ${(OCC.find(o=>o.k===S.occ)||{}).t||"-"}`,"",...L,"",`Subtotal: ${money(t.sub)}`,S.ful==="Delivery"?`Delivery: ${t.fee?money(t.fee):"Free"}`:"Pickup at 1034 North Ave",t.tip?`Tip: ${money(t.tip)}`:"",`Sales tax: ${S.exempt?"Tax-exempt (ST-5 to follow)":"Added on invoice"}`,`Total ${S.exempt?"":"before tax"}: ${money(t.total)}`].filter(x=>x!=="").join("\n");
+}
+async function sendOrder(){
+ const t=totals();
+ const body={
+  _subject:`Catering request: ${S.org||S.name||"New order"}, ${S.n} people, ${S.date||"date TBD"}`,
+  _template:"table",_captcha:"false",
+  Name:S.name||"-",Organization:S.org||"-",Email:S.email||"-",Phone:S.phone||"-",
+  Fulfillment:S.ful==="Delivery"?`Delivery to ${S.addr}${S.geo?` (about ${S.geo.mi.toFixed(1)} mi)`:""}`:"Pickup",
+  When:`${S.date||"-"} ${S.time||""}`,"Tax-exempt":S.exempt?"Yes, ST-5 to follow":"No",
+  Order:orderText(),"Total before tax":money(t.total),
+  Source:"North Avenue Bakery catering preview page"
+ };
+ if(S.email)body._replyto=S.email;
+ const r=await fetch(`https://formsubmit.co/ajax/${INBOX}`,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error("send failed");
+ return r.json();
+}
+async function sendChat(){
+ bot("Sending your request…",async()=>{
+  try{await sendOrder();bot(`Sent! The bakery has your request${S.email?` and will reply to ${esc(S.email)}`:""}. You'll get a confirmation with a Clover payment link or invoice.<br><small style="color:var(--muted)">Demo: requests go to Jon's inbox for now.</small>`,()=>options([{label:"Start a new order"}],chatStart))}
+  catch(e){bot(`That didn't go through. Please call us at (908) 352-9145, or try again.`,()=>options([{label:"Try again",go:true},{label:"Start a new order"}],o=>o.go?sendChat():chatStart()))}
+ });
+}
 /* ---------- assistant ---------- */
 const log=$("log"),ask=$("ask");
 function scrollEnd(){requestAnimationFrame(()=>{const last=log.lastElementChild;if(!last)return;const r=last.getBoundingClientRect();const room=window.innerHeight-$("dock").offsetHeight-14;window.scrollTo({top:Math.max(0,window.scrollY+r.bottom-room),behavior:"smooth"})})}
@@ -429,8 +458,8 @@ function cWho(){bot("Last step: who should we confirm with?",()=>fields([{ph:"Yo
 function cReview(){
  bot(`Here's your order${S.name?", "+esc(S.name.split(" ")[0]):""}:<div class="sugg">${Object.keys(S.cart).map(id=>{const l=line(id),d=D(id);return d?`<div><span>${unit(d,S.cart[id])}</span><b>${money(l.total)}</b></div>`:trayDet(T(id),`<b>${money(l.total)}</b>`,(S.cart[id]>1?S.cart[id]+" × ":"")+l.name)}).join("")}${totals().fee?`<div><span>Delivery</span><b>${money(FEE)}</b></div>`:""}${totals().tip?`<div><span>Tip</span><b>${money(totals().tip)}</b></div>`:""}<div><span>Sales tax</span><span>${S.exempt?"Tax-exempt (ST-5)":"Added on invoice"}</span></div><div><span><b>${S.exempt?"Total":"Total before tax"}</b></span><b>${money(totals().total)}</b></div></div>`,()=>
   options([{label:"Send request",go:true},{label:"Change something"}],o=>{
-   if(o.go)bot("This is a preview, so nothing was sent. In the live version this goes straight to the bakery, and you'd get a confirmation with a Clover payment link or invoice.",()=>options([{label:"Start a new order"}],chatStart));
-   else{$("viewOrder").click();bot("Adjust anything in Your order, then send when ready.",()=>options([{label:"Send request",go:true}],()=>bot("Preview only, nothing was sent. In the live version this goes straight to the bakery.",()=>options([{label:"Start a new order"}],chatStart))))}
+   if(o.go)sendChat();
+   else{$("viewOrder").click();bot("Adjust anything in Your order, then send when ready.",()=>options([{label:"Send request",go:true}],sendChat))}
   }));
 }
 $("restart").onclick=chatStart;
@@ -460,11 +489,11 @@ function renderBuild(){
   h=`<div class="ways"><button type="button" class="way" data-ful="Delivery" aria-pressed="${S.ful==="Delivery"}"><b>Delivery</b><span>Free over ${money(FREE)}, otherwise ${money(FEE)}</span></button><button type="button" class="way" data-ful="Pickup" aria-pressed="${S.ful==="Pickup"}"><b>Pickup</b><span>1034 North Ave, Elizabeth</span></button></div>`;
   if(S.ful==="Delivery")h+=`<div class="lbl">Delivery address</div><div class="ac"><input class="in" id="b_addr" autocomplete="off" value="${esc(S.addr)}" placeholder="Start typing your street address"><ul class="acl" id="b_list"></ul></div><div class="astat" id="b_stat"></div><div class="osm">Address search © OpenStreetMap contributors</div><div class="meter">${gap>0?`You're <b>${money(gap)}</b> away from free delivery.`:"<b>Free delivery</b> unlocked."}<div class="track"><i style="width:${Math.min(100,t.sub/FREE*100)}%"></i></div>${gap>0&&id?`<button type="button" class="tog" data-ba="${id}">Add ${T(id)?T(id).name:"orange juice"}</button>`:""}</div>`;
   h+=`<div class="lbl">When do you need it?</div><div class="two"><label><span class="lbl" style="display:block;margin:0 0 6px">Day</span><select class="in" id="b_date"><option value="">Choose a day</option>${DAYS().map(d=>{const v=d.replace("Tomorrow · ","");return `<option value="${v}"${S.date===v?" selected":""}>${d}</option>`}).join("")}</select></label><label><span class="lbl" style="display:block;margin:0 0 6px">Time</span><select class="in" id="b_time"><option value="">Choose a time</option>${TIMES.map(t=>`<option${S.time===t?" selected":""}>${t}</option>`).join("")}</select></label></div>`}
- if(st.k==="review")h=orderHTML()+`<div class="lbl">Tip ${S.ful==="Delivery"?"for the driver":"for the team"} (optional)</div><div class="pills">${[0,.1,.15,.2].map(v=>`<button type="button" class="pill" data-tip="${v}" aria-pressed="${(S.tip||0)===v}">${v?Math.round(v*100)+"%":"No tip"}</button>`).join("")}</div><div class="lbl">Tax</div><div class="pills"><button type="button" class="pill" data-ex="1" aria-pressed="${!!S.exempt}">We're tax-exempt (NJ ST-5)</button></div>`+`<div class="lbl">Who should we confirm with?</div><div class="two"><input class="in" id="b_name" autocomplete="name" placeholder="Your name" value="${esc(S.name)}"><input class="in" id="b_org" autocomplete="organization" placeholder="Organization" value="${esc(S.org)}"><input class="in" id="b_email" type="email" autocomplete="email" placeholder="Email" value="${esc(S.email)}"><input class="in" id="b_phone" type="tel" autocomplete="tel" placeholder="Phone" value="${esc(S.phone)}"></div>${S.sent?`<div class="done"><b>Preview only, nothing was sent.</b> In the live version this goes straight to the bakery, with a Clover payment link or invoice to follow.</div>`:""}`;
+ if(st.k==="review")h=orderHTML()+`<div class="lbl">Tip ${S.ful==="Delivery"?"for the driver":"for the team"} (optional)</div><div class="pills">${[0,.1,.15,.2].map(v=>`<button type="button" class="pill" data-tip="${v}" aria-pressed="${(S.tip||0)===v}">${v?Math.round(v*100)+"%":"No tip"}</button>`).join("")}</div><div class="lbl">Tax</div><div class="pills"><button type="button" class="pill" data-ex="1" aria-pressed="${!!S.exempt}">We're tax-exempt (NJ ST-5)</button></div>`+`<div class="lbl">Who should we confirm with?</div><div class="two"><input class="in" id="b_name" autocomplete="name" placeholder="Your name" value="${esc(S.name)}"><input class="in" id="b_org" autocomplete="organization" placeholder="Organization" value="${esc(S.org)}"><input class="in" id="b_email" type="email" autocomplete="email" placeholder="Email" value="${esc(S.email)}"><input class="in" id="b_phone" type="tel" autocomplete="tel" placeholder="Phone" value="${esc(S.phone)}"></div>${S.sent==="ok"?`<div class="done"><b>Sent!</b> The bakery has your request and will confirm with a Clover payment link or invoice. <small>(Demo: goes to Jon's inbox.)</small></div>`:S.sent==="err"?`<div class="done"><b>That didn't go through.</b> Tap Send again or call (908) 352-9145.</div>`:S.sent==="busy"?`<div class="done">Sending…</div>`:""}`;
  $("body").innerHTML=h;
  if($("b_addr")){autoAddr($("b_addr"),$("b_list"),$("b_stat"),full=>{S.addr=full});showDist($("b_stat"))}
  const k=Object.keys(S.cart).length,last=S.step===STEPS.length-1;
- $("back").hidden=!S.step;$("next").textContent=last?(S.sent?"Start over":"Send request"):"Next";
+ $("back").hidden=!S.step;$("next").textContent=last?(S.sent==="ok"?"Start over":"Send request"):"Next";
  $("next").disabled=(st.k==="event"&&!S.occ)||(st.k==="trays"&&!k)||(st.k==="when"&&!S.ful);
 }
 function go(i){S.step=i;renderBuild();$("buildView").scrollIntoView({behavior:"smooth",block:"start"})}
@@ -481,7 +510,7 @@ $("body").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 $("body").addEventListener("change",e=>{if(e.target.id==="nIn"){S.n=Math.max(5,Math.min(300,Math.round(+e.target.value)||20));refresh()}});
 $("next").onclick=()=>{save();const st=STEPS[S.step].k;
  if(st==="event"&&!S.suggested){S.cart={};SUGGEST[S.occ].forEach(id=>add(id));if(S.occ==="am")add("cf");S.tab=S.occ==="hol"?"holiday":"everyday";S.suggested=true}
- if(st==="review"){if(S.sent){Object.assign(S,{occ:"",cart:{},ful:"",addr:"",date:"",time:"",sent:false,suggested:false});refresh();return go(0)}S.sent=true;return refresh()}
+ if(st==="review"){if(S.sent==="ok"){Object.assign(S,{occ:"",cart:{},ful:"",addr:"",date:"",time:"",sent:false,suggested:false});refresh();return go(0)}S.sent="busy";refresh();sendOrder().then(()=>{S.sent="ok";refresh()}).catch(()=>{S.sent="err";refresh()});return}
  refresh();go(S.step+1)};
 $("back").onclick=()=>{save();if(S.step)go(S.step-1)};
 
