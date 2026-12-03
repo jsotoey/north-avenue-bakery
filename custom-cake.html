@@ -58,6 +58,9 @@ nav{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .chips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 14px 8px;max-height:150px;overflow-y:auto}
 .chips:empty{display:none}
+.chips .more{border-style:dashed!important}
+.chips .q{flex-basis:100%;font-size:13px;font-weight:600;color:var(--dark);padding:2px 2px 0}
+.msg{scroll-margin-top:96px;scroll-margin-bottom:12px}
 .chips button,.chips label.up,.acts button,.acts label.up{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--olive);background:var(--white);color:var(--olive);font:500 13.5px 'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center}
 .chips button[aria-pressed=true]{background:var(--sage-light);font-weight:600}
 .chips button[aria-pressed=true]::before{content:"✓";margin-right:6px}
@@ -183,16 +186,28 @@ const FROSTINGS=["Buttercream","Whipped cream","Fondant","Chocolate ganache","No
 
 function scroll(){log.scrollTop=log.scrollHeight}
 function bubble(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;log.appendChild(d);scroll();return d}
-function clear(){chips.innerHTML="";acts.innerHTML="";composer.classList.add("off");onSubmit=null}
+let expanded=false,lastQ="";
+function clear(){expanded=false;chips.innerHTML="";acts.innerHTML="";composer.classList.add("off");onSubmit=null}
 function say(text,then){busy=true;clear();const t=document.createElement("div");t.className="typing";t.innerHTML="<i></i><i></i><i></i>";log.appendChild(t);scroll();
- setTimeout(()=>{t.remove();bubble(text,"bot");busy=false;then&&then()},Math.min(1000,320+text.length*7))}
+ setTimeout(()=>{t.remove();lastQ=text;bubble(text,"bot");busy=false;then&&then()},Math.min(1000,320+text.length*7))}
 function mkBtn(c){
  if(c.upload){const l=document.createElement("label");l.htmlFor="file";l.className="up"+(c.solid?" solid":"");l.textContent=c.text;l.tabIndex=0;l.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click()}};return l}
  const b=document.createElement("button");b.type="button";if(c.solid)b.className="solid";
  if(c.swatch){const d=document.createElement("span");d.className="dot";d.style.background=c.swatch;b.appendChild(d)}
  b.appendChild(document.createTextNode(c.text));if(c.pressed!==undefined)b.setAttribute("aria-pressed",c.pressed);
  b.onclick=()=>{if(busy)return;if(c.fn)c.fn(b);else{bubble(c.text,"me");c.next&&c.next(c.text)}};return b}
-function setChips(list){chips.innerHTML="";list.forEach(c=>chips.appendChild(mkBtn(typeof c==="string"?{text:c}:c)));chips.scrollTop=0;scroll()}
+const SHOW=4;
+function setChips(list){chips.innerHTML="";list=list.map(c=>typeof c==="string"?{text:c}:c);
+ const hide=!expanded&&list.length>SHOW+1;
+ (hide?list.slice(0,SHOW):list).forEach(c=>chips.appendChild(mkBtn(c)));
+ if(hide)chips.appendChild(mkBtn({text:`More options (${list.length-SHOW})`,fn:()=>{expanded=true;setChips(list)}}));
+ if(hide)chips.lastChild.classList.add("more");
+ chips.scrollTop=0;showQ()}
+/* keep the current question on screen: scroll to it, and repeat it above the answers if it still can't be seen */
+function showQ(){scroll();requestAnimationFrame(()=>{scroll();const bots=log.querySelectorAll(".msg.bot");const b=bots[bots.length-1];if(!b||!chips.firstChild)return;
+ const lr=log.getBoundingClientRect(),br=b.getBoundingClientRect();
+ if(br.top<lr.top||br.bottom>lr.bottom||br.bottom>innerHeight){const q=document.createElement("div");q.className="q";q.textContent=lastQ;chips.prepend(q)}
+ const cr=chips.getBoundingClientRect();if(cr.top<90||cr.bottom>innerHeight)chips.scrollIntoView({block:"nearest"})})}
 function setActs(list,hint){acts.innerHTML="";if(hint){const h=document.createElement("span");h.className="hint";h.textContent=hint;acts.appendChild(h)}list.forEach(c=>acts.appendChild(mkBtn(c)))}
 function input(opts,handler){composer.classList.remove("off");inp.type=opts.type||"text";inp.value="";inp.placeholder=opts.placeholder||"Type your answer";
  inp.autocomplete=opts.auto||"off";if(opts.mode)inp.inputMode=opts.mode;else inp.removeAttribute("inputmode");inp.min=opts.min||"";onSubmit=handler;
@@ -287,7 +302,7 @@ const flow={
  frosting(){say("And the frosting on the outside?",()=>{
   setChips(FROSTINGS.map(t=>({text:t,next:v=>{ans.frosting=v;pal.frost=v;update();flow.shape()}})))})},
  shape(){say("What shape and size?",()=>{
-  setChips(["Round, 1 tier","Round, 2 tiers","Round, 3 tiers","Square","Heart","Sheet cake"].map(t=>({text:t,next:v=>{ans.shape=v;pal.tiers=/3/.test(v)?3:/2/.test(v)?2:1;update();flow.finishType()}})));
+  setChips(["Round, 1 tier","Sheet cake","Round, 2 tiers","Heart","Square","Round, 3 tiers"].map(t=>({text:t,next:v=>{ans.shape=v;pal.tiers=/3/.test(v)?3:/2/.test(v)?2:1;update();flow.finishType()}})));
   setActs([{text:"Like the photo",next:v=>{ans.shape=v;update();flow.finishType()}}])})},
  finishType(){say("How should the outside look?",()=>{
   setChips(["Smooth","Semi-naked","Textured","Ruffles"].map(t=>({text:t,next:v=>{ans.finish=v;update();flow.decor()}})));
