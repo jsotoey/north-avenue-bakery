@@ -96,8 +96,13 @@ footer a{color:var(--olive)}
  nav{padding:6px 16px}.nav-logo{height:44px;width:44px}.nav-location{display:none}.wrap{padding:0 10px}
  .page{grid-template-columns:1fr;gap:12px;padding:14px 0 30px}
  .intro img,.how{display:none}
- .intro h1{font-size:30px;margin-bottom:4px}.intro p{margin-bottom:0;font-size:14.5px}.intro{padding:0 6px}
- .chat{height:calc(100svh - 150px);min-height:500px;border-radius:18px}
+ .intro h1{margin-bottom:4px}.intro p{margin-bottom:0;font-size:14.5px}.intro{padding:0 6px}
+ .chat{height:auto;min-height:0;border-radius:18px}
+ .log{flex:none;max-height:calc(100svh - 330px);min-height:90px;padding:14px 12px}
+ .intro .tag{display:none}.intro h1{font-size:26px}.intro p{font-size:13.5px;line-height:1.5}
+ .chips{max-height:170px}
+ .chips label.up.solid{min-height:52px;font-size:15.5px;padding:0 22px}
+ .page{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
  .sum dl{grid-template-columns:92px minmax(0,1fr)}
  .sum .ph{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
