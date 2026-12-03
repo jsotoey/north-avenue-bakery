@@ -356,11 +356,12 @@ function prompt(){return["A realistic, professional bakery photo of a custom cak
 function gptPrompt(){const w=ans.writingText&&!/^See:/.test(ans.writingText)?ans.writingText:"";return["Create a high-resolution, realistic photo of a custom cake so I can show my customer before they order.",
  photos.length?"Use the attached photo"+(photos.length>1?"s":"")+" as the design inspiration.":"",
  ans.changes&&ans.changes!=="Exactly like the photo"?"Customer's request: "+ans.changes+". Replace any name, age or number from the inspiration photo with what the customer asked for.":photos.length?"Keep the design the same as the photo.":"",
- ans.occasion?"Occasion: "+ans.occasion+".":"",ans.servings?"Size: serves "+ans.servings+".":"",ans.shape&&ans.shape!=="Like the photo"?"Shape: "+ans.shape+".":"",
+ ans.occasion?"Occasion: "+ans.occasion+".":"",ans.servings?"Size: serves "+ans.servings+".":"",ans.shape&&ans.shape!=="Like the photo"?"Shape: "+ans.shape+(/2 tiers/.test(ans.shape)?" (two clearly stacked tiers, the top one smaller)":"")+".":"",
  ans.frosting&&ans.frosting!=="Not sure"?"Outside: "+ans.frosting+(ans.finish&&ans.finish!=="Not sure"?", "+ans.finish.toLowerCase():"")+".":"",
  ans.mainColor&&!/Same|choice/.test(ans.mainColor)?"Main color: "+ans.mainColor+".":"",ans.accentColor&&!/Same|choice/.test(ans.accentColor)?"Decoration colors: "+ans.accentColor+".":"",
  ans.decor&&ans.decor!=="None"?"Decorations: "+ans.decor+".":"",w?`Writing ${(ans.writingSpot||"on top").toLowerCase()}, spelled exactly: "${w}".`:"",ans.extras?"Notes: "+ans.extras+".":"",
  "Show the whole cake on a white cake stand with a plain background and soft natural light. One cake only."].filter(Boolean).join(" ")}
+function gptInside(){const lay=pal.layers&&pal.layers.length?pal.layers:[];const fi=pal.fill||[];if(!lay.length&&!fi.length&&!ans.frosting)return"";return["Now show the same cake with one slice cut out and set on a plate in front, so the inside is clearly visible. High resolution, realistic.",lay.length?"Cake layers: "+(lay.length>1?lay[0]+", "+lay[1]+", "+lay[0]+" (alternating)":lay[0]+", three layers")+".":"",fi.length?"Filling between layers: "+fi.join(" and ")+".":"Thin frosting between layers.",ans.frosting&&ans.frosting!=="Not sure"?"Outside coating: "+ans.frosting.toLowerCase()+(ans.mainColor&&!/Same|choice/.test(ans.mainColor)?", "+ans.mainColor.toLowerCase():"")+".":"",ans.shape&&/2 tiers/.test(ans.shape)?"It is two stacked tiers, the top one smaller.":"","Keep the outside decorations the same as the first picture."].filter(Boolean).join(" ")}
 function finish(){
  clear();update();
  say(`Thanks, ${ans.name.split(" ")[0]}! Here's your cake and request. Check it over, then tap Send.`,async()=>{
@@ -395,13 +396,13 @@ function finish(){
 }
 async function pay(amount,kind,q){
  ans.payment=kind+": "+money(amount)+" (demo)";const s=$("status");s.textContent="Opening checkout...";s.style.color="var(--olive)";
- try{await fetch("/api/cake-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answers:Object.fromEntries(LABELS.map(([l,k])=>[l,ans[k]||""])),email:ans.email,name:ans.name,photos,render:null,diagram:ans._diagram||null,gptPrompt:gptPrompt()})})}catch(e){}
+ try{await fetch("/api/cake-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answers:Object.fromEntries(LABELS.map(([l,k])=>[l,ans[k]||""])),email:ans.email,name:ans.name,photos,render:null,diagram:ans._diagram||null,gptPrompt:gptPrompt(),gptInside:gptInside()})})}catch(e){}
  try{sessionStorage.setItem("cakeOrder",JSON.stringify({amount,kind,total:q.total,lines:q.lines,date:ans.date,name:ans.name,email:ans.email,photo:photos[0]||null}))}catch(e){}
  location.href="checkout-demo.html";
 }
 async function send(){
  const b=$("send"),s=$("status");b.disabled=true;b.textContent="Sending...";s.textContent="";
- try{const res=await fetch("/api/cake-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answers:Object.fromEntries(LABELS.map(([l,k])=>[l,ans[k]||""])),email:ans.email,name:ans.name,photos,render:ans._render||null,diagram:ans._diagram||null,gptPrompt:gptPrompt()})});
+ try{const res=await fetch("/api/cake-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answers:Object.fromEntries(LABELS.map(([l,k])=>[l,ans[k]||""])),email:ans.email,name:ans.name,photos,render:ans._render||null,diagram:ans._diagram||null,gptPrompt:gptPrompt(),gptInside:gptInside()})});
   if(res.ok){b.textContent="Sent";s.textContent="Sent! We emailed you a copy, and the bakery will reply with your quote.";s.style.color="var(--olive)";return}
   throw new Error(res.status)}
  catch(e){b.disabled=false;b.textContent="Send my request";s.textContent="Preview mode: sending isn't switched on yet. In the live version this goes straight to the bakery and you get a copy by email.";s.style.color="var(--accent)"}
