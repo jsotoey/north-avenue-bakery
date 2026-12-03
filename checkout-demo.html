@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Checkout (demo) | North Avenue Bakery</title>
+<link rel="icon" href="/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:Inter,sans-serif;background:#FAF8F4;color:#2a2a2a;-webkit-font-smoothing:antialiased}
+.bar{background:#C87941;color:#fff;text-align:center;font-size:13px;font-weight:600;padding:9px 14px;line-height:1.5}
+.wrap{max-width:480px;margin:0 auto;padding:22px 16px 40px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top img{width:48px;height:48px;border-radius:50%}
+.top b{display:block;font-size:15px}.top span{font-size:13px;color:#6f6f6f}
+.card{background:#fff;border:1px solid #EBE5DD;border-radius:18px;padding:18px;margin-bottom:14px}
+h1{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;margin-bottom:10px}
+.ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block}
+.l{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:5px 0}
+.tot{border-top:1px solid #EBE5DD;margin-top:6px;padding-top:9px;font-weight:700;font-size:16px}
+.due{display:flex;justify-content:space-between;align-items:baseline;background:#E8EFE9;border-radius:12px;padding:12px 14px;margin-top:10px}
+.due b{font-size:24px;color:#4A6B4E}
+.note{font-size:13.5px;line-height:1.6;color:#555}
+button{width:100%;min-height:52px;border:none;border-radius:999px;background:#4A6B4E;color:#fff;font:600 16px Inter,sans-serif;cursor:pointer;margin-top:4px}
+a.back{display:block;text-align:center;margin-top:14px;color:#4A6B4E;font-size:14px}
+.done{text-align:center}
+.done .ok{width:64px;height:64px;border-radius:50%;background:#E8EFE9;color:#4A6B4E;display:grid;place-items:center;font-size:32px;margin:6px auto 10px}
+.steps{text-align:left;margin-top:14px;font-size:14px;line-height:1.6;padding-left:18px}
+</style>
+</head>
+<body>
+<div class="bar">DEMO: no real payment. In the live version this is Clover's secure checkout.</div>
+<div class="wrap">
+  <div class="top"><img src="logo.png" alt=""><div><b>North Avenue Bakery</b><span>Custom cake checkout</span></div></div>
+  <div id="app"></div>
+  <a class="back" href="/cake">Back to the cake page</a>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);const money=n=>"$"+Number(n).toFixed(0);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let o=null;try{o=JSON.parse(sessionStorage.getItem("cakeOrder"))}catch(e){}
+const app=$("app");
+if(!o){app.innerHTML=`<div class="card"><h1>No order yet</h1><p class="note">Start on the cake page, then tap Pay.</p></div>`}
+else{
+ app.innerHTML=`<div class="card"><h1>Your custom cake</h1>${o.photo?`<img class="ph" src="${o.photo}" alt="">`:""}
+  ${o.lines.map(([l,v])=>`<div class="l"><span>${esc(l)}</span><span>${money(v)}</span></div>`).join("")}
+  <div class="l tot"><span>Cake total</span><span>${money(o.total)}</span></div>
+  <div class="due"><span>${esc(o.kind)} due now</span><b>${money(o.amount)}</b></div>
+  ${o.amount<o.total?`<p class="note" style="margin-top:8px">Remaining ${money(o.total-o.amount)} is paid at pickup.</p>`:""}</div>
+  <div class="card"><p class="note">In the live version, this button opens Clover's secure payment page. The money goes straight into North Avenue Bakery's Clover account, and the order shows up with the cake details.</p></div>
+  <button type="button" id="pay">Simulate payment of ${money(o.amount)}</button>`;
+ $("pay").onclick=()=>{app.innerHTML=`<div class="card done"><div class="ok">✓</div><h1>You're all set!</h1>
+  <p class="note">${esc((o.name||"").split(" ")[0])}, your cake is booked${o.date&&o.date!=="Not sure yet"?" for <b>"+esc(o.date)+"</b>":""}. A receipt is on its way to ${esc(o.email||"your email")}.</p>
+  <ol class="steps"><li>The bakery gets your order and photos right away.</li><li>If anything needs a tweak, they'll email you.</li><li>${o.amount<o.total?"Pay the remaining "+money(o.total-o.amount)+" at pickup.":"Just pick it up, it's paid for."}</li></ol></div>`;window.scrollTo(0,0)};
+}
+}
+</script>
+</body>
+</html>

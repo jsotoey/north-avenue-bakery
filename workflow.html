@@ -83,140 +83,115 @@ footer{padding:26px 0 40px;color:var(--muted);font-size:13px}
 <body>
 <header><div class="wrap">
   <div class="eyebrow">North Avenue Bakery · Custom cake orders</div>
-  <h1>From "can you make this cake?" to a paid deposit, three ways</h1>
-  <p>Every option starts the same way: the customer gets one link, uploads a photo and answers a few questions. What changes is how fast they get a picture and a price, and what it costs to run.</p>
-  <div class="links"><a class="btn gold" href="/cake">Try the cake page</a><a class="btn ghost" href="/cake-ai">AI picture version</a><a class="btn ghost" href="/">Demo site</a></div>
+  <h1>One workflow: see the price, pay, done</h1>
+  <p>Most cakes get priced instantly and paid on the spot, so nobody waits for a reply. The few that need a closer look get a price range right away and a confirmed price the same day.</p>
+  <div class="links"><a class="btn gold" href="/cake">Try it: order a cake</a><a class="btn ghost" href="/">Demo site</a></div>
 </div></header>
 
 <div class="wrap">
 <section>
-  <div class="kicker">Step zero, same for all three</div>
+  <div class="kicker">Step zero</div>
   <h2>How customers get the link</h2>
   <p class="lead">Nobody has to spell out a web address, and nobody's personal phone number gets shared.</p>
   <div class="entry">
-    <div><b>Text "custom cake"</b><span>Auto-reply sends the link. Needs a texting line, since the shop number is a landline (see below).</span></div>
     <div><b>Instagram bio</b><span>"Custom cakes: tap the link."</span></div>
     <div><b>Counter QR code</b><span>Customers scan it with their camera.</span></div>
     <div><b>Website + voicemail</b><span>A Custom Cakes button, and "visit our site" on the greeting.</span></div>
+    <div><b>Text "custom cake"</b><span>Auto-reply sends the link. Needs a texting line, since the shop number is a landline.</span></div>
   </div>
 </section>
 
 <section>
-  <div class="kicker">The three options</div>
-  <h2>Pick how much the system does for you</h2>
-  <p class="lead">They build on each other, so starting with A doesn't block B or C later.</p>
-
+  <div class="kicker">About 95% of cakes</div>
+  <h2>Priced and paid instantly</h2>
   <div class="path rec">
-    <div class="ph"><h3>A. Free: staff make the picture in ChatGPT</h3><span class="pill g">Start here · $0</span></div>
-    <p>The email the bakery gets already includes a ready-to-paste request for ChatGPT. Staff paste it, get a picture in about a minute, and reply to the customer with the picture and a price.</p>
     <ol class="steps">
-      <li><span class="n">1</span><div><b>Customer sends the request</b><span>Photo, date, size, flavors, colors, writing, email and phone.</span></div><span class="who cust">Customer</span></li>
-      <li><span class="n">2</span><div><b>Bakery gets an email right away</b><span>All details, their photos, a layer-by-layer diagram, and the ChatGPT request ready to paste. The customer gets a confirmation copy.</span></div><span class="who">Automatic</span></li>
-      <li><span class="n">3</span><div><b>Staff make the picture</b><span>Open ChatGPT, attach the photos, paste the request. The "12" and the name come out right because they're in the request.</span></div><span class="who">Staff · 2 min</span></li>
-      <li><span class="n">4</span><div><b>Staff reply with the picture and price</b><span>Hit Reply on the email. Goal: within 30 minutes.</span></div><span class="who">Staff · 1 min</span></li>
-      <li><span class="n">5</span><div><b>Customer approves and pays the deposit</b><span>Staff send a Clover invoice for the deposit. Paying it is the approval and locks in the date.</span></div><span class="who cust">Customer</span></li>
-      <li><span class="n">6</span><div><b>Balance at pickup</b><span>Rung up on the register like any order.</span></div><span class="who">Staff</span></li>
+      <li><span class="n">1</span><div><b>Customer uploads a photo and answers a few taps</b><span>What to change, date, size, and optionally flavors, filling, colors and writing.</span></div><span class="who cust">Customer · 2 min</span></li>
+      <li><span class="n">2</span><div><b>They see their price right away</b><span>Built from the bakery's price list: size, tiers, fondant, edible print, toppers and so on.</span></div><span class="who">Automatic</span></li>
+      <li><span class="n">3</span><div><b>They pay in full or pay a 50% deposit</b><span>Clover's secure checkout. The money goes straight into the bakery's Clover account.</span></div><span class="who cust">Customer</span></li>
+      <li><span class="n">4</span><div><b>The bakery gets a "Paid cake order" email</b><span>Every detail, their photos, a layer diagram, and the amount paid. The customer gets a receipt and confirmation.</span></div><span class="who">Automatic</span></li>
+      <li><span class="n">5</span><div><b>Bakers make it</b><span>Nothing to reply to unless something needs a tweak. Hitting Reply goes straight to the customer.</span></div><span class="who">Staff · 0 min</span></li>
+      <li><span class="n">6</span><div><b>Pickup</b><span>Any balance is paid at the register.</span></div><span class="who">Staff</span></li>
     </ol>
-    <div class="facts"><div><small>Cost</small><strong>$0</strong></div><div><small>Customer waits</small><strong>Up to 30 min</strong></div><div><small>Staff time</small><strong>About 3–5 min</strong></div><div><small>Ready</small><strong class="good">This week</strong></div></div>
-  </div>
-
-  <div class="path">
-    <div class="ph"><h3>B. Price guardrails, no AI</h3><span class="pill g">$0 · needs Sam's price list</span></div>
-    <p>The page shows a starting price as customers choose size, tiers and add-ons, so they know the range before they send. Staff only confirm.</p>
-    <ol class="steps">
-      <li><span class="n">1</span><div><b>Customer builds the cake and sees a price range</b><span>For example "2 tiers, serves 20, fondant: from $___". The final price is confirmed by the bakery.</span></div><span class="who cust">Customer</span></li>
-      <li><span class="n">2</span><div><b>Bakery gets the email</b><span>Same as A, plus the estimated range they were shown.</span></div><span class="who">Automatic</span></li>
-      <li><span class="n">3</span><div><b>Staff confirm or adjust the price</b><span>Most requests are a quick "yes, that's the price." A photo can still be made in ChatGPT if wanted.</span></div><span class="who">Staff · 1 min</span></li>
-      <li><span class="n">4</span><div><b>Deposit, then balance at pickup</b><span>Same as A.</span></div><span class="who cust">Customer</span></li>
-    </ol>
-    <div class="facts"><div><small>Cost</small><strong>$0</strong></div><div><small>Customer waits</small><strong>Price range: instant</strong></div><div><small>Staff time</small><strong>About 1–2 min</strong></div><div><small>Ready</small><strong>Once prices are set</strong></div></div>
-  </div>
-
-  <div class="path">
-    <div class="ph"><h3>C. Price guardrails plus automatic AI picture</h3><span class="pill">Paid per picture</span></div>
-    <p>The customer sees a realistic picture of their cake and a price range before they hit send. Staff mostly just approve.</p>
-    <ol class="steps">
-      <li><span class="n">1</span><div><b>Customer builds the cake</b><span>Sees the price range as in B.</span></div><span class="who cust">Customer</span></li>
-      <li><span class="n">2</span><div><b>AI makes a picture of their cake</b><span>Built from their photo and changes, shown on screen in under a minute.</span></div><span class="who ai">AI</span></li>
-      <li><span class="n">3</span><div><b>Bakery gets the email with the picture already in it</b><span>Staff approve the price with one reply.</span></div><span class="who">Staff · 1 min</span></li>
-      <li><span class="n">4</span><div><b>Deposit, then balance at pickup</b><span>Same as A.</span></div><span class="who cust">Customer</span></li>
-    </ol>
-    <div class="facts"><div><small>Cost</small><strong>About 10–20¢ per picture</strong></div><div><small>Customer waits</small><strong>Picture + range: instant</strong></div><div><small>Staff time</small><strong>About 1 min</strong></div><div><small>Ready</small><strong>After A and B</strong></div></div>
+    <div class="facts"><div><small>Customer waits</small><strong class="good">Nothing</strong></div><div><small>Staff time</small><strong class="good">Read the email</strong></div><div><small>Monthly cost</small><strong>$0 + Clover fees</strong></div><div><small>Deposit</small><strong>Paid upfront</strong></div></div>
   </div>
 </section>
 
 <section>
-  <div class="kicker">Side by side</div>
-  <h2>Comparing the three</h2>
-  <table class="tbl">
-    <tr><th></th><th>A. ChatGPT by staff</th><th>B. Price guardrails</th><th>C. Guardrails + AI</th></tr>
-    <tr><td>Monthly cost</td><td class="good">$0</td><td class="good">$0</td><td>Pennies per request</td></tr>
-    <tr><td>Customer sees a picture</td><td>From staff, within 30 min</td><td>Their own photo</td><td class="good">Instantly</td></tr>
-    <tr><td>Customer sees a price</td><td>From staff</td><td class="good">Range, instantly</td><td class="good">Range, instantly</td></tr>
-    <tr><td>Staff time per order</td><td>3–5 min</td><td>1–2 min</td><td class="good">About 1 min</td></tr>
-    <tr><td>At 20 requests a day</td><td>About 1–1.5 hours</td><td>About 30 min</td><td class="good">About 20 min</td></tr>
-    <tr><td>What we need from Sam</td><td>Email address</td><td>Email + price list</td><td>Email + price list</td></tr>
-  </table>
+  <div class="kicker">The other 5%</div>
+  <h2>Custom quote, same day</h2>
+  <p class="lead">Anything over 40 servings, three tiers, sculpted figures or anything unusual skips instant pricing.</p>
+  <div class="path">
+    <ol class="steps">
+      <li><span class="n">1</span><div><b>Customer sees a range right away</b><span>"Cakes like this usually run $200 to $250. We'll confirm today." So they're never left guessing.</span></div><span class="who">Automatic</span></li>
+      <li><span class="n">2</span><div><b>The bakery gets a "needs a price" email</b><span>Same details and photos, plus a ready-to-paste ChatGPT request if they want to show the customer a picture.</span></div><span class="who">Automatic</span></li>
+      <li><span class="n">3</span><div><b>Staff reply with the price and a payment link</b><span>Today: a Clover invoice. Next: a "Send price" button that makes the Clover payment link for them.</span></div><span class="who">Staff · 2–3 min</span></li>
+      <li><span class="n">4</span><div><b>Customer pays and it's booked</b><span>Same as above from here.</span></div><span class="who cust">Customer</span></li>
+    </ol>
+  </div>
 </section>
 
 <section>
-  <div class="kicker">Price guardrails (for B and C)</div>
-  <h2>What Sam would fill in</h2>
-  <p class="lead">Starting prices only. The bakery always confirms the final number, so nobody gets locked into a price for a complicated cake.</p>
+  <div class="kicker">Payment</div>
+  <h2>How customers pay on the spot</h2>
+  <div class="dest">
+    <div class="d"><h3>Clover secure checkout <span class="tag next">Setup needed</span></h3><p>The page sends the exact amount to Clover's online checkout, the customer pays there, and it lands in the bakery's Clover with the order. This needs online payments turned on for the bakery's Clover account and a checkout key from their dashboard. We'd set it up together.</p></div>
+    <div class="d"><h3>Clover invoice <span class="tag now">Works today</span></h3><p>For custom quotes, or as a backup: staff send a Clover invoice for the deposit from the dashboard or app.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">Price list</div>
+  <h2>What powers the instant price</h2>
+  <p class="lead">These are <b>sample prices</b> for the demo. Sam fills in the real ones, and the bakery can change them anytime.</p>
   <div class="price"><table>
-    <tr><td>Round, 1 tier (serves up to 10)</td><td>from $___</td></tr>
-    <tr><td>Round, 2 tiers (serves about 20)</td><td>from $___</td></tr>
-    <tr><td>Round, 3 tiers (serves 40+)</td><td>from $___</td></tr>
-    <tr><td>Sheet cake (half / full)</td><td>from $___ / $___</td></tr>
-    <tr><td>Fondant finish</td><td>+ $___</td></tr>
-    <tr><td>Edible photo print</td><td>+ $___</td></tr>
-    <tr><td>Toppers or figurines</td><td>+ $___</td></tr>
-    <tr><td>Deposit to hold the date</td><td>___%</td></tr>
+    <tr><td>Cake for up to 10 people</td><td>$45</td></tr>
+    <tr><td>About 15 people</td><td>$60</td></tr>
+    <tr><td>About 20 people</td><td>$75</td></tr>
+    <tr><td>About 30 people</td><td>$110</td></tr>
+    <tr><td>Second tier</td><td>+ $40</td></tr>
+    <tr><td>Custom design from a photo</td><td>+ $25</td></tr>
+    <tr><td>Fondant finish</td><td>+ $25</td></tr>
+    <tr><td>Toppers or fresh flowers</td><td>+ $20</td></tr>
+    <tr><td>Edible photo print or gold leaf</td><td>+ $15</td></tr>
+    <tr><td>Drip</td><td>+ $10</td></tr>
+    <tr><td>40+ people, 3 tiers, sculpted figures</td><td>Custom quote, $200–$250</td></tr>
+    <tr><td>Deposit</td><td>50%</td></tr>
   </table></div>
 </section>
 
 <section>
-  <div class="kicker">Where everything goes</div>
-  <h2>Email today, Clover next</h2>
+  <div class="kicker">At the bakery</div>
+  <h2>Where orders show up</h2>
   <div class="dest">
-    <div class="d"><h3>Bakery email <span class="tag now">Today</span></h3><p>Every request lands in one inbox with photos attached. Hitting Reply goes straight to the customer, so no phone numbers get swapped.</p></div>
-    <div class="d"><h3>Customer email <span class="tag now">Today</span></h3><p>An instant "we got your request" copy, then the picture and quote when staff reply.</p></div>
-    <div class="d"><h3>Requests list <span class="tag next">Next</span></h3><p>Every request also saved to a free Google Sheet, so nothing gets buried in the inbox and Sam can see what's open.</p></div>
-    <div class="d"><h3>Clover order + kitchen printer <span class="tag next">Next</span></h3><p>Once the deposit is paid, the order goes into Clover with all the notes and prints at the bakery like an online order. That needs Clover API access set up for the bakery, which we'd confirm first.</p></div>
-    <div class="d"><h3>Deposit payment <span class="tag now">Today, by hand</span></h3><p>Today: staff send a Clover invoice. Next: a "Send quote" button in the email that creates the Clover payment link automatically.</p></div>
-    <div class="d"><h3>Text alert to staff <span class="tag next">With a texting line</span></h3><p>A short text when a new request comes in, sent from the business texting line.</p></div>
+    <div class="d"><h3>Bakery email on a shop iPad <span class="tag now">Today</span></h3><p>One shared bakery inbox open on an iPad at the counter. Paid orders and custom requests land there with photos. Replies go straight to the customer, so no personal numbers get shared.</p></div>
+    <div class="d"><h3>Customer email <span class="tag now">Today</span></h3><p>Instant confirmation and receipt, then any follow-up from the bakery.</p></div>
+    <div class="d"><h3>Clover <span class="tag next">With checkout setup</span></h3><p>Payments show up in Clover like any online payment. Having the full cake order print at the bakery like an online order is the next step, which we'd confirm with their Clover setup.</p></div>
+    <div class="d"><h3>Texting <span class="tag next">Later</span></h3><p>If they add a texting line, the same iPad runs the texting app for replies and alerts. Landline options: add texting to the current number, or a separate texting number for about $15–19/mo.</p></div>
   </div>
 </section>
 
 <section>
-  <div class="kicker">Texting</div>
-  <h2>The shop number is a landline</h2>
-  <p class="lead">Landlines usually can't receive texts, so "text custom cake" needs one of these.</p>
-  <ol class="steps">
-    <li><span class="n">1</span><div><b>Add texting to the landline</b><span>Keeps the number customers already know. Ask the phone company first, or use a texting service. Takes days to a couple of weeks for approval.</span></div><span class="who">Monthly fee</span></li>
-    <li><span class="n">2</span><div><b>Add a separate texting number</b><span>About $15–19/mo (Quo). Auto-replies with the cake link to every text. Put it on Instagram, the counter sign and the voicemail.</span></div><span class="who">~$15–19/mo</span></li>
-    <li><span class="n">3</span><div><b>Skip texting for now</b><span>QR code, Instagram and the website button cover most customers for free.</span></div><span class="who">$0</span></li>
-  </ol>
+  <div class="kicker">Optional</div>
+  <h2>A picture for the customer, without paying for AI</h2>
+  <p class="lead">Every email includes a ready-to-paste ChatGPT request with the name, age, writing and colors already in it. If staff want to show the customer a picture, they attach the photos, paste it into ChatGPT, and send the picture back. No cost to the bakery.</p>
 </section>
 
 <section>
-  <div class="kicker">To start this week</div>
+  <div class="kicker">To start</div>
   <h2>What we need from Sam</h2>
   <ul class="check">
-    <li>The email address where cake requests should go</li>
-    <li>Who answers them, and whether 30 minutes is realistic during the day</li>
-    <li>Their real flavors, fillings and finishes, so the page only offers what they make</li>
-    <li>Starting prices and deposit rule, if they want option B or C</li>
-    <li>Whether to add texting now or later</li>
+    <li>Real prices for the list above, and the deposit rule</li>
+    <li>Which cakes always need a custom quote</li>
+    <li>Their real flavors, fillings and finishes</li>
+    <li>The bakery email address, and an iPad or tablet at the counter</li>
+    <li>OK to turn on Clover online payments for the checkout</li>
   </ul>
 </section>
 
 <section style="border-bottom:none">
-  <div class="callout">
-    <h2>My recommendation</h2>
-    <p>Start with A this week since it's free and works right away. Fill in the price list together so B can follow, then try C once there's a steady flow of requests.</p>
-  </div>
-  <p class="note">Demo page. Prices for phone and AI services are the providers' published rates and can change. Nothing here is live or billed yet.</p>
+  <div class="callout"><h2>The goal</h2><p>Customers get a price and pay in one visit to the page. The bakery opens an email that says "paid" and bakes the cake.</p></div>
+  <p class="note">Demo page with sample prices. Nothing here is live or billed.</p>
 </section>
 </div>
 <footer><div class="wrap">North Avenue Bakery · 1034 North Avenue, Elizabeth, NJ · Prepared by Jon Soto · SlateSwipe</div></footer>

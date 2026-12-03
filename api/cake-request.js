@@ -35,14 +35,16 @@ module.exports = async (req, res) => {
   const b = req.body || {};
   const email = String(b.email || "").trim(), name = String(b.name || "").trim().slice(0, 80);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !name) return res.status(400).json({ error: "Name and email are required" });
-  const answers = Object.entries(b.answers || {}).filter(([, v]) => v).slice(0, 20).map(([k, v]) => [String(k).slice(0, 40), String(v).slice(0, 500)]);
+  const answers = Object.entries(b.answers || {}).filter(([, v]) => v).slice(0, 30).map(([k, v]) => [String(k).slice(0, 40), String(v).slice(0, 500)]);
   const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, 5).map((p, i) => attachment(p, `inspiration-${i + 1}`)).filter(Boolean);
   const render = attachment(b.render, "ai-preview");
   const diagram = attachment(b.diagram, "cake-layers");
   const files = [render, diagram, ...photos].filter(Boolean);
 
+  const payment = (answers.find(([k]) => k === "Payment") || [, ""])[1];
+  const paid = /^(Paid|50%)/.test(payment);
   const prompt = String(b.gptPrompt || "").slice(0, 2500);
-  const gpt = prompt ? `<div style="margin:18px 0;padding:14px 16px;background:#F5EDE5;border-radius:10px"><b>Make a picture of this cake in ChatGPT</b><ol style="margin:8px 0 10px 18px;padding:0;line-height:1.6"><li>Open ChatGPT and start a new chat.</li><li>Attach the photos from this email.</li><li>Copy and paste the text below, then send.</li><li>Reply to this email with the picture and your price.</li></ol><div style="background:#fff;border:1px solid #e5d9cc;border-radius:8px;padding:12px;font:14px/1.5 Arial,sans-serif">${esc(prompt)}</div></div>` : "";
+  const gpt = prompt ? `<div style="margin:18px 0;padding:14px 16px;background:#F5EDE5;border-radius:10px"><b>Optional: make a picture of this cake in ChatGPT</b><ol style="margin:8px 0 10px 18px;padding:0;line-height:1.6"><li>Open ChatGPT and start a new chat.</li><li>Attach the photos from this email.</li><li>Copy and paste the text below, then send.</li><li>Reply to this email with the picture and your price.</li></ol><div style="background:#fff;border:1px solid #e5d9cc;border-radius:8px;padding:12px;font:14px/1.5 Arial,sans-serif">${esc(prompt)}</div></div>` : "";
   const rows = answers.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#6f6f6f;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;font-weight:600">${esc(v)}</td></tr>`).join("");
   const table = `<table style="font:15px Arial,sans-serif;border-collapse:collapse">${rows}</table>`;
   const needed = (answers.find(([k]) => k === "Needed by") || [, ""])[1];
@@ -50,8 +52,8 @@ module.exports = async (req, res) => {
   try {
     await sendMail(key, {
       from, to: to.split(",").map(s => s.trim()), reply_to: email,
-      subject: `New cake request: ${name}${needed ? ", " + needed : ""} (please reply within 30 min)`,
-      html: `<div style="font:15px Arial,sans-serif;color:#222"><h2 style="font-weight:600;margin-bottom:4px">New custom cake request</h2><p style="margin-top:0;color:#C87941;font-weight:600">Please reply to ${esc(name.split(" ")[0])} with a picture and price within 30 minutes.</p>${table}${gpt}<p style="color:#6f6f6f">${files.length ? `${files.length} image${files.length > 1 ? "s" : ""} attached${render ? ", including the AI preview" : ""}${diagram ? " and the layer diagram" : ""}.` : "No photos attached."} Reply to this email to answer ${esc(name)} directly.</p></div>`,
+      subject: `${paid ? "Paid cake order" : "Cake request: needs a price"}: ${name}${needed ? ", " + needed : ""}`,
+      html: `<div style="font:15px Arial,sans-serif;color:#222"><h2 style="font-weight:600;margin-bottom:4px">${paid ? "New paid cake order" : "New cake request"}</h2><p style="margin-top:0;color:#C87941;font-weight:600">${paid ? "Paid online. Add it to the schedule." : `Needs a price. Reply to ${esc(name.split(" ")[0])} with the price and a payment link.`}</p>${table}${gpt}<p style="color:#6f6f6f">${files.length ? `${files.length} image${files.length > 1 ? "s" : ""} attached${render ? ", including the AI preview" : ""}${diagram ? " and the layer diagram" : ""}.` : "No photos attached."} Reply to this email to answer ${esc(name)} directly.</p></div>`,
       attachments: files,
     });
     // The customer copy is best effort: the bakery already has the request.
