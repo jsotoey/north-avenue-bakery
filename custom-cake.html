@@ -74,6 +74,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .sum .acts a,.sum .acts button{min-height:42px;padding:0 18px;border-radius:999px;font:500 13.5px 'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
 .sum .acts button{border:1.5px solid var(--olive);background:var(--white);color:var(--olive)}
 .sum .acts a{background:var(--olive);color:#fff;border:1.5px solid var(--olive)}
+.chips button[aria-pressed=true]{background:var(--sage-light);border-color:var(--olive);font-weight:600}
+.chips button[aria-pressed=true]::before{content:"✓ "}
+.chips{max-height:34%;overflow-y:auto}
+.sketch{background:var(--white);border-radius:12px;padding:10px 10px 8px;margin-bottom:10px;text-align:center}
+.sketch svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.sketch span{font-size:12px;color:var(--text-light)}
 footer{padding:32px 48px;text-align:center;font-size:13px;color:var(--text-light);border-top:1px solid var(--border)}
 footer a{color:var(--olive)}
 @media(max-width:860px){
@@ -99,11 +105,11 @@ footer a{color:var(--olive)}
     <div class="intro">
       <div class="tag">Custom cakes</div>
       <h1>Let's design your <span>cake</span></h1>
-      <p>Answer a few quick questions and share photos of cakes you love. Our bakers will text you a quote.</p>
+      <p>Share a photo of a cake you love and answer a few quick questions. Our bakers will text you a quote.</p>
       <img src="tradition-photo.jpg" alt="Baking at North Avenue Bakery">
       <ul class="how">
         <li><b>1</b><span>Tell us the occasion, date and size.</span></li>
-        <li><b>2</b><span>Upload photos of cakes you'd like us to recreate.</span></li>
+        <li><b>2</b><span>Upload photos of cakes you'd like us to make, or describe it.</span></li>
         <li><b>3</b><span>We text you a quote and confirm the details.</span></li>
       </ul>
       <div class="facts">1034 North Avenue, Elizabeth, NJ · Open daily 4:30am to 9pm</div>
@@ -128,80 +134,153 @@ footer a{color:var(--olive)}
 {
 const $=id=>document.getElementById(id);
 const log=$("log"),chips=$("chips"),composer=$("composer"),inp=$("inp"),file=$("file");
-const MAXP=5;
-let ans={},photos=[],step=0,busy=false;
+const MAXP=5,LEAD=2;
+let ans={},photos=[],colors=[],busy=false,onSubmit=null;
 
-const STEPS=[
- {key:"occasion",label:"Occasion",ask:"Hi! I'm the North Avenue Bakery cake assistant. I'll ask a few quick questions so our bakers can quote your cake.\n\nWhat's the occasion?",chips:["Birthday","Wedding","Baby shower","Baptism or Communion","Graduation","Other"]},
- {key:"date",label:"Needed by",ask:"Congrats! When do you need the cake?",type:"date",chips:["Not sure yet"]},
- {key:"servings",label:"Servings",ask:"About how many people should it serve?",chips:["10 or fewer","About 20","About 30","40 or more","Not sure"]},
- {key:"flavor",label:"Flavor",ask:"What flavor are you thinking? Type it in, or let us suggest one.",chips:["Suggest one for me"]},
- {key:"design",label:"Design",ask:"Describe the look you have in mind: colors, theme, decorations, anything that helps.",placeholder:"e.g. white and gold, two tiers, fresh flowers"},
- {key:"photos",label:"Photos",ask:"Do you have photos of cakes you love? Add up to 5 and our bakers will use them as a guide.",photo:true},
- {key:"writing",label:"Writing",ask:"What should it say on the cake?",chips:["No writing"],placeholder:"e.g. Happy 30th Maria!"},
- {key:"budget",label:"Budget",ask:"Do you have a budget in mind?",chips:["Under $50","$50 to $100","$100 to $200","$200 or more","Not sure"]},
- {key:"name",label:"Name",ask:"Almost done! What's your name?",auto:"name"},
- {key:"phone",label:"Phone",ask:"And the best number to text your quote to?",type:"tel",auto:"tel",valid:v=>v.replace(/\D/g,"").length>=10||"That number looks short. Could you double check it?"}
-];
+const COLORS={White:"#FFFFFF",Ivory:"#F4ECDA",Pink:"#F2B3C6",Blue:"#A8CBEA",Lavender:"#CDB8E6",Mint:"#BCE2CC",Yellow:"#F6DE84",Gold:"#D4AC55",Red:"#D2524D",Chocolate:"#6B4330",Black:"#2E2E2E"};
+const FLAVORS=["Vanilla","Chocolate","Tres leches","Strawberry","Red velvet","Lemon","Coconut","Coffee","Marble","Not sure, suggest one"];
 
 function scroll(){log.scrollTop=log.scrollHeight}
 function bubble(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;log.appendChild(d);scroll();return d}
-function botSay(text,then){
- busy=true;const t=document.createElement("div");t.className="typing";t.innerHTML="<i></i><i></i><i></i>";log.appendChild(t);scroll();
+function say(text,then){
+ busy=true;hideInput();setChips([]);
+ const t=document.createElement("div");t.className="typing";t.innerHTML="<i></i><i></i><i></i>";log.appendChild(t);scroll();
  setTimeout(()=>{t.remove();bubble(text,"bot");busy=false;then&&then()},Math.min(1100,350+text.length*8));
 }
 function setChips(list){
- chips.innerHTML="";(list||[]).forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c.text||c;if(c.solid)b.className="solid";b.onclick=c.fn||(()=>answer(c));chips.appendChild(b)});
+ chips.innerHTML="";(list||[]).forEach(c=>{if(typeof c==="string")c={text:c};const b=document.createElement("button");b.type="button";b.textContent=c.text;if(c.solid)b.className="solid";if(c.pressed!==undefined)b.setAttribute("aria-pressed",c.pressed);b.onclick=()=>{if(!busy)(c.fn||(()=>reply(c.text,c.next)))(b)};chips.appendChild(b)});
+ scroll();
 }
-function setComposer(s){
- composer.classList.toggle("off",!!s.photo);
- inp.type=s.type||"text";inp.value="";inp.placeholder=s.placeholder||(s.type==="date"?"":"Type your answer");
- inp.autocomplete=s.auto||"off";if(s.type==="tel")inp.inputMode="tel";else inp.removeAttribute("inputmode");
- if(!s.photo&&window.matchMedia("(min-width:861px)").matches)inp.focus();
+function hideInput(){composer.classList.add("off");onSubmit=null}
+function showInput(opts,handler){
+ composer.classList.remove("off");inp.type=opts.type||"text";inp.value="";inp.placeholder=opts.placeholder||"Type your answer";
+ inp.autocomplete=opts.auto||"off";if(opts.type==="tel")inp.inputMode="tel";else inp.removeAttribute("inputmode");
+ inp.min=opts.min||"";onSubmit=handler;
+ if(opts.focus||window.matchMedia("(min-width:861px)").matches)inp.focus();
 }
-function ask(){
- const s=STEPS[step];setChips([]);composer.classList.add("off");
- botSay(s.ask,()=>{
-  if(s.photo){setChips([{text:"Add photos",solid:true,fn:()=>file.click()},{text:"Skip",fn:()=>answer("No photos")}])}
-  else setChips(s.chips);
-  setComposer(s);
- });
-}
-function fmtDate(v){const d=new Date(v+"T12:00:00");return isNaN(d)?v:d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"})}
-function answer(v){
- if(busy)return;const s=STEPS[step];v=String(v).trim();if(!v)return;
- if(s.valid){const ok=s.valid(v);if(ok!==true){bubble(v,"me");botSay(ok);inp.value="";return}}
- const shown=s.type==="date"&&/^\d{4}-\d{2}-\d{2}$/.test(v)?fmtDate(v):v;
- ans[s.key]=shown;bubble(shown,"me");setChips([]);
- step++;step<STEPS.length?ask():finish();
-}
-composer.addEventListener("submit",e=>{e.preventDefault();answer(inp.value)});
+composer.addEventListener("submit",e=>{e.preventDefault();const v=inp.value.trim();if(!v||busy||!onSubmit)return;const h=onSubmit;h(v)});
+function reply(text,next){bubble(text,"me");next&&next(text)}
+
+/* dates */
+function addDays(n){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d}
+const fmt=d=>d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+
+/* flow */
+const flow={
+ start(){say("Hi! I'm the North Avenue Bakery cake assistant. I'll ask a few quick questions so our bakers can quote your cake.\n\nWhat's the occasion?",()=>{
+  const next=v=>{ans.occasion=v;flow.date()};
+  setChips(["Birthday","Wedding","Baby shower","Baptism or Communion","Graduation","Anniversary","Other"].map(t=>({text:t,next})));
+  showInput({placeholder:"Or type the occasion"},v=>{reply(v);next(v)});
+ })},
+ date(){
+  say(`When do you need it? We ask for at least ${LEAD} days' notice.\n\nTap a date below, or tap "Pick another date" to open the calendar.`,()=>{
+   const next=v=>{ans.date=v;flow.servings()};
+   const days=[0,1,2,3,4].map(i=>addDays(LEAD+i));
+   setChips([...days.map(d=>({text:fmt(d),next})),{text:"Pick another date",solid:true,fn:()=>{
+     showInput({type:"date",min:iso(days[0]),focus:true},v=>{const d=new Date(v+"T12:00:00");if(d<days[0]){bubble(v,"me");say(`We need at least ${LEAD} days' notice. The earliest we can do is ${fmt(days[0])}.`,flow.dateRetry);return}reply(d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"}),next)});
+     try{inp.showPicker()}catch(e){}
+   }},{text:"Not sure yet",next}]);
+  });
+ },
+ dateRetry(){flow.date()},
+ servings(){say("About how many people should it serve?",()=>{
+  const next=v=>{ans.servings=v;flow.flavor()};
+  setChips(["10 or fewer","About 15","About 20","About 30","40 or more","Not sure"].map(t=>({text:t,next})));
+ })},
+ flavor(){say("What flavor would you like? Tap one, or type your own.",()=>{
+  const next=v=>{ans.flavor=v;flow.photos()};
+  setChips(FLAVORS.map(t=>({text:t,next})));
+  showInput({placeholder:"e.g. chocolate with strawberry filling"},v=>{reply(v);next(v)});
+ })},
+ photos(){say("Now the fun part! Upload a photo of a cake you love, and our bakers will make something based on it.\n\nNo photo? You can describe it instead.",()=>{
+  setChips([{text:"Upload photos",solid:true,fn:()=>file.click()},{text:"Describe it instead",fn:()=>{bubble("I'll describe it","me");flow.describe()}}]);
+ })},
+ describe(){say("Tell us what you have in mind: theme, tiers, decorations, anything that helps.",()=>{
+  showInput({placeholder:"e.g. two tiers, fresh flowers, gold drip",focus:true},v=>{reply(v);ans.design=v;ans.photos="None";flow.colors()});
+ })},
+ morePhotos(){
+  const left=MAXP-photos.length;
+  say(left>0?`Love it! Got ${photos.length} photo${photos.length>1?"s":""}. Add more, or keep going.`:"That's 5 photos, perfect.",()=>{
+   const done={text:left>0?"That's all":"Continue",solid:true,fn:()=>{ans.photos=photos.length+" attached";bubble("That's all","me");flow.changes()}};
+   setChips(left>0?[{text:"Add more",fn:()=>file.click()},done]:[done]);
+  });
+ },
+ changes(){say("Anything you'd like different from the photo? Colors, size, decorations?",()=>{
+  setChips([{text:"Keep it like the photo",next:v=>{ans.design="Like the photo";flow.colors()}}]);
+  showInput({placeholder:"e.g. same cake but in blue"},v=>{reply(v);ans.design=v;flow.colors()});
+ })},
+ colors(){say("Pick up to 3 colors for the cake. Tap Done when you're set.",()=>{
+  colors=[];const draw=()=>setChips([...Object.keys(COLORS).map(c=>({text:c,pressed:colors.includes(c),fn:()=>{const i=colors.indexOf(c);if(i>-1)colors.splice(i,1);else if(colors.length<3)colors.push(c);draw()}})),
+   {text:colors.length?"Done":"Skip",solid:true,fn:()=>{ans.colors=colors.length?colors.join(", "):"Bakery's choice";bubble(ans.colors,"me");flow.writing()}}]);
+  draw();
+ })},
+ writing(){say("What should it say on the cake?",()=>{
+  setChips([{text:"No writing",next:v=>{ans.writing=v;flow.budget()}}]);
+  showInput({placeholder:"e.g. Happy 30th Maria!"},v=>{reply(v);ans.writing=v;flow.budget()});
+ })},
+ budget(){say("Do you have a budget in mind?",()=>{
+  const next=v=>{ans.budget=v;flow.name()};
+  setChips(["Under $50","$50 to $100","$100 to $200","$200 or more","Not sure"].map(t=>({text:t,next})));
+ })},
+ name(){say("Almost done! What's your name?",()=>showInput({auto:"name"},v=>{reply(v);ans.name=v;flow.phone()}))},
+ phone(){say("And the best number to text your quote to?",()=>showInput({type:"tel",auto:"tel"},v=>{
+  reply(v);if(v.replace(/\D/g,"").length<10){say("That number looks short. Could you double check it?",flow.phoneAgain);return}
+  ans.phone=v;finish();
+ }))},
+ phoneAgain(){showInput({type:"tel",auto:"tel",focus:true},v=>{reply(v);if(v.replace(/\D/g,"").length<10){say("Still looks short. Please include the area code.",flow.phoneAgain);return}ans.phone=v;finish()})}
+};
+
 file.addEventListener("change",()=>{
  const fs=[...file.files].filter(f=>f.type.startsWith("image/")).slice(0,MAXP-photos.length);file.value="";if(!fs.length)return;
  const urls=fs.map(f=>URL.createObjectURL(f));photos.push(...urls);
  const g=document.createElement("div");g.className="msg me photos";urls.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="Inspiration photo";i.onload=scroll;g.appendChild(i)});log.appendChild(g);scroll();
- setChips([]);
- const left=MAXP-photos.length;
- botSay(left>0?`Love it! Got ${photos.length} photo${photos.length>1?"s":""}. Add more, or keep going.`:"That's 5 photos, perfect.",()=>{
-  setChips(left>0?[{text:"Add more",fn:()=>file.click()},{text:"That's all",solid:true,fn:()=>{ans.photos=photos.length+" attached";setChips([]);step++;ask()}}]
-   :[{text:"Continue",solid:true,fn:()=>{ans.photos=photos.length+" attached";setChips([]);step++;ask()}}]);
- });
+ flow.morePhotos();
 });
+
+/* sketch */
+function lum(h){const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255}
+function shade(h,a){const n=parseInt(h.slice(1),16);const f=c=>Math.max(0,Math.min(255,Math.round(c*a)));return"#"+[n>>16,n>>8&255,n&255].map(f).map(x=>x.toString(16).padStart(2,"0")).join("")}
+function esc(t){return t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function sketch(){
+ const cs=colors.map(c=>COLORS[c]);const base=cs[0]||"#F4ECDA",acc=cs[1]||(cs[0]?shade(cs[0],.8):"#D4AC55"),acc2=cs[2]||acc;
+ const sv=ans.servings||"";const tiers=/40/.test(sv)?3:/30|20/.test(sv)?2:1;
+ const W=[224,152,94],H=[64,56,48];const cx=160;let y=236,out="",tops=[];
+ out+=`<ellipse cx="${cx}" cy="${y+6}" rx="132" ry="16" fill="#E9E1D5"/><ellipse cx="${cx}" cy="${y+2}" rx="124" ry="12" fill="#fff" stroke="#E2D8C8"/>`;
+ for(let i=0;i<tiers;i++){const w=W[i+(3-tiers>0&&tiers<3?0:0)],h=H[i],x=cx-w/2,top=y-h;const fill=i%2?shade(base,.96):base;
+  out+=`<rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${fill}" stroke="${shade(base,.82)}"/>`+
+   `<ellipse cx="${cx}" cy="${y}" rx="${w/2}" ry="9" fill="${fill}" stroke="${shade(base,.82)}"/>`+
+   `<rect x="${x+1}" y="${top}" width="${w-2}" height="${h-1}" fill="${fill}"/>`;
+  let drip="";const n=Math.round(w/18);for(let k=0;k<n;k++){const dx=x+k*(w/n),dw=w/n,dh=6+((k*7)%3)*5;drip+=`M${dx} ${top} h${dw} v${dh/2} q${-dw/2} ${dh} ${-dw} 0 z`}
+  out+=`<path d="${drip}" fill="${acc}"/>`;
+  for(let k=0;k<=Math.floor(w/11);k++)out+=`<circle cx="${x+5+k*11}" cy="${y-2}" r="3.6" fill="${acc2}"/>`;
+  out+=`<ellipse cx="${cx}" cy="${top}" rx="${w/2}" ry="9" fill="${shade(fill,1.03)}" stroke="${shade(base,.82)}"/>`;
+  tops.push({top,w,h});y=top;}
+ const b=tops[0],tw=(ans.writing&&ans.writing!=="No writing")?ans.writing.slice(0,26):"";
+ if(tw){const fs=Math.max(11,Math.min(20,(b.w-24)/(tw.length*.52)));out+=`<text x="${cx}" y="${b.top+b.h/2+fs/2.6}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="${fs}" fill="${lum(base)>.6?"#4A3426":"#FFFFFF"}">${esc(tw)}</text>`}
+ const t=tops[tops.length-1],ty=t.top,oc=(ans.occasion||"").toLowerCase();
+ if(/birthday|anniversary/.test(oc)){[-24,0,24].forEach((d,i)=>{out+=`<rect x="${cx+d-3}" y="${ty-34}" width="6" height="30" rx="2" fill="${i%2?acc:acc2}" stroke="#fff"/><path d="M${cx+d} ${ty-48} q6 8 0 13 q-6 -5 0 -13z" fill="#F5A524"/>`})}
+ else if(/graduation/.test(oc)){out+=`<path d="M${cx-30} ${ty-22} L${cx} ${ty-36} L${cx+30} ${ty-22} L${cx} ${ty-8}z" fill="#2E2E2E"/><rect x="${cx-14}" y="${ty-18}" width="28" height="12" fill="#2E2E2E"/><path d="M${cx} ${ty-22} L${cx+22} ${ty-14} v12" stroke="${acc}" stroke-width="2.5" fill="none"/>`}
+ else{[[-26,-8],[0,-16],[26,-8],[-12,-4],[13,-4]].forEach(([d,u],i)=>{const c=i%2?acc:acc2;out+=`<circle cx="${cx+d}" cy="${ty+u}" r="9" fill="${c}"/><circle cx="${cx+d}" cy="${ty+u}" r="3.5" fill="#fff" opacity=".8"/>`})}
+ return `<svg viewBox="0 0 320 260" role="img" aria-label="Sketch of your cake">${out}</svg>`;
+}
+
 function finish(){
- composer.classList.add("off");setChips([]);
- botSay(`Thanks, ${ans.name.split(" ")[0]}! Here's your request. Our bakers will review it and text you a quote.`,()=>{
+ hideInput();setChips([]);
+ say(`Thanks, ${ans.name.split(" ")[0]}! Here's a quick sketch from your choices and your full request. Our bakers will use your photos for the real thing and text you a quote.`,()=>{
   const c=document.createElement("div");c.className="sum";
-  c.innerHTML=`<h3>Custom cake request</h3><div class="sub">Preview of what the bakery receives</div><dl></dl><div class="ph"></div>
-  <p>In the live version this goes straight to the bakery by email and text alert, photos included, and they reply to the customer with a quote.</p>
+  c.innerHTML=`<h3>Your cake request</h3><div class="sub">Preview of what the bakery receives</div>
+  <div class="sketch">${sketch()}<span>Rough sketch based on your answers</span></div><dl></dl><div class="ph"></div>
+  <p>In the live version this goes straight to the bakery by email and text alert, photos included, and they reply with a quote.</p>
   <div class="acts"><button type="button" id="again">Start over</button><a href="custom-cake-plan.html">How it would work</a></div>`;
   const dl=c.querySelector("dl");
-  STEPS.forEach(s=>{const dt=document.createElement("dt");dt.textContent=s.label;const dd=document.createElement("dd");dd.textContent=ans[s.key]||"";dl.append(dt,dd)});
+  [["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Flavor","flavor"],["Photos","photos"],["Design","design"],["Colors","colors"],["Writing","writing"],["Budget","budget"],["Name","name"],["Phone","phone"]].forEach(([l,k])=>{if(!ans[k])return;const dt=document.createElement("dt");dt.textContent=l;const dd=document.createElement("dd");dd.textContent=ans[k];dl.append(dt,dd)});
   const ph=c.querySelector(".ph");photos.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="";ph.appendChild(i)});
   log.appendChild(c);scroll();
-  c.querySelector("#again").onclick=()=>{photos.forEach(u=>URL.revokeObjectURL(u));ans={};photos=[];step=0;log.innerHTML="";ask()};
+  c.querySelector("#again").onclick=()=>{photos.forEach(u=>URL.revokeObjectURL(u));ans={};photos=[];colors=[];log.innerHTML="";flow.start()};
  });
 }
-ask();
+flow.start();
 }
 </script>
 </body>
