@@ -46,7 +46,7 @@ const app=$("app");
 if(!o){app.innerHTML=`<div class="card"><h1>No order yet</h1><p class="note">Start on the flower page, then tap Pay.</p></div>`}
 else{
  app.innerHTML=`<div class="card"><h1>Your flowers</h1>${o.photo?`<img class="ph" src="${o.photo}" alt="">`:""}
-  ${o.lines.map(([l,v])=>`<div class="l"><span>${esc(l)}</span><span>${money(v)}</span></div>`).join("")}
+  ${o.lines.map(([l,v])=>`<div class="l"><span>${esc(l)}</span><span>${v?money(v):"Free"}</span></div>`).join("")}
   <div class="l tot"><span>Order total</span><span>${money(o.total)}</span></div>
   <div class="due"><span>${esc(o.kind)} due now</span><b>${money(o.amount)}</b></div>
   ${o.amount+(o.prepaid||0)<o.total?`<p class="note" style="margin-top:8px">Remaining ${money(o.total-o.amount)} is paid at pickup.</p>`:""}</div>
