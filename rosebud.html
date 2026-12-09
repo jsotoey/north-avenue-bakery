@@ -178,9 +178,12 @@ const FLOWERS=["Roses","Mixed seasonal","Lilies","Tulips","Sunflowers","Orchids"
 const PRICES={size:{"Classic, $59.95":59.95,"Deluxe, $79.95":79.95,"Premium, $99.95":99.95,"Luxe, $149.95":149.95},
  addons:{"Mylar balloon":9.99,"Box of chocolates":14.99,"Teddy bear":19.99,"Vase upgrade":15},
  freeZips:["07302","07304","07305","07306"],deliveryFee:14.99,custom:[150,400]};
+/* a sample of Rosebud's real menu, pulled from rosebudfloristonline.com on Dec 9 */
+const MENU=[["Florist's Choice Daily Deal",75.95],["12 Classic Red Roses",99.99],["Radiant Rainbow",75.95],["Sweet Notions",85.95],["Cranberries and Cream",55.95],["Very Merry Christmas Artist's Design",49.95]];
 const money=n=>"$"+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0));
 function quote(){
- if(!ans.size)return null;
+ if(!ans.size&&!pal.product)return null;
+ if(pal.product){const L=[[pal.product[0],pal.product[1]]];(pal.addons||[]).forEach(a=>{if(PRICES.addons[a])L.push([a,PRICES.addons[a]])});if(ans.method==="Delivery"&&pal.zip)L.push(PRICES.freeZips.includes(pal.zip)?["Local delivery",0]:["Delivery outside our free zone",PRICES.deliveryFee]);return{lines:L,total:Math.round(L.reduce((a,[,v])=>a+v,0)*100)/100}}
  if(pal.custom||!(ans.size in PRICES.size))return{custom:true};
  const L=[[ans.style?ans.style+", "+ans.size.split(",")[0]:ans.size.split(",")[0]+" arrangement",PRICES.size[ans.size]]];
  (pal.addons||[]).forEach(a=>{if(PRICES.addons[a])L.push([a,PRICES.addons[a]])});
@@ -237,7 +240,7 @@ file.addEventListener("change",async()=>{
  photos.push(...urls);const g=document.createElement("div");g.className="msg me photos";urls.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="Inspiration photo";g.appendChild(i)});log.appendChild(g);scroll();
  ans.photos=photos.length+" attached";update();(afterPhotos||flow.changes)();
 });
-function photoChips(){setChips([{text:"Upload a photo",solid:true,upload:true},{text:"Florist's choice",fn:()=>{bubble("Florist's choice","me");ans.changes="Florist's choice";flow.occasion()}},{text:"I'll describe it",fn:()=>{bubble("I'll describe it","me");flow.describe()}}])}
+function photoChips(){setChips([{text:"Upload a photo",solid:true,upload:true},{text:"Florist's choice",fn:()=>{bubble("Florist's choice","me");ans.changes="Florist's choice";flow.occasion()}},{text:"Shop our favorites",fn:()=>{bubble("Shop our favorites","me");flow.shop()}},{text:"I'll describe it",fn:()=>{bubble("I'll describe it","me");flow.describe()}}])}
 
 /* a quick picture of the bouquet in the colors they pick */
 function bouquet(){const cs=(pal.colors&&pal.colors.length?pal.colors:["#E07A9B","#8E2C52","#F6C9D7"]);const c=i=>cs[i%cs.length];
@@ -274,6 +277,8 @@ const flow={
  changes(){afterPhotos=()=>say(`Got ${photos.length} photos. Just like the photo, or any changes?`,flow.changesAsk);say("Beautiful! Want it just like the photo, or any changes?",flow.changesAsk)},
  changesAsk(){setChips([{text:"Exactly like the photo",next:v=>{ans.changes=v;update();flow.occasion()}}]);if(photos.length<MAXP)setActs([{text:"Add another photo",upload:true}]);
   input({placeholder:"e.g. Same idea but white roses instead of pink",focus:true},v=>{ans.changes=v;update();flow.occasion()})},
+ shop(){say("Here are a few favorites. Tap one.",()=>setChips(MENU.map(([n,pr])=>({text:n+", "+money(pr),next:v=>{pal.product=[n,pr];ans.style=n;ans.size=money(pr);ans.changes="From the menu";update();flow.occasionShop()}}))))},
+ occasionShop(){say("What's the occasion?",()=>setChips(["Birthday","Love & romance","Sympathy","Just because","Anniversary","Get well","New baby","Thank you"].map(t=>({text:t,next:v=>{ans.occasion=v;update();flow.addons()}}))))},
  describe(){say("Tell us in a line what you're picturing.",()=>input({placeholder:"e.g. Big, bright, sunflowers and yellow roses",focus:true},v=>{ans.changes=v;update();flow.occasion()}))},
  occasion(){afterPhotos=()=>flow.occasion();say("What's the occasion?",()=>{const next=v=>{ans.occasion=v;pal.sympathy=v==="Sympathy";update();flow.style()};
   setChips(["Birthday","Love & romance","Sympathy","Just because","Anniversary","Get well","New baby","Congrats","Event or wedding"].map(t=>({text:t,next:t==="Event or wedding"?v=>{ans.occasion=v;pal.custom=true;update();flow.eventInfo()}:next})))})},
