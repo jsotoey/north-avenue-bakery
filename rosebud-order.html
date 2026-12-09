@@ -259,7 +259,9 @@ function update(){
 /* SAMPLE phone orders, as if Rosebud's staff typed them in */
 const ORDERS=[{id:"RB-2041",name:"Maria Gomez",phone:"2018507249",email:"maria@example.com",taken:"Taken by Ray, by phone",what:"Deluxe sympathy arrangement, white and lavender",date:"Fri, Dec 11",method:"Delivery to Greenville Funeral Home",card:"With love, the Gomez family",price:79.95,paid:"Not paid yet"},
  {id:"RB-2042",name:"Kevin Lee",phone:"2015550144",email:"kevin@example.com",taken:"Taken by Tess, in store",what:"Two dozen red roses, hand-tied",date:"Sat, Dec 12",method:"Pickup at 2 PM",card:"Happy anniversary, Jess",price:119.95,paid:"Paid in full"}];
-const findOrder=q=>{q=String(q||"").trim().toLowerCase();const d=q.replace(/\D/g,"").slice(-10);return ORDERS.find(o=>o.id.toLowerCase()===q||(d.length===10&&o.phone===d)||(q.includes("@")&&o.email===q))||null};
+const unpack=x=>{try{return JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g,"+").replace(/_/g,"/")))))}catch(e){return null}};
+const staffSaved=()=>{try{return JSON.parse(localStorage.getItem("rbStaffOrders")||"[]")}catch(e){return[]}};
+const findOrder=q=>{q=String(q||"").trim().toLowerCase();const d=q.replace(/\D/g,"").slice(-10);return staffSaved().concat(ORDERS).find(o=>o.id.toLowerCase()===q||(d.length===10&&o.phone===d)||(q.includes("@")&&o.email===q))||null};
 const ex={};
 function orderCard(o){const c=document.createElement("div");c.className="sum";
  const rows=[["Order",o.id],["Flowers",o.what],["When",o.date],["How",o.method],["Card",o.card?"“"+o.card+"”":""],["Price",money(o.price)+" · "+o.paid]].filter(r=>r[1]);
@@ -270,7 +272,7 @@ const LABELS=[["Request","changes"],["Occasion","occasion"],["Style","style"],["
 async function sendOrder(){try{const r=await fetch("/api/cake-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({brand:"rosebud",answers:Object.fromEntries(LABELS.map(([l,k])=>[l,ans[k]||""])),email:ans.email,name:ans.name,photos})});return r.ok}catch(e){return false}}
 
 const flow={
- start(){const q=new URLSearchParams(location.search);const o=q.get("o")?findOrder(q.get("o")):null;
+ start(){const q=new URLSearchParams(location.search);const o=q.get("d")?unpack(q.get("d")):q.get("o")?findOrder(q.get("o")):null;
   const it=MENU[+q.get("item")];if(q.get("item")!==null&&it){pal.product=it;ans.style=it[0];ans.size=money(it[1]);ans.changes="From the menu";update();return say(`Great choice: ${it[0]}, ${money(it[1])}.`,()=>flow.occasionShop())}
   if(q.get("for")==="sympathy"){ans.occasion="Sympathy";pal.sympathy=true;update();return say("We're sorry for your loss. We'll help you send something beautiful.",()=>setChips([{text:"Upload a photo",solid:true,upload:true},{text:"Pick a style",fn:()=>{bubble("Pick a style","me");flow.style()}}]))}
   if(q.get("start")==="custom"){return flow.newStart()}

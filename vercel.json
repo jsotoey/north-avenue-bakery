@@ -35,6 +35,10 @@
     {
       "source": "/rosebud/order",
       "destination": "/rosebud-order.html"
+    },
+    {
+      "source": "/rosebud/staff",
+      "destination": "/rosebud-staff.html"
     }
   ],
   "headers": [
