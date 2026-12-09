@@ -23,6 +23,14 @@
     {
       "source": "/staff",
       "destination": "/staff.html"
+    },
+    {
+      "source": "/rosebud",
+      "destination": "/rosebud.html"
+    },
+    {
+      "source": "/rosebud-plan",
+      "destination": "/rosebud-plan.html"
     }
   ],
   "headers": [

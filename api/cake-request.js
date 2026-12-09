@@ -48,7 +48,10 @@ module.exports = async (req, res) => {
   const gpt = prompt ? `<div style="margin:18px 0;padding:14px 16px;background:#F5EDE5;border-radius:10px"><b>Optional: make a picture of this cake in ChatGPT</b><ol style="margin:8px 0 10px 18px;padding:0;line-height:1.6"><li>Open ChatGPT and start a new chat.</li><li>Attach the photos from this email.</li><li>Copy and paste the text below, then send.</li><li>Reply to this email with the picture and your price.</li></ol><div style="font-size:13px;font-weight:600;margin:4px 0">Picture 1: the outside</div><div style="background:#fff;border:1px solid #e5d9cc;border-radius:8px;padding:12px;font:14px/1.5 Arial,sans-serif">${esc(prompt)}</div>${inside ? `<div style="font-size:13px;font-weight:600;margin:12px 0 4px">Picture 2: the inside (paste in the same chat after picture 1)</div><div style="background:#fff;border:1px solid #e5d9cc;border-radius:8px;padding:12px;font:14px/1.5 Arial,sans-serif">${esc(inside)}</div>` : ""}</div>` : "";
   const rows = answers.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#6f6f6f;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;font-weight:600">${esc(v)}</td></tr>`).join("");
   const table = `<table style="font:15px Arial,sans-serif;border-collapse:collapse">${rows}</table>`;
-  const needed = (answers.find(([k]) => k === "Needed by") || [, ""])[1];
+  const needed = (answers.find(([k]) => k === "Needed by" || k === "Date") || [, ""])[1];
+  const rb = b.brand === "rosebud", W = rb ? "flower" : "cake";
+  const sender = rb ? from.replace(/^[^<]*</, "Rosebud Studio Florist <") : from;
+  const sig = rb ? "Rosebud Studio Florist<br>2315 John F. Kennedy Blvd, Jersey City, NJ" : "${sig}";
   const allergy = (answers.find(([k]) => k === "Allergies") || [, ""])[1];
   const alert = allergy && allergy !== "None" ? `<p style="background:#FDECEC;color:#A12020;padding:10px 14px;border-radius:8px;font-weight:600">Allergies: ${esc(allergy)}</p>` : "";
   const existing = b.kind === "existing";
@@ -59,7 +62,7 @@ module.exports = async (req, res) => {
     const fix = answers.find(([k]) => k === "Customer says to fix");
     try {
       await sendMail(key, {
-        from, to: to.split(",").map(s => s.trim()), reply_to: /example\.com$/.test(email) ? undefined : email,
+        from: sender, to: to.split(",").map(s => s.trim()), reply_to: /example\.com$/.test(email) ? undefined : email,
         subject: `${fix ? "Fix needed + photos" : "Photos added"}: ${orderId ? orderId + ", " : ""}${name}${needed ? ", " + needed : ""}`,
         html: `<div style="font:15px Arial,sans-serif;color:#222"><h2 style="font-weight:600;margin-bottom:4px">${head}</h2><p style="margin-top:0;color:#C87941;font-weight:600">${msg}${fix ? " The customer also asked for a change, see below." : ""}</p>${table}<p style="color:#6f6f6f">${photos.length} photo${photos.length === 1 ? "" : "s"} attached.</p></div>`,
         attachments: photos,
@@ -70,16 +73,16 @@ module.exports = async (req, res) => {
 
   try {
     await sendMail(key, {
-      from, to: to.split(",").map(s => s.trim()), reply_to: email,
-      subject: `${paid ? "Paid cake order" : "Cake request: needs a price"}: ${name}${needed ? ", " + needed : ""}`,
-      html: `<div style="font:15px Arial,sans-serif;color:#222"><h2 style="font-weight:600;margin-bottom:4px">${paid ? "New paid cake order" : "New cake request"}</h2><p style="margin-top:0;color:#C87941;font-weight:600">${paid ? "Paid online. Add it to the schedule." : `Needs a price. Reply to ${esc(name.split(" ")[0])} with the price and a payment link.`}</p>${alert}${table}${gpt}<p style="color:#6f6f6f">${files.length ? `${files.length} image${files.length > 1 ? "s" : ""} attached${render ? ", including the AI preview" : ""}${diagram ? " and the layer diagram" : ""}.` : "No photos attached."} Reply to this email to answer ${esc(name)} directly.</p></div>`,
+      from: sender, to: to.split(",").map(s => s.trim()), reply_to: email,
+      subject: `${paid ? `Paid ${W} order` : `${rb ? "Flower" : "Cake"} request: needs a price`}: ${name}${needed ? ", " + needed : ""}`,
+      html: `<div style="font:15px Arial,sans-serif;color:#222"><h2 style="font-weight:600;margin-bottom:4px">${paid ? `New paid ${W} order` : `New ${W} request`}</h2><p style="margin-top:0;color:#C87941;font-weight:600">${paid ? `Paid online. Add it to the schedule.` : `Needs a price. Reply to ${esc(name.split(" ")[0])} with the price and a payment link.`}</p>${alert}${table}${gpt}<p style="color:#6f6f6f">${files.length ? `${files.length} image${files.length > 1 ? "s" : ""} attached${render ? ", including the AI preview" : ""}${diagram ? " and the layer diagram" : ""}.` : "No photos attached."} Reply to this email to answer ${esc(name)} directly.</p></div>`,
       attachments: files,
     });
     // The customer copy is best effort: the bakery already has the request.
     await sendMail(key, {
-      from, to: [email], reply_to: to.split(",")[0].trim(),
-      subject: paid ? "Your cake is booked!" : "We got your cake request",
-      html: `<div style="font:15px Arial,sans-serif;color:#222"><p>Hi ${esc(name.split(" ")[0])},</p><p>${paid ? `Thanks for your order! Your cake is booked${needed ? " for " + esc(needed) : ""}. Here are your order details:` : "Thanks for your custom cake request. Our bakers will review it and email you your price soon. Here's what you sent:"}</p>${table}<p>Questions? Just reply to this email.</p><p>North Avenue Bakery<br>1034 North Avenue, Elizabeth, NJ</p></div>`,
+      from: sender, to: [email], reply_to: to.split(",")[0].trim(),
+      subject: paid ? (rb ? "Your flowers are booked!" : "Your cake is booked!") : `We got your ${W} request`,
+      html: `<div style="font:15px Arial,sans-serif;color:#222"><p>Hi ${esc(name.split(" ")[0])},</p><p>${paid ? `Thanks for your order! Your ${rb ? "flowers are" : "cake is"} booked${needed ? " for " + esc(needed) : ""}. Here are your order details:` : `Thanks for your ${rb ? "flower" : "custom cake"} request. ${rb ? "Our florists" : "Our bakers"} will review it and email you your price soon. Here's what you sent:`}</p>${table}<p>Questions? Just reply to this email.</p><p>${sig}</p></div>`,
       attachments: [render, diagram].filter(Boolean),
     }).catch(e => console.error("Customer copy not sent:", e.message));
     return res.status(200).json({ ok: true });
