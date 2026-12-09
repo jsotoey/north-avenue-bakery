@@ -25,12 +25,16 @@
       "destination": "/staff.html"
     },
     {
-      "source": "/rosebud",
-      "destination": "/rosebud.html"
-    },
-    {
       "source": "/rosebud-plan",
       "destination": "/rosebud-plan.html"
+    },
+    {
+      "source": "/rosebud",
+      "destination": "/rosebud-home.html"
+    },
+    {
+      "source": "/rosebud/order",
+      "destination": "/rosebud-order.html"
     }
   ],
   "headers": [
