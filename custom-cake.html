@@ -174,9 +174,9 @@ const money=n=>"$"+(Math.round(n*100)%100?n.toFixed(2):n.toFixed(0));
 function quote(){
  if(!ans.servings)return null;
  const txt=(ans.extras||"")+" "+(ans.changes||"");
- if(!(ans.servings in PRICES.size)||pal.tiers===3||/figur|sculpt|3d|tier.*(3|three)/i.test(txt))return{custom:true};
+ if(!(ans.servings in PRICES.size)||pal.tiers===3||/figur|sculpt|\b3d\b|\b(3|three)[ -]?tier/i.test(txt))return{custom:true};
  const L=[[ans.servings,PRICES.size[ans.servings]]];
- if(pal.tiers===2)L.push(["Second tier",PRICES.tiers[2]]);
+ if(pal.tiers===2||/(2|two)[ -]?tier/i.test(txt))L.push(["Second tier",PRICES.tiers[2]]);
  if(photos.length)L.push(["Custom design from your photo",PRICES.photoDesign]);
  if(ans.frosting==="Fondant")L.push(["Fondant finish",PRICES.addons.Fondant]);
  (pal.decor||[]).forEach(d=>{if(PRICES.addons[d])L.push([d,PRICES.addons[d]])});
@@ -232,7 +232,7 @@ file.addEventListener("change",async()=>{
  photos.push(...urls);const g=document.createElement("div");g.className="msg me photos";urls.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="Inspiration photo";g.appendChild(i)});log.appendChild(g);scroll();
  ans.photos=photos.length+" attached";update();(afterPhotos||flow.changes)();
 });
-function photoChips(){setChips([{text:"Upload a photo",solid:true,upload:true},{text:"No photo, I'll describe it",fn:()=>{bubble("No photo, I'll describe it","me");flow.occasion()}}])}
+function photoChips(){setChips([{text:"Upload a photo",solid:true,upload:true},{text:"No photo, I'll describe it",fn:()=>{bubble("No photo, I'll describe it","me");flow.describe()}}])}
 
 const ex={};
 function fmtPhone(d){d=String(d||"");return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:d}
@@ -252,6 +252,7 @@ function orderCard(o){const c=document.createElement("div");c.className="sum";
  const rows=[["Order",o.id],["Pickup",o.date+", "+o.time],["Servings",o.servings],["Cake",o.cake],["Filling",o.filling],["Frosting",o.frosting],["Shape",o.shape],["Colors",o.colors],["Writing",o.writing?"“"+o.writing+"”":""],["Notes",o.notes],["Price","$"+o.price+" · "+o.paid]].filter(r=>r[1]);
  c.innerHTML=`<h3>${esc(o.name)}</h3><div class="sub">${esc(o.taken)}</div><dl>${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;log.appendChild(c);scroll()}
 function update(){
+ if(!ans.shape){const m=ans.changes||"";pal.tiers=/\b(3|three)[ -]?tier/i.test(m)?3:/\b(2|two)[ -]?tier/i.test(m)?2:1}
  const live=$("live"),vis=$("liveVis"),tags=$("liveTags");
  const t=[ans.changes&&ans.changes!=="Exactly like the photo"?ans.changes:"",ans.occasion,ans.date,ans.servings&&ans.servings+" people",ans.cake&&ans.cake+" cake",ans.filling&&ans.filling!=="No filling"?ans.filling+" filling":"",ans.frosting,ans.shape,ans.finish&&ans.finish!=="Not sure"?ans.finish:"",ans.decor&&ans.decor!=="None"?ans.decor:"",ans.writingText&&!/^See:/.test(ans.writingText)?"\u201C"+ans.writingText+"\u201D":"",ans.mainColor&&ans.mainColor+" frosting",ans.accentColor&&!/choice|Same/.test(ans.accentColor)?ans.accentColor+" details":""].filter(Boolean);
  const q=quote();if(q)t.unshift(q.custom?"Custom quote":"Est. "+money(q.total));
@@ -289,7 +290,7 @@ const flow={
   const ph=c.querySelector(".ph");photos.forEach(u=>{const i=document.createElement("img");i.src=u;i.alt="";ph.appendChild(i)});log.appendChild(c);scroll();
   if(o&&dueOf(o))setTimeout(()=>flow.exPay(),900)},
  changes(){afterPhotos=()=>say(`Got ${photos.length} photos. What would you like changed?`,flow.changesAsk);
-  say("Love it! Tell us in one line what to change, or keep it exactly like the photo.",flow.changesAsk)},
+  say("Love it! Anything to change, like a name or age to write on it? Or keep it exactly like the photo.",flow.changesAsk)},
  changesAsk(){setChips([{text:"Exactly like the photo",next:v=>{ans.changes=v;update();flow.date()}}]);
   if(photos.length<MAXP)setActs([{text:"Add another photo",upload:true}]);
   input({placeholder:"e.g. Same cake, name Richie, 12th birthday",focus:true},v=>{ans.changes=v;update();flow.date()})},
@@ -297,20 +298,20 @@ const flow={
   const next=v=>{ans.occasion=v;update();flow.describe()};
   setChips(["Birthday","Wedding","Baby shower","Baptism or Communion","Graduation","Other"].map(t=>({text:t,next})));
   input({placeholder:"Or type it"},next)})},
- describe(){say("Describe the cake you're imagining. Include any writing you want on it.",()=>{
-  input({placeholder:"e.g. two tiers, pink and gold, 'Happy 30th Maria'",focus:true},v=>{ans.changes=v;update();flow.date()});
+ describe(){afterPhotos=()=>flow.date();say("Describe the cake you want in a line or two. Include any writing on it.",()=>{
+  input({placeholder:"e.g. Two tiers, pink and gold, 'Happy 30th Maria'",focus:true},v=>{ans.changes=v;update();flow.date()});
   setActs([{text:"Upload a photo after all",upload:true}])})},
  date(){afterPhotos=()=>flow.date();say(`When do you need it? We ask for at least ${LEAD} days' notice.`,()=>{
   const next=v=>{ans.date=v;update();flow.servings()};const days=[0,1,2,3].map(i=>addDays(LEAD+i));
   setChips(days.map(d=>({text:fmt(d),next})));
   setActs([{text:"Other date",fn:()=>{input({type:"date",min:iso(days[0]),focus:true},v=>{const d=new Date(v+"T12:00:00");if(d<days[0]){say(`The earliest we can do is ${fmt(days[0])}.`,flow.date);return}next(fmtLong(v))});try{inp.showPicker()}catch(e){}}},{text:"Not sure yet",next}])})},
- servings(){say("What size? Pick by how many people you're feeding.",()=>{const next=v=>{ans.servings=v;update();flow.choose()};
+ servings(){say("What size? Pick by how many people you're feeding.",()=>{const next=v=>{ans.servings=v;update();flow.cake()};
   setChips(Object.keys(PRICES.size).concat(["Bigger, 40+ people"]).map(t=>({text:t,next})));setActs([{text:"Not sure",next}])})},
  choose(){if(!photos.length)return flow.cake();
   say("Want to pick the flavor, filling and colors, or leave it to our bakers?",()=>{
    setChips([{text:"Leave it to the bakers",next:()=>flow.name()},{text:"Let me choose",solid:true,next:()=>flow.cake()}])})},
- cake(){say("What cake flavor? Pick 2 if you want different layers.",()=>{
-  multi(Object.keys(FLAVORS),2,FLAVORS,(p,v)=>{pal.layers=p;ans.cake=p.length?v:"Bakery's choice";update();flow.filling()},"Bakery's choice")})},
+ cake(){say("Last one about the cake: what flavor?",()=>{const next=v=>{pal.layers=v in FLAVORS?[v]:[];ans.cake=v;update();flow.name()};
+  setChips(Object.keys(FLAVORS).map(t=>({text:t,swatch:FLAVORS[t],next})));setActs([{text:"Bakery's choice",next}])})},
  filling(){say("Any filling between the layers?",()=>{
   multi(Object.keys(FILLINGS),2,FILLINGS,(p,v)=>{pal.fill=p;ans.filling=p.length?v:"No filling";update();flow.frosting()},"No filling")})},
  frosting(){say("And the frosting on the outside?",()=>{
@@ -342,7 +343,7 @@ const flow={
  notes(){say("Anything else our bakers should know? A theme, a figure on top?",()=>{
   setActs([{text:"Nothing else",next:()=>flow.name()}]);
   input({placeholder:"e.g. Cars theme, red Porsche on top",focus:true},v=>{ans.extras=v;flow.name()})})},
- name(){say("Almost done! What's your name?",()=>input({auto:"name",focus:true},v=>{ans.name=v;flow.email()}))},
+ name(){say("Perfect. What's your name?",()=>input({auto:"name",focus:true},v=>{ans.name=v;flow.email()}))},
  email(){say("What email should we send your quote to?",flow.emailIn)},
  emailIn(){input({type:"email",auto:"email",mode:"email",placeholder:"you@example.com",focus:true},v=>{if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){say("That email doesn't look right. Could you check it?",flow.emailIn);return}ans.email=v;flow.phone()})},
  phone(){say("And a phone number, in case we have a quick question?",flow.phoneIn)},
@@ -408,7 +409,7 @@ function svgPng(svg){return new Promise(res=>{const im=new Image();im.onload=()=
 
 /* finish: outside view + inside diagram, optional AI preview, then send */
 const AI=document.body.dataset.ai==="1";
-const LABELS=[["What to change","changes"],["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Cake","cake"],["Filling","filling"],["Frosting","frosting"],["Shape","shape"],["Outside","finish"],["Decorations","decor"],["Main color","mainColor"],["Decoration colors","accentColor"],["Writing goes","writingSpot"],["Writing","writingText"],["Writing color","writingColor"],["Allergies","allergies"],["Notes","extras"],["Photos","photos"],["Price","price"],["Payment","payment"],["Name","name"],["Email","email"],["Phone","phone"]];
+const LABELS=[["Design","changes"],["Occasion","occasion"],["Needed by","date"],["Servings","servings"],["Cake","cake"],["Filling","filling"],["Frosting","frosting"],["Shape","shape"],["Outside","finish"],["Decorations","decor"],["Main color","mainColor"],["Decoration colors","accentColor"],["Writing goes","writingSpot"],["Writing","writingText"],["Writing color","writingColor"],["Allergies","allergies"],["Notes","extras"],["Photos","photos"],["Price","price"],["Payment","payment"],["Name","name"],["Email","email"],["Phone","phone"]];
 function prompt(){return["A realistic, professional bakery photo of a custom cake on a white cake stand, soft natural light, plain background.",
  photos.length?"Use the reference photo as the design inspiration"+(ans.changes&&ans.changes!=="Exactly like the photo"?" but apply these changes: "+ans.changes+". Replace any name, age or number shown in the reference with the requested ones":", keeping the same design")+".":"Design: "+(ans.changes||"an elegant celebration cake")+".",
  ans.extras?"Also: "+ans.extras+".":"",
@@ -430,7 +431,7 @@ function gptInside(){const lay=pal.layers&&pal.layers.length?pal.layers:[];const
 function finish(){
  clear();update();
  say(quote()&&!quote().custom?`Thanks, ${ans.name.split(" ")[0]}! Here's your cake and your price. Check it over, then pay to lock in your date.`:`Thanks, ${ans.name.split(" ")[0]}! Here's your cake request. Check it over, then tap Send and we'll confirm your price today.`,async()=>{
-  const c=document.createElement("div");c.className="sum";const inside=!!(pal.layers||pal.fill||ans.frosting);
+  const c=document.createElement("div");c.className="sum";const inside=!!(pal.fill||ans.frosting);
   c.innerHTML=`<h3>Your cake request</h3><div class="sub">Review it before sending</div><div class="render" id="render"></div>${inside?`<div class="render" id="inside">${diagram()}<span>Inside your cake, layer by layer</span></div>`:""}<div class="quote" id="quote"></div><dl></dl><div class="ph"></div>
   <div class="btns" id="btns"></div><div class="status" id="status"></div>`;
   const dl=c.querySelector("dl");LABELS.forEach(([l,k])=>{if(!ans[k])return;const dt=document.createElement("dt");dt.textContent=l;const dd=document.createElement("dd");dd.textContent=ans[k];dl.append(dt,dd)});
