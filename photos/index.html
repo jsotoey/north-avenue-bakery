@@ -117,10 +117,10 @@ function render(){
   $('grid').innerHTML=list.map(it=>{
     const s=sent[it.n],top=it.sales>=1000,v=votes[it.n]||{},mine=me?v[me]:null;
     const tally=VOTERS.filter(x=>v[x]).map(x=>esc(x)+' '+(v[x]==='use'?'👍':'👎')).join(' · ');
-    const k=s?'sent':it.kind;
+    const k=s?'sent':(it.live?'real':it.kind);
     const thumbs=s?s.map(p=>`<img src="${esc(p.url)}" alt="" onerror="this.remove()">`).join(''):'';
     return `<article class="card" data-n="${it.n}">
-      <div class="ph"><img src="${esc(it.img)}" alt="Current photo for ${esc(it.name)}" loading="lazy"><span class="num">#${it.n}</span>${top?'<span class="top">Top seller</span>':''}<span class="tag t-${k}">${s?'New photo sent':esc(label[it.kind])}</span></div>
+      <div class="ph"><img src="${esc(it.img)}" alt="Current photo for ${esc(it.name)}" loading="lazy"><span class="num">#${it.n}</span>${top?'<span class="top">Top seller</span>':''}<span class="tag t-${k}">${s?'New photo sent':(it.live?'Photo on Uber now':esc(label[it.kind]))}</span></div>
       <div class="bd"><h2>${esc(it.name)}</h2><small>${esc(it.cat)}</small>
       <span class="live ${it.live?'on':'off'}">${it.live?'✅ Live on Uber now':'🕒 Planned, not live yet'}</span>
       <div class="vote"><button class="y" data-vote="use" data-n="${it.n}" aria-pressed="${mine==='use'}">👍 Use for now</button><button class="n" data-vote="skip" data-n="${it.n}" aria-pressed="${mine==='skip'}">👎 Don't use</button></div>
