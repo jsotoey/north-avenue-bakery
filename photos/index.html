@@ -101,7 +101,7 @@ function render(){
       <label class="up">${s?'Send another photo':'Take or upload a photo'}<input type="file" accept="image/*" capture="environment" data-n="${it.n}"></label>
       <div class="msg" id="m${it.n}"></div></div></article>`}).join('')||'<p>Nothing here. Try another filter.</p>';
   const need=items.filter(needs).length;
-  $('sNeed').textContent=need;$('sGot').textContent=Object.keys(sent).length;$('sAll').textContent=items.length;
+  $('sNeed').textContent=need;$('sGot').textContent=items.filter(it=>sent[it.n]).length;$('sAll').textContent=items.length;
 }
 
 async function shrink(file){
