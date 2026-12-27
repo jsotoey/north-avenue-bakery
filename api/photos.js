@@ -1,0 +1,57 @@
+// Photo drop for North Ave Bakery staff.
+// POST /api/photos?n=12  (body: JPEG)  -> saves to Vercel Blob under nab-photos/
+// GET  /api/photos                     -> which item numbers already have photos
+import { put, list } from '@vercel/blob';
+
+const PREFIX = 'nab-photos/';
+const MAX_BYTES = 8 * 1024 * 1024;
+const OK_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+  });
+
+const slug = (s) =>
+  String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'item';
+
+export async function GET() {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return json({ ready: false, photos: {} });
+  const photos = {};
+  let cursor;
+  do {
+    const r = await list({ prefix: PREFIX, cursor, limit: 1000 });
+    for (const b of r.blobs) {
+      const m = b.pathname.match(/^nab-photos\/item-(\d+)-/);
+      if (!m) continue;
+      (photos[m[1]] ||= []).push({ url: b.url, at: b.uploadedAt });
+    }
+    cursor = r.hasMore ? r.cursor : undefined;
+  } while (cursor);
+  return json({ ready: true, photos });
+}
+
+export async function POST(request) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return json({ error: 'Photo storage is not set up yet.' }, 503);
+  const url = new URL(request.url);
+  const n = Number(url.searchParams.get('n'));
+  if (!Number.isInteger(n) || n < 1 || n > 500) return json({ error: 'Bad item number.' }, 400);
+  const type = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (!OK_TYPES.includes(type)) return json({ error: 'Please send a photo.' }, 415);
+  const body = await request.arrayBuffer();
+  if (!body.byteLength) return json({ error: 'Empty file.' }, 400);
+  if (body.byteLength > MAX_BYTES) return json({ error: 'Photo is too large.' }, 413);
+
+  const ext = type === 'image/jpeg' ? 'jpg' : type.split('/')[1];
+  const pathname = `${PREFIX}item-${n}-${slug(url.searchParams.get('name'))}.${ext}`;
+  const opts = { contentType: type, addRandomSuffix: true };
+  let blob;
+  try {
+    blob = await put(pathname, body, { ...opts, access: 'public' });
+  } catch (e) {
+    // Store may have been created as private.
+    blob = await put(pathname, body, { ...opts, access: 'private' });
+  }
+  return json({ ok: true, url: blob.url });
+}
