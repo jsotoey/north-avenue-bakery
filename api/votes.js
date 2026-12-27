@@ -4,7 +4,7 @@
 import { put, list, del } from '@vercel/blob';
 
 const PREFIX = 'nab-votes/';
-const VOTERS = ['Sam', 'Andreia', 'Enrique', 'Luis', 'Jon'];
+const VOTERS = ['Sam', 'Andreia', 'Enrique'];
 const CHOICES = ['use', 'skip'];
 
 const json = (data, status = 200) =>

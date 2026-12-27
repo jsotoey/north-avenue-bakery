@@ -28,7 +28,7 @@ header p{margin:0;color:#d6dbea;max-width:60ch}
 </style>
 <header><div class="in">
 <h1>Menu photos: vote and send</h1>
-<p><b>Owners:</b> tap your name, then vote on each photo. 👍 means you are OK showing it on Uber and Clover Online for now while we take our own pictures. 👎 means take it down or don't post it. Each card says if the photo is already live on Uber or still planned.</p><p style="margin-top:8px"><b>Team:</b> tap an item and take a photo of the real thing to replace it. Jon cleans up every photo before it goes live.</p>
+<p><b>Owners (Sam, Andreia, Enrique):</b> tap your name, then vote on each photo. 👍 means you are OK showing it on Uber and Clover Online for now while we take our own pictures. 👎 means take it down or don't post it. Each card says if the photo is already live on Uber or still planned.</p><p style="margin-top:8px"><b>Team:</b> tap an item and take a photo of the real thing to replace it. Jon cleans up every photo before it goes live.</p>
 <div class="stats"><div><b id="sNeed">0</b><span>still need a real photo</span></div><div><b id="sGot">0</b><span>photos sent</span></div><div><b id="sAll">0</b><span>menu items</span></div><div><b id="sLive">0</b><span>photos live on Uber now</span></div></div>
 </div></header>
 
@@ -40,13 +40,21 @@ header p{margin:0;color:#d6dbea;max-width:60ch}
 .vote button{flex:1;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
 .vote button.y[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 .vote button.n[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.tally{font-size:13px;color:var(--mute)}
+.tally{display:flex;flex-wrap:wrap;gap:6px}
+.vt{font-size:13px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--line);color:var(--mute)}
+.vt.use{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.vt.skip{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red)}
+.verdict{font-size:13px;font-weight:700}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--red)}
+.prog{max-width:1100px;margin:10px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute)}
+.prog b{color:var(--ink)}
 .live{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:8px;align-self:flex-start}
 .live.on{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .live.off{background:color-mix(in srgb,#b7791f 18%,transparent);color:#b7791f}
 .up{height:40px;font-size:15px}
 </style>
 <div class="who" role="group" aria-label="Who is voting"><span>Who's voting?</span><span id="whoBtns"></span></div>
+<div class="prog" id="prog" aria-live="polite"></div>
 <style>
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar .in{max-width:1100px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -65,6 +73,8 @@ header p{margin:0;color:#d6dbea;max-width:60ch}
 <button class="chip" data-f="all" aria-pressed="false">All items</button>
 <button class="chip" data-f="sent" aria-pressed="false">Sent</button>
 <button class="chip" data-f="skip" aria-pressed="false">Voted 👎</button>
+<button class="chip" data-f="missing" aria-pressed="false">Missing votes</button>
+<button class="chip" data-f="done" aria-pressed="false">All 3 voted</button>
 </div>
 </div></div>
 <p class="note" id="status">Loading the menu…</p>
@@ -101,22 +111,27 @@ footer .in{max-width:1100px;margin:auto}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let items=[],sent={},filter='need',ready=true,votes={},me=null;
-const VOTERS=['Sam','Andreia','Enrique','Luis','Jon'];
+const VOTERS=['Sam','Andreia','Enrique'];
 try{me=localStorage.getItem('nabVoter')}catch(_){}
 if(!VOTERS.includes(me))me=null;
 if(me)filter='tovote';
 function whoRender(){$('whoBtns').innerHTML=VOTERS.map(v=>`<button class="chip" data-v="${v}" aria-pressed="${v===me}">${v}</button>`).join(' ')}
 $('whoBtns').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;me=b.dataset.v;try{localStorage.setItem('nabVoter',me)}catch(_){}whoRender();setFilter('tovote')});
-function anySkip(n){return Object.values(votes[n]||{}).includes('skip')}
+function anySkip(n){const v=votes[n]||{};return VOTERS.some(x=>v[x]==='skip')}
+function missingFor(n){const v=votes[n]||{};return VOTERS.filter(x=>!v[x])}
+function tallyHtml(n){const v=votes[n]||{};const chips=VOTERS.map(x=>v[x]?`<span class="vt ${v[x]}">${x} ${v[x]==='use'?'👍':'👎'}</span>`:`<span class="vt">${x} · not yet</span>`).join('');
+  const miss=missingFor(n);let verdict='';
+  if(!miss.length)verdict=anySkip(n)?'<span class="verdict no">❌ Someone said don\'t use</span>':'<span class="verdict ok">✅ Approved by all 3</span>';
+  return chips+verdict}
+function progRender(){if(!items.length)return;$('prog').innerHTML=VOTERS.map(x=>{const c=items.filter(it=>(votes[it.n]||{})[x]).length;return `<span><b>${x}</b> ${c}/${items.length} voted</span>`}).join('')+`<span><b>${items.filter(it=>!missingFor(it.n).length).length}</b> items fully voted</span>`}
 const label={none:'No photo yet',stock:'Stock photo, replace if you can',real:'Real photo'};
 
 function needs(it){return it.kind!=='real' && !sent[it.n]}
 function render(){
   const q=$('q').value.trim().toLowerCase();
-  const list=items.filter(it=>(!q||it.name.toLowerCase().includes(q)||String(it.n)===q)&&(filter==='all'||(filter==='need'&&needs(it))||(filter==='sent'&&sent[it.n])||(filter==='tovote'&&!(me&&(votes[it.n]||{})[me]))||(filter==='skip'&&anySkip(it.n))));
+  const list=items.filter(it=>(!q||it.name.toLowerCase().includes(q)||String(it.n)===q)&&(filter==='all'||(filter==='need'&&needs(it))||(filter==='sent'&&sent[it.n])||(filter==='tovote'&&!(me&&(votes[it.n]||{})[me]))||(filter==='skip'&&anySkip(it.n))||(filter==='missing'&&missingFor(it.n).length>0)||(filter==='done'&&missingFor(it.n).length===0)));
   $('grid').innerHTML=list.map(it=>{
     const s=sent[it.n],top=it.sales>=1000,v=votes[it.n]||{},mine=me?v[me]:null;
-    const tally=VOTERS.filter(x=>v[x]).map(x=>esc(x)+' '+(v[x]==='use'?'👍':'👎')).join(' · ');
     const k=s?'sent':(it.live?'real':it.kind);
     const thumbs=s?s.map(p=>`<img src="${esc(p.url)}" alt="" onerror="this.remove()">`).join(''):'';
     return `<article class="card" data-n="${it.n}">
@@ -124,12 +139,12 @@ function render(){
       <div class="bd"><h2>${esc(it.name)}</h2><small>${esc(it.cat)}</small>
       <span class="live ${it.live?'on':'off'}">${it.live?'✅ Live on Uber now':'🕒 Planned, not live yet'}</span>
       <div class="vote"><button class="y" data-vote="use" data-n="${it.n}" aria-pressed="${mine==='use'}">👍 Use for now</button><button class="n" data-vote="skip" data-n="${it.n}" aria-pressed="${mine==='skip'}">👎 Don't use</button></div>
-      <div class="tally">${tally||'No votes yet'}</div>
+      <div class="tally">${tallyHtml(it.n)}</div>
       ${s?`<div class="sent">${thumbs}</div>`:''}
       <label class="up">${s?'Send another photo':'Take or upload a photo'}<input type="file" accept="image/*" capture="environment" data-n="${it.n}"></label>
       <div class="msg" id="m${it.n}"></div></div></article>`}).join('')||'<p>Nothing here. Try another filter.</p>';
   const need=items.filter(needs).length;
-  $('sNeed').textContent=need;$('sGot').textContent=items.filter(it=>sent[it.n]).length;$('sAll').textContent=items.length;$('sLive').textContent=items.filter(x=>x.live).length;
+  $('sNeed').textContent=need;$('sGot').textContent=items.filter(it=>sent[it.n]).length;$('sAll').textContent=items.length;$('sLive').textContent=items.filter(x=>x.live).length;progRender();
 }
 
 async function shrink(file){
@@ -172,7 +187,7 @@ $('grid').addEventListener('click',async e=>{
     const r=await fetch('/api/votes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n,voter:me,choice})});
     const d=await r.json().catch(()=>({})); if(!r.ok)throw new Error(d.error||'Vote did not save.');
     m.className='msg';m.textContent=choice?'Vote saved.':'Vote cleared.';
-    setTimeout(()=>{if(filter==='tovote'||filter==='skip')render();else{const t=card.querySelector('.tally');const v=votes[n]||{};t.textContent=VOTERS.filter(x=>v[x]).map(x=>x+' '+(v[x]==='use'?'👍':'👎')).join(' · ')||'No votes yet'}},500);
+    setTimeout(()=>{if(['tovote','skip','missing','done'].includes(filter))render();else{card.querySelector('.tally').innerHTML=tallyHtml(n);progRender()}},500);
   }catch(err){votes[n]=JSON.parse(prev);m.className='msg err';m.textContent=err.message;render()}
 });
 $('q').addEventListener('input',render);
@@ -180,7 +195,7 @@ $('q').addEventListener('input',render);
 whoRender();setFilter(filter);
 function loadVotes(){fetch('/api/votes',{cache:'no-store'}).then(r=>r.json()).then(d=>{votes=d.votes||{};render()}).catch(()=>{})}
 loadVotes();setInterval(loadVotes,30000);
-fetch('/photos/items.json').then(r=>r.json()).then(d=>{items=d;$('status').textContent='Sorted by what sells most. Numbers match the photo sheets Jon sent.';render()}).catch(()=>{$('status').textContent='Could not load the menu. Refresh to try again.'});
+fetch('/photos/items.json').then(r=>r.json()).then(d=>{items=d;if(/[?&]test=1/.test(location.search))items=[{n:499,name:'TEST ITEM (ignore)',cat:'Test',img:'/photos/img/keep.jpg',kind:'stock',score:0,sales:0,live:false},...items];$('status').textContent='Sorted by what sells most. Numbers match the photo sheets Jon sent.';render()}).catch(()=>{$('status').textContent='Could not load the menu. Refresh to try again.'});
 
 function loadSent(){
   fetch('/api/photos',{cache:'no-store'}).then(r=>r.json()).then(d=>{
