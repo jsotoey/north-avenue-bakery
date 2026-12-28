@@ -29,6 +29,8 @@ header p{margin:0;color:#d6dbea;max-width:60ch}
 <header><div class="in">
 <h1>Menu photos: vote and send</h1>
 <p><b>Owners (Sam, Andreia, Enrique):</b> tap your name, then vote on each photo. 👍 means you are OK showing it on Uber and Clover Online for now while we take our own pictures. 👎 means take it down or don't post it. Each card says if the photo is already live on Uber or still planned.</p><p style="margin-top:8px"><b>Team:</b> tap an item and take a photo of the real thing to replace it. Jon cleans up every photo before it goes live.</p>
+<div class="offers"><b>Live Uber deals (Dec 27 to Jan 17):</b><span>☕ Buy 1, get 1 free on Coffee (Small or Large)</span><span>🥧 Free flavored Pastel de Nata on $15+</span><span>💵 $5 off $20+ for new customers</span></div>
+<p style="margin-top:8px"><b>Prices:</b> each card shows the cash price, the card price on the register, and the Uber price (card price plus 30%). To change a price or stop selling something, tap <b>Ask for a change</b> on the card. Jon makes the change in Clover and Uber.</p>
 <div class="stats"><div><b id="sNeed">0</b><span>still need a real photo</span></div><div><b id="sGot">0</b><span>photos sent</span></div><div><b id="sAll">0</b><span>menu items</span></div><div><b id="sLive">0</b><span>photos live on Uber now</span></div></div>
 </div></header>
 
@@ -53,6 +55,17 @@ header p{margin:0;color:#d6dbea;max-width:60ch}
 .live.on{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .live.off{background:color-mix(in srgb,#b7791f 18%,transparent);color:#b7791f}
 .up{height:40px;font-size:15px}
+.offers{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.offers span{background:rgba(216,168,69,.2);border:1px solid var(--gold);padding:4px 10px;border-radius:14px}
+.deal{display:inline-block;font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--gold) 25%,transparent);color:light-dark(#7a5a12,#f0cf7f);align-self:flex-start}
+details.chg{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+details.chg summary{cursor:pointer;font-weight:600;min-height:28px}
+.chg .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.chg input[type=text],.chg input[inputmode]{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px}
+.chg input[inputmode]{width:110px}.chg input[type=text]{flex:1 1 180px}
+.chg button{height:40px;padding:0 14px;border-radius:8px;border:0;background:var(--navy);color:#fff;font-weight:600;cursor:pointer}
+.chg button.clr{background:var(--line);color:var(--ink)}
+.prev{font-size:13px;color:var(--mute)}
+.reqs{display:flex;flex-direction:column;gap:4px}.req{font-size:13px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,#3b6fd8 15%,transparent)}
 </style>
 <div class="who" role="group" aria-label="Who is voting"><span>Who's voting?</span><span id="whoBtns"></span></div>
 <div class="prog" id="prog" aria-live="polite"></div>
@@ -76,6 +89,8 @@ header p{margin:0;color:#d6dbea;max-width:60ch}
 <button class="chip" data-f="skip" aria-pressed="false">Voted 👎</button>
 <button class="chip" data-f="missing" aria-pressed="false">Missing votes</button>
 <button class="chip" data-f="done" aria-pressed="false">All 3 voted</button>
+<button class="chip" data-f="chg" aria-pressed="false">Change requests</button>
+<button class="chip" data-f="deal" aria-pressed="false">On a deal</button>
 </div>
 </div></div>
 <p class="note" id="status">Loading the menu…</p>
@@ -125,12 +140,21 @@ function tallyHtml(n){const v=votes[n]||{};const chips=VOTERS.map(x=>v[x]?`<span
   if(!miss.length)verdict=anySkip(n)?'<span class="verdict no">❌ Someone said don\'t use</span>':'<span class="verdict ok">✅ Approved by all 3</span>';
   return chips+verdict}
 function progRender(){if(!items.length)return;$('prog').innerHTML=VOTERS.map(x=>{const c=items.filter(it=>(votes[it.n]||{})[x]).length;return `<span><b>${x}</b> ${c}/${items.length} voted</span>`}).join('')+`<span><b>${items.filter(it=>!missingFor(it.n).length).length}</b> items fully voted</span>`}
+let changes={};
+const money=v=>'$'+v.toFixed(2);
+const num=s=>parseFloat(String(s||'').replace(/[^\d.]/g,''))||0;
+const unit=s=>/\/lb/.test(s||'')?'/lb':'';
+const cashOf=card=>Math.round(card*0.96*100)/100;
+const cardOf=cash=>Math.round(cash/0.96*100)/100;
+function uberOf(card){let c=Math.round(card*1.3*100);const d=c%10;if(d>=1&&d<=5)c+=5-d;else if(d>=6)c+=9-d;return c/100}
+function hasChg(n){return Object.keys(changes[n]||{}).length>0}
+function reqHtml(n){const c=changes[n]||{};return Object.entries(c).map(([who,r])=>{const parts=[];if(r.cash){const cd=cardOf(r.cash);parts.push(`new cash price ${money(r.cash)} (register ${money(cd)}, Uber ${money(uberOf(cd))})`)}if(r.stop)parts.push('stop selling');if(r.note)parts.push('“'+esc(r.note)+'”');return `<div class="req"><b>${who}:</b> ${parts.join(' · ')}</div>`}).join('')}
 const label={none:'No photo yet',stock:'Stock photo, replace if you can',real:'Real photo'};
 
 function needs(it){return it.kind!=='real' && !sent[it.n]}
 function render(){
   const q=$('q').value.trim().toLowerCase();
-  const list=items.filter(it=>(!q||it.name.toLowerCase().includes(q)||String(it.n)===q)&&(filter==='all'||(filter==='need'&&needs(it))||(filter==='sent'&&sent[it.n])||(filter==='tovote'&&!(me&&(votes[it.n]||{})[me]))||(filter==='skip'&&anySkip(it.n))||(filter==='missing'&&missingFor(it.n).length>0)||(filter==='done'&&missingFor(it.n).length===0)));
+  const list=items.filter(it=>(!q||it.name.toLowerCase().includes(q)||String(it.n)===q)&&(filter==='all'||(filter==='need'&&needs(it))||(filter==='sent'&&sent[it.n])||(filter==='tovote'&&!(me&&(votes[it.n]||{})[me]))||(filter==='skip'&&anySkip(it.n))||(filter==='missing'&&missingFor(it.n).length>0)||(filter==='done'&&missingFor(it.n).length===0)||(filter==='chg'&&hasChg(it.n))||(filter==='deal'&&it.offer)));
   $('grid').innerHTML=list.map(it=>{
     const s=sent[it.n],top=it.sales>=1000,v=votes[it.n]||{},mine=me?v[me]:null;
     const k=s?'sent':(it.live?'real':it.kind);
@@ -138,10 +162,16 @@ function render(){
     return `<article class="card" data-n="${it.n}">
       <div class="ph"><img src="${esc(it.img)}" alt="Current photo for ${esc(it.name)}" loading="lazy"><span class="num">#${it.n}</span>${top?'<span class="top">Top seller</span>':''}<span class="tag t-${k}">${s?'New photo sent':(it.live?'Photo on Uber now':esc(label[it.kind]))}</span></div>
       <div class="bd"><h2>${esc(it.name)}</h2><small>${esc(it.cat)}</small>
-      ${it.clover?`<div class="price"><span>Register <b>${esc(it.clover)}</b></span><span>Uber <b>${esc(it.uber)}</b></span></div>`:''}${it.note?`<div class="note">${esc(it.note)}</div>`:''}
+      ${it.clover?`<div class="price"><span>Cash <b>${money(cashOf(num(it.clover)))}${unit(it.clover)}</b></span><span>Register (card) <b>${esc(it.clover)}</b></span><span>Uber <b>${esc(it.uber)}</b></span></div>`:''}${it.offer?`<span class="deal">🔥 ${esc(it.offer)}</span>`:''}${it.note?`<div class="note">${esc(it.note)}</div>`:''}
       <span class="live ${it.live?'on':'off'}">${it.live?'✅ Live on Uber now':'🕒 Planned, not live yet'}</span>
       <div class="vote"><button class="y" data-vote="use" data-n="${it.n}" aria-pressed="${mine==='use'}">👍 Use for now</button><button class="n" data-vote="skip" data-n="${it.n}" aria-pressed="${mine==='skip'}">👎 Don't use</button></div>
       <div class="tally">${tallyHtml(it.n)}</div>
+      ${(()=>{const r=(changes[it.n]||{})[me]||{};return `<details class="chg"${r.cash||r.stop||r.note?' open':''}><summary>✏️ Ask for a change</summary>
+        <div class="row"><label>New cash price $<input inputmode="decimal" data-cash="${it.n}" value="${r.cash?r.cash.toFixed(2):''}" placeholder="${cashOf(num(it.clover)).toFixed(2)}" aria-label="New cash price"></label><span class="prev" id="pv${it.n}"></span></div>
+        <div class="row"><label><input type="checkbox" data-stop="${it.n}"${r.stop?' checked':''}> Stop selling this</label></div>
+        <div class="row"><input type="text" maxlength="200" data-note="${it.n}" value="${esc(r.note||'')}" placeholder="Note for Jon (optional)" aria-label="Note for Jon"></div>
+        <div class="row"><button data-save="${it.n}">Save</button><button class="clr" data-clear="${it.n}">Clear mine</button></div></details>`})()}
+      <div class="reqs">${reqHtml(it.n)}</div>
       ${s?`<div class="sent">${thumbs}</div>`:''}
       <label class="up">${s?'Send another photo':'Take or upload a photo'}<input type="file" accept="image/*" capture="environment" data-n="${it.n}"></label>
       <div class="msg" id="m${it.n}"></div></div></article>`}).join('')||'<p>Nothing here. Try another filter.</p>';
@@ -193,10 +223,26 @@ $('grid').addEventListener('click',async e=>{
   }catch(err){votes[n]=JSON.parse(prev);m.className='msg err';m.textContent=err.message;render()}
 });
 $('q').addEventListener('input',render);
+$('grid').addEventListener('input',e=>{const i=e.target.closest('[data-cash]');if(!i)return;const n=i.dataset.cash,v=num(i.value);$('pv'+n).textContent=v?`Register ${money(cardOf(v))} · Uber ${money(uberOf(cardOf(v)))}`:''});
+$('grid').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-save],[data-clear]');if(!b)return;
+  const n=+(b.dataset.save||b.dataset.clear),m=$('m'+n),card=b.closest('.card');
+  if(!me){m.className='msg err';m.textContent='Tap your name at the top first.';window.scrollTo({top:0,behavior:'smooth'});return}
+  const clear=!!b.dataset.clear;
+  const cashV=clear?null:(num(card.querySelector('[data-cash]').value)||null);
+  const body={n,voter:me,cash:cashV,stop:clear?false:card.querySelector('[data-stop]').checked,note:clear?'':card.querySelector('[data-note]').value};
+  m.className='msg';m.textContent='Saving…';
+  try{const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Did not save.');
+    changes[n]=changes[n]||{};if(d.change)changes[n][me]=d.change;else delete changes[n][me];
+    m.textContent=d.change?'Saved. Jon will make the change.':'Cleared.';setTimeout(render,700)}
+  catch(err){m.className='msg err';m.textContent=err.message}
+});
 
 whoRender();setFilter(filter);
 function loadVotes(){fetch('/api/votes',{cache:'no-store'}).then(r=>r.json()).then(d=>{votes=d.votes||{};render()}).catch(()=>{})}
 loadVotes();setInterval(loadVotes,30000);
+function loadChanges(){fetch('/api/changes',{cache:'no-store'}).then(r=>r.json()).then(d=>{changes=d.changes||{};if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest('.chg'))render()}).catch(()=>{})}
+loadChanges();setInterval(loadChanges,45000);
 fetch('/photos/items.json').then(r=>r.json()).then(d=>{items=d;if(/[?&]test=1/.test(location.search))items=[{n:499,name:'TEST ITEM (ignore)',cat:'Test',img:'/photos/img/keep.jpg',kind:'stock',score:0,sales:0,live:false},...items];$('status').textContent='Sorted by what sells most. Numbers match the photo sheets Jon sent.';render()}).catch(()=>{$('status').textContent='Could not load the menu. Refresh to try again.'});
 
 function loadSent(){
