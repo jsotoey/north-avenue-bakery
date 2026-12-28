@@ -2,6 +2,7 @@
 // GET  /api/changes -> { log: [...entries newest first] }
 // POST /api/changes { who, n, item, type, from, to, reason }   -> logs a request
 // POST /api/changes { who:'Jon', action:'done', id, n, item }  -> marks a request done
+// POST /api/changes { who, action:'check', ok:true|false, n, item } -> marks an item all good (or undoes it)
 // type: price | stop | restart | name | desc
 import { addLog, readLog, json } from './_log.js';
 import { checkPin, PEOPLE } from './_auth.js';
@@ -36,6 +37,7 @@ export async function POST(request) {
   }
 
   if (!Number.isInteger(n) || n < 1 || n > 500) return json({ error: 'Bad item number.' }, 400);
+  if (b?.action === 'check') return json({ ok: true, entry: await addLog({ who, type: 'check', ok: !!b.ok, n, item }) });
   const type = String(b?.type || '');
   if (!TYPES.includes(type)) return json({ error: 'Pick what needs to change.' }, 400);
   const reason = REASONS.includes(b?.reason) ? b.reason : '';
