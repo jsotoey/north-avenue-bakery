@@ -30,7 +30,7 @@ button{cursor:pointer}
 .deals{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
 .deals span{flex:none;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--gold) 22%,transparent);border:1px solid var(--gold);padding:5px 11px;border-radius:16px}
 /* toolbar */
-.tool{position:sticky;top:96px;z-index:10;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.tool{position:sticky;top:var(--th,104px);z-index:15;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
 .tool input[type=search]{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel)}
 .cats{display:flex;gap:6px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
 .chip{flex:none;height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px}
@@ -43,12 +43,13 @@ button{cursor:pointer}
 main{padding:14px 0 90px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
-.ph{position:relative;aspect-ratio:4/3;background:var(--line)}
+.ph{position:relative;aspect-ratio:16/10;background:var(--line)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph .num{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 7px;border-radius:8px}
-.ph .top{position:absolute;top:8px;right:8px;background:var(--gold);color:#1e2a4a;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px}
-.bd{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
-.bd h2{font-size:17px;line-height:1.25;margin:0}
+.ph .top{position:absolute;z-index:1;top:8px;right:8px;background:var(--gold);color:#1e2a4a;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px}
+.hd{padding:12px 12px 0;display:flex;flex-direction:column;gap:4px}
+.bd{padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.bd h2,.hd h2{font-size:17px;line-height:1.25;margin:0}
 .cat{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .desc{font-size:14px;color:var(--mute);margin:0}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -102,6 +103,19 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .empty{color:var(--mute);text-align:center;padding:40px 0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:50;max-width:90vw}
 .help{font-size:14px;color:var(--mute);margin:10px 0 0}
+@media (max-width:640px){
+  .grid{grid-template-columns:1fr;gap:10px}
+  .card{display:grid;grid-template-columns:96px 1fr}
+  .ph{aspect-ratio:auto;width:96px;height:96px;margin:10px 0 0 10px;border-radius:10px;overflow:hidden}
+  .ph .num{top:4px;left:4px;font-size:11px;padding:1px 5px}
+  .ph .top{top:auto;bottom:4px;left:4px;right:auto;font-size:10px;padding:1px 6px}
+  .hd{padding:10px 10px 0 12px;gap:2px}
+  .bd{grid-column:1/-1;padding:8px 10px 10px;gap:6px}
+  .bd h2,.hd h2{font-size:16px}
+  .desc{font-size:13px}
+  .prices{gap:4px;font-size:11px}.prices div{padding:4px 2px}.prices b{font-size:15px}
+  .vote button,.acts button,.acts label{height:38px;font-size:14px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -132,7 +146,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
         <option value="req">Has open requests</option>
         <option value="deal">On a deal</option>
       </select>
-      <label><input type="checkbox" id="showPrices"> Show prices</label>
+      
       <span class="count" id="count"></span>
     </div>
   </div></div>
@@ -195,10 +209,10 @@ let items=[],votes={},sent={},log=[],me='',cat='All',cur=null,type='price';
 try{me=localStorage.getItem('nabWho')||localStorage.getItem('nabVoter')||''}catch(_){}
 if(!['Sam','Andreia','Enrique','Team'].includes(me))me='';
 $('me').value=me;
-try{$('showPrices').checked=localStorage.getItem('nabPrices')==='1'}catch(_){}
+
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
 $('me').addEventListener('change',()=>{me=$('me').value;try{localStorage.setItem('nabWho',me)}catch(_){}render()});
-$('showPrices').addEventListener('change',()=>{try{localStorage.setItem('nabPrices',$('showPrices').checked?'1':'0')}catch(_){}render()});
+
 function tab(which){const m=which==='menu';$('vMenu').hidden=!m;$('vLog').hidden=m;$('tMenu').setAttribute('aria-selected',m);$('tLog').setAttribute('aria-selected',!m);if(!m)renderLog();window.scrollTo({top:0})}
 $('tMenu').onclick=()=>tab('menu');$('tLog').onclick=()=>{tab('log');loadLog()};
 
@@ -220,7 +234,7 @@ function cats(){const cs=['All',...new Set(items.map(i=>i.cat))];$('cats').inner
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;cats();render()});
 $('q').addEventListener('input',render);$('show').addEventListener('change',render);
 function render(){
-  const q=$('q').value.trim().toLowerCase(),show=$('show').value,sp=$('showPrices').checked,owner=OWNERS.includes(me);
+  const q=$('q').value.trim().toLowerCase(),show=$('show').value,owner=OWNERS.includes(me);
   const list=items.filter(it=>{
     if(cat!=='All'&&it.cat!==cat)return false;
     if(q&&!(it.name.toLowerCase().includes(q)||String(it.n)===q||(it.desc||'').toLowerCase().includes(q)))return false;
@@ -236,12 +250,14 @@ function render(){
     const tally=OWNERS.map(o=>`${o} ${v[o]==='use'?'👍':v[o]==='skip'?'👎':'·'}`).join('  ');
     return `<article class="card" data-n="${it.n}">
       <div class="ph"><img src="${esc(it.img)}" alt="" loading="lazy"><span class="num">#${it.n}</span>${it.sales>=1000?'<span class="top">Top seller</span>':''}</div>
-      <div class="bd">
+      <div class="hd">
         <div class="cat">${esc(it.cat)}</div>
         <h2>${esc(it.name)}</h2>
         ${it.desc?`<p class="desc">${esc(it.desc)}</p>`:''}
+      </div>
+      <div class="bd">
         <div class="tags">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Placeholder photo</span>'}${sent[it.n]?'<span class="tag ok">New photo sent</span>':''}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.length?`<span class="tag req">${reqs.length} open request${reqs.length>1?'s':''}</span>`:''}</div>
-        ${sp&&card?`<div class="prices"><div>Cash<b>${money(cashOf(card))}${unit(it.clover)}</b></div><div>Register<b>${esc(it.clover)}</b></div><div>Uber<b>${esc(it.uber)}</b></div></div>`:''}
+        ${card?`<div class="prices"><div>Cash<b>${money(cashOf(card))}${unit(it.clover)}</b></div><div>Register<b>${esc(it.clover)}</b></div><div>Uber<b>${esc(it.uber)}</b></div></div>`:''}
         ${owner?`<div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 Photo OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div><div class="tally">${tally}</div>`:''}
         <div class="acts"><button data-req>✏️ Request a change</button><label>📷 Add photo<input type="file" accept="image/*" capture="environment"></label></div>
         <div class="msg" id="m${it.n}"></div>
@@ -321,6 +337,7 @@ $('log').addEventListener('click',async e=>{const b=e.target.closest('[data-done
 function loadLog(){return fetch('/api/changes?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{log=d.log||[];render();if(!$('vLog').hidden)renderLog()}).catch(()=>{})}
 function loadVotes(){return fetch('/api/votes?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{votes=d.votes||{};render()}).catch(()=>{})}
 function loadSent(){return fetch('/api/photos?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{sent=d.photos||{};render()}).catch(()=>{})}
+const setTh=()=>document.documentElement.style.setProperty('--th',document.querySelector('.top').offsetHeight+'px');setTh();addEventListener('resize',setTh);
 $('deals').innerHTML=DEALS.map(d=>`<span>${d}</span>`).join('');
 fetch('/photos/items.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
   items=d;if(TEST)items=[{n:499,name:'TEST ITEM (ignore)',cat:'Test',img:'/photos/img/keep.jpg',kind:'stock',sales:0,live:false,clover:'$3.13',uber:'$4.09',desc:'Test only.'},...items];
