@@ -38,7 +38,7 @@ export async function POST(request) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return json({ error: 'Photo storage is not set up yet.' }, 503);
   const url = new URL(request.url);
   const n = Number(url.searchParams.get('n'));
-  if (!Number.isInteger(n) || n < 1 || n > 500) return json({ error: 'Bad item number.' }, 400);
+  if (!Number.isInteger(n) || n < 0 || n > 500) return json({ error: 'Bad item number.' }, 400);
   const type = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (!OK_TYPES.includes(type)) return json({ error: 'Please send a photo.' }, 415);
   const body = await request.arrayBuffer();
@@ -46,7 +46,7 @@ export async function POST(request) {
   if (body.byteLength > MAX_BYTES) return json({ error: 'Photo is too large.' }, 413);
 
   const ext = type === 'image/jpeg' ? 'jpg' : type.split('/')[1];
-  const pathname = `${PREFIX}item-${n}-${slug(url.searchParams.get('name'))}.${ext}`;
+  const pathname = n === 0 ? `${PREFIX}new-${slug(url.searchParams.get('name'))}.${ext}` : `${PREFIX}item-${n}-${slug(url.searchParams.get('name'))}.${ext}`;
   const opts = { contentType: type, addRandomSuffix: true };
   let blob;
   try {
@@ -55,6 +55,6 @@ export async function POST(request) {
     // Store may have been created as private.
     blob = await put(pathname, body, { ...opts, access: 'private' });
   }
-  try { await addLog({ who: (/^[A-Za-z\u00C0-\u017F][A-Za-z\u00C0-\u017F .'-]{1,29}$/.test(url.searchParams.get('who') || '') ? url.searchParams.get('who') : 'Someone'), type: 'photo', n, item: String(url.searchParams.get('name') || '').slice(0, 120), url: blob.url }); } catch {}
+  if (n > 0) try { await addLog({ who: (/^[A-Za-z\u00C0-\u017F][A-Za-z\u00C0-\u017F .'-]{1,29}$/.test(url.searchParams.get('who') || '') ? url.searchParams.get('who') : 'Someone'), type: 'photo', n, item: String(url.searchParams.get('name') || '').slice(0, 120), url: blob.url }); } catch {}
   return json({ ok: true, url: blob.url });
 }

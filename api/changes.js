@@ -3,7 +3,8 @@
 // POST /api/changes { who, n, item, type, from, to, reason }   -> logs a request
 // POST /api/changes { who:'Jon', action:'done', id, n, item }  -> marks a request done
 // POST /api/changes { who, action:'check', ok:true|false, n, item } -> marks an item all good (or undoes it)
-// type: price | stop | restart | name | desc
+// POST /api/changes { who, type:'new', name, cat, cash, desc, opts, photos, where } -> suggests a new menu item
+// type: note | price | stop | restart | name | desc | photo_down
 import { addLog, readLog, json } from './_log.js';
 import { checkPin, PEOPLE } from './_auth.js';
 
@@ -37,6 +38,20 @@ export async function POST(request) {
     return json({ ok: true, entry: await addLog({ who, type: b.action, ref, n: n || null, item }) });
   }
 
+  if (b?.type === 'new') {
+    const name = clean(b?.name, 80);
+    if (name.length < 2) return json({ error: 'Give the new item a name.' }, 400);
+    const entry = { who, n: 0, item: name, type: 'new', name, cat: clean(b?.cat, 60) || 'Not sure' };
+    const cash = money(b?.cash);
+    if (cash) { const card = Math.round((cash / 0.96) * 100) / 100; entry.to = { cash, card, uber: uberOf(card) }; }
+    const desc = String(b?.desc ?? '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 600);
+    if (desc) entry.desc = desc;
+    const opts = String(b?.opts ?? '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 400);
+    if (opts) entry.opts = opts;
+    if (Array.isArray(b?.photos)) entry.photos = b.photos.filter(u => typeof u === 'string' && /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\//.test(u)).slice(0, 4);
+    if (b?.where === 'uber' || b?.where === 'store' || b?.where === 'both') entry.where = b.where;
+    return json({ ok: true, entry: await addLog(entry) });
+  }
   if (!Number.isInteger(n) || n < 1 || n > 500) return json({ error: 'Bad item number.' }, 400);
   if (b?.action === 'check') return json({ ok: true, entry: await addLog({ who, type: 'check', ok: !!b.ok, n, item }) });
   const type = String(b?.type || '');

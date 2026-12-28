@@ -198,7 +198,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 .recent .ev{grid-template-columns:1fr auto}
 details.help summary{cursor:pointer;font-weight:700}
 /* ===== slim menu list ===== */
-.list{display:flex;flex-direction:column;gap:18px}
+.list{display:flex;flex-direction:column;gap:18px;padding-bottom:84px}
 .grp h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);display:flex;gap:6px}
 .grp h3 span{font-weight:600;opacity:.7}
 .rows{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -260,6 +260,20 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
 .det .acts{margin-top:0}
 .det .acts button,.det .acts label{flex:1;min-width:0;font-size:14px;padding:0 6px}
 .topics{display:flex;flex-wrap:wrap;gap:6px}
+.newbtn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:16px;border:2px dashed var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);color:var(--ink);text-align:left;font:inherit}
+.newbtn .pl2{flex:none;width:42px;height:42px;border-radius:21px;background:var(--gold);color:var(--gold-ink);font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+.newbtn b{display:block;font-size:16px}.newbtn small{display:block;color:var(--mute);font-size:13px}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;height:52px;border-radius:26px;border:0;background:var(--gold);color:var(--gold-ink);font-weight:800;font-size:16px;padding:0 20px 0 16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px}
+.fab span{font-size:24px;line-height:1}
+#nwSheet .f input:not([type=file]){font-size:16px;font-weight:600}
+#nwSheet .f input#nwCash{font-size:20px;font-weight:700}
+.nwph{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nwph img{width:64px;height:64px;border-radius:10px;object-fit:cover}
+.nwph label{height:64px;min-width:64px;border-radius:10px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;padding:0 14px;font-weight:700;cursor:pointer}
+.nwph input{display:none}
+.ev .nthumbs{display:flex;gap:6px;margin-top:6px}.ev .nthumbs img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+.seg3{display:flex;gap:6px}.seg3 button{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:700}
+.seg3 button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
 .topics button{height:38px;border-radius:19px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;padding:0 14px}
 .topics button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
 .ev .note{display:block;margin-top:4px;padding:8px 10px;border-radius:10px;background:var(--panel2);white-space:pre-wrap}
@@ -282,6 +296,7 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
 <section id="vHome">
   <main class="wrap home">
     <div class="hello"><h1 id="hi">Good morning</h1><p id="hiSub">Here's where the menu stands today.</p><a class="live" href="https://www.ubereats.com/store/north-avenue-bakery/XUDyw_jPXbmWyT7RhvTCkw" target="_blank" rel="noopener"><i></i>Live on Uber Eats · see what customers see ↗</a></div>
+    <button type="button" class="newbtn" data-new><span class="pl2">+</span><span><b>Add a new menu item</b><small>Something we sell that is not on the menu yet. Add a photo, price and details.</small></span></button>
     <div class="kpis" id="kpis"></div>
     <div id="alert"></div>
     <h3 class="sec">Needs attention</h3>
@@ -315,6 +330,7 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
   </div></div>
   <main class="wrap">
     <div class="list" id="grid"></div>
+    <button type="button" class="fab" data-new aria-label="Add a new menu item"><span>+</span> New item</button>
   </main>
 </section>
 
@@ -322,7 +338,7 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
   <main class="wrap">
     <div class="opts" style="margin-bottom:10px">
       <select id="lWho" aria-label="Person"><option value="">Everyone</option><option>Sam</option><option>Andreia</option><option>Enrique</option><option>Jon</option><option>Luis</option></select>
-      <select id="lType" aria-label="Type"><option value="">Everything</option><option value="req">Change requests</option><option value="open">Not done yet</option><option value="vote">Photo votes</option><option value="note">Notes &amp; ideas</option><option value="photo">Photos sent</option><option value="check">All good checks</option></select>
+      <select id="lType" aria-label="Type"><option value="">Everything</option><option value="req">Change requests</option><option value="open">Not done yet</option><option value="vote">Photo votes</option><option value="new">New items</option><option value="note">Notes &amp; ideas</option><option value="photo">Photos sent</option><option value="check">All good checks</option></select>
       <span class="count" id="lCount"></span>
     </div>
     <div class="log" id="log"></div>
@@ -345,6 +361,20 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
   <div class="db" id="detBody"></div>
   <div class="df"><button type="button" id="dPrev">‹ Previous</button><button type="button" id="dNext">Next ›</button></div>
 </div></dialog>
+
+<dialog id="nwSheet"><form class="sh" onsubmit="return false">
+  <header><div><div class="cat">New menu item</div><h3>Add something new</h3></div><button class="x" type="button" id="nwClose" aria-label="Close">✕</button></header>
+  <p class="hint" style="margin:-4px 0 0">Jon reviews it and adds it to Uber and the register. Only the name is required.</p>
+  <div class="f"><label for="nwName">Name</label><input id="nwName" maxlength="80" autocomplete="off" placeholder="e.g. Pastel de Feijão"></div>
+  <div class="f"><label>Photos <span class="hint" style="display:inline">(camera or camera roll)</span></label><div class="nwph" id="nwPh"><label>📷 Add photo<input type="file" accept="image/*,.heic,.heif" multiple id="nwFile"></label></div></div>
+  <div class="f"><label for="nwCat">Category</label><select id="nwCat"></select></div>
+  <div class="f"><label for="nwCash">Cash price <span class="hint" style="display:inline">(if you know it)</span></label><input id="nwCash" inputmode="decimal" autocomplete="off" placeholder="0.00"><div class="calc" id="nwCalc" style="margin-top:8px"></div></div>
+  <div class="f"><label for="nwDesc">What is it?</label><textarea id="nwDesc" maxlength="600" rows="3" placeholder="What's in it, how it's served, how many come in an order."></textarea></div>
+  <div class="f"><label for="nwOpts">Sizes, flavors or add-ons <span class="hint" style="display:inline">(optional)</span></label><textarea id="nwOpts" maxlength="400" rows="2" placeholder="e.g. Small $3 / Large $5. Flavors: guava, coconut."></textarea></div>
+  <div class="f"><label>Where should it sell?</label><div class="seg3" id="nwWhere"><button type="button" data-w="both" aria-pressed="true">Uber + store</button><button type="button" data-w="uber">Uber only</button><button type="button" data-w="store">Store only</button></div></div>
+  <div class="msg" id="nwMsg"></div>
+  <button class="go" type="button" id="nwSend">Send new item to Jon</button>
+</form></dialog>
 
 <dialog id="sheet"><form class="sh" id="form" onsubmit="return false">
   <header><div><div class="cat" id="sCat"></div><h3 id="sName"></h3></div><button class="x" type="button" id="sClose" aria-label="Close">✕</button></header>
@@ -422,9 +452,10 @@ $('tLog').onclick=()=>{tab('log');loadLog()};
 // ---- requests derived from the log
 function statusOf(id){let st='open';for(const e of [...log].reverse()){if(e.ref===id&&['approve','decline','done'].includes(e.type))st={approve:'approved',decline:'declined',done:'done'}[e.type]}return st}
 const doneIds=()=>new Set(log.filter(e=>isReq(e)&&['done','declined'].includes(statusOf(e.id))).map(e=>e.id));
-const isReq=e=>['note','price','stop','restart','name','desc','photo_down'].includes(e.type);
+const isReq=e=>['new','note','price','stop','restart','name','desc','photo_down'].includes(e.type);
 function openReqs(n){const d=doneIds();return log.filter(e=>isReq(e)&&e.n===n&&!d.has(e.id))}
 function reqText(e){
+  if(e.type==='new'){const W={both:'Uber + store',uber:'Uber only',store:'Store only'};return `➕ <b>New item suggested</b> · ${esc(e.cat||'')}${e.where?` · ${W[e.where]||''}`:''}${e.to?`<br>Cash ${money(e.to.cash)} (card ${money(e.to.card)}, Uber ${money(e.to.uber)})`:''}${e.desc?`<span class="note">${esc(e.desc)}</span>`:''}${e.opts?`<span class="note"><b>Options:</b> ${esc(e.opts)}</span>`:''}${(e.photos||[]).length?`<span class="nthumbs">${e.photos.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt=""></a>`).join('')}</span>`:''}`}
   if(e.type==='note')return `💬 <b>${esc(e.topic||'Note')}</b><span class="note">${esc(e.to)}</span>`;
   if(e.type==='price')return `Cash price ${money(e.from?.cash)} → <b>${money(e.to?.cash)}</b> (card ${money(e.to?.card)}, Uber ${money(e.to?.uber)})`;
   if(e.type==='stop')return 'Stop selling online';
@@ -480,7 +511,7 @@ function render(){
   const byCat=[];for(const m of listUnits){let g=byCat.find(x=>x.c===m[0].cat);if(!g)byCat.push(g={c:m[0].cat,u:[]});g.u.push(m)}
   listUnits=byCat.flatMap(g=>g.u);
   $('grid').innerHTML=byCat.map(g=>`<div class="grp"><h3>${esc(g.c)} <span>· ${g.u.length}</span></h3><div class="rows">${g.u.map(m=>{const it=pickOf(m);
-    return `<button class="row${ugood(m)?' isgood':''}" data-k="${esc(ukey(m))}"><img class="th" src="${esc(it.img)}" alt="" loading="lazy"><span class="rb"><span class="rn">${esc(uname(m))}</span><span class="rp">${priceLine(m)}</span><span class="rs">${pills(m)}</span></span><span class="chev">›</span></button>`}).join('')}</div></div>`).join('')||'<p class="empty">Nothing matches. Try another category or filter.</p>';
+    return `<button class="row${ugood(m)?' isgood':''}" data-k="${esc(ukey(m))}"><img class="th" src="${esc(it.img)}" alt="" loading="lazy"><span class="rb"><span class="rn">${esc(uname(m))}</span><span class="rp">${priceLine(m)}</span><span class="rs">${pills(m)}</span></span><span class="chev">›</span></button>`}).join('')}</div></div>`).join('')||'<p class="empty">Nothing matches. Try another category or filter.</p><button type="button" class="newbtn" data-new style="margin-top:10px"><span class="pl2">+</span><span><b>Not on the menu? Add it as a new item</b><small>Send it to Jon with a photo and price.</small></span></button>';
   renderHome();
   if($('det').open)renderDet();
 }
@@ -664,6 +695,38 @@ $('send').addEventListener('click',async()=>{
   try{const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Did not send.');
     log.unshift(d.entry);$('sheet').close();toast(type==='note'?'Note sent. Jon will see it.':'Request sent. Jon will make the change.');render()}
   catch(err){$('sMsg').className='msg err';$('sMsg').textContent=err.message}
+});
+
+// ---- new menu item
+let nwPhotos=[],nwWhere='both',nwStart='';
+const nwSnap=()=>JSON.stringify([$('nwName').value,$('nwCash').value,$('nwDesc').value,$('nwOpts').value,nwPhotos.length]);
+function nwCalc(){const v=num($('nwCash').value);$('nwCalc').innerHTML=v?`<div>Cash<b>${money(v)}</b></div><div>Card<b>${money(cardOf(v))}</b></div><div>Uber<b>${money(uberOf(cardOf(v)))}</b></div>`:''}
+function nwThumbs(){$('nwPh').querySelectorAll('img').forEach(x=>x.remove());for(const p of nwPhotos){const im=document.createElement('img');im.src=p.preview;im.alt='';$('nwPh').prepend(im)}}
+function openNew(){
+  if(!validName(me)){toast('Tap "Who are you?" at the top first');openWho();return}
+  if($('det').open)$('det').close();
+  const cs=[...new Set(items.map(x=>x.cat))];$('nwCat').innerHTML='<option>Not sure</option>'+cs.map(c=>`<option${c===cat?' selected':''}>${esc(c)}</option>`).join('');
+  $('nwName').value=$('q').value.trim();$('nwCash').value='';$('nwDesc').value='';$('nwOpts').value='';nwPhotos=[];nwThumbs();nwCalc();$('nwMsg').textContent='';
+  nwWhere='both';$('nwWhere').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==='both'));
+  nwStart=nwSnap();$('nwSheet').showModal();setTimeout(()=>$('nwName').focus(),50)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-new]'))openNew()});
+$('nwCash').addEventListener('input',nwCalc);
+$('nwWhere').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;nwWhere=b.dataset.w;$('nwWhere').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('nwFile').addEventListener('change',async e=>{for(const f of [...e.target.files].slice(0,4-nwPhotos.length)){let blob=f;try{blob=await shrink(f)}catch(_){}
+  if(blob.size>4e6){$('nwMsg').className='msg err';$('nwMsg').textContent='One photo was too large to send. Try a different one.';continue}
+  nwPhotos.push({blob,preview:URL.createObjectURL(blob)})}nwThumbs();e.target.value=''});
+function nwTry(){if(nwSnap()!==nwStart&&!confirm('Close without sending? This new item is not saved.'))return;$('nwSheet').close()}
+$('nwClose').onclick=nwTry;$('nwSheet').addEventListener('cancel',e=>{e.preventDefault();nwTry()});
+$('nwSend').addEventListener('click',async()=>{
+  const name=$('nwName').value.trim(),m=$('nwMsg');
+  if(name.length<2){m.className='msg err';m.textContent='Not sent yet: give the new item a name.';$('nwName').focus();return}
+  $('nwSend').disabled=true;m.className='msg';m.textContent=nwPhotos.length?'Sending photos…':'Sending…';
+  try{const urls=[];for(const p of nwPhotos){const r=await fetch(`/api/photos?n=0&name=${encodeURIComponent(name)}&who=${encodeURIComponent(me)}`,{method:'POST',headers:{'content-type':p.blob.type||'image/jpeg'},body:p.blob});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'A photo did not send.');urls.push(d.url)}
+    const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:me,pin,type:'new',name,cat:$('nwCat').value,cash:num($('nwCash').value)||null,desc:$('nwDesc').value,opts:$('nwOpts').value,photos:urls,where:nwWhere})});
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Did not send.');
+    log.unshift(d.entry);$('nwSheet').close();toast('New item sent to Jon 🎉');render();if(!$('vLog').hidden)renderLog()}
+  catch(err){m.className='msg err';m.textContent=(err.message||'Could not send.')+' You can also text it to Jon at 917-328-3255.'}
+  finally{$('nwSend').disabled=false}
 });
 
 // ---- activity
