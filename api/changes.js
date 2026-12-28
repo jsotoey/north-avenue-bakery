@@ -1,4 +1,5 @@
 // Owner change requests for North Ave Bakery menu items (price, stop selling, note).
+// Stored as blob names: nab-changes/item-{n}--{owner}--{base64url JSON}.txt
 // GET  /api/changes  -> { changes: { "12": { "Sam": {cash, stop, note, at} } } }
 // POST /api/changes {n, voter, cash:number|null, stop:boolean, note:string}  (all empty = clear)
 import { put, list, del } from '@vercel/blob';
@@ -23,19 +24,18 @@ async function listAll(prefix) {
   return out;
 }
 
+const enc = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const dec = (s) => { try { return JSON.parse(Buffer.from(s, 'base64url').toString('utf8')); } catch { return null; } };
+
 export async function GET() {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return json({ ready: false, changes: {} });
   const changes = {};
-  const blobs = (await listAll(PREFIX)).filter((b) => /^nab-changes\/item-\d+--[A-Za-z]+\.json$/.test(b.pathname));
-  await Promise.all(
-    blobs.map(async (b) => {
-      const [, n, who] = b.pathname.match(/item-(\d+)--([A-Za-z]+)\.json$/);
-      try {
-        const r = await fetch(`${b.url}?v=${Date.parse(b.uploadedAt) || 0}`, { cache: 'no-store' });
-        if (r.ok) (changes[n] ||= {})[who] = await r.json();
-      } catch {}
-    })
-  );
+  for (const b of await listAll(PREFIX)) {
+    const m = b.pathname.match(/^nab-changes\/item-(\d+)--([A-Za-z]+)--([A-Za-z0-9_-]+)\.txt$/);
+    if (!m) continue;
+    const data = dec(m[3]);
+    if (data) (changes[m[1]] ||= {})[m[2]] = data;
+  }
   return json({ ready: true, changes });
 }
 
@@ -54,14 +54,15 @@ export async function POST(request) {
   const stop = body?.stop === true;
   const note = String(body?.note || '').replace(/\s+/g, ' ').trim().slice(0, 200);
 
-  const key = `${PREFIX}item-${n}--${voter}.json`;
-  const old = await listAll(key);
+  const base = `${PREFIX}item-${n}--${voter}--`;
+  const old = await listAll(base);
   if (old.length) await del(old.map((b) => b.url));
   if (cash !== null || stop || note) {
     const data = { cash, stop, note, at: new Date().toISOString() };
-    await put(key, JSON.stringify(data), {
-      access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true,
-    });
+    const path = `${base}${enc(data)}.txt`;
+    const opts = { contentType: 'text/plain', addRandomSuffix: false, allowOverwrite: true };
+    try { await put(path, 'x', { ...opts, access: 'public' }); }
+    catch { await put(path, 'x', { ...opts, access: 'private' }); }
     return json({ ok: true, n, voter, change: data });
   }
   return json({ ok: true, n, voter, change: null });
