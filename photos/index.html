@@ -63,6 +63,11 @@ main{padding:14px 0 90px}
 .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--panel2);color:var(--mute);border:1px solid var(--line)}
 .tag.ok{background:color-mix(in srgb,var(--ok) 22%,transparent);color:light-dark(#1d7a44,#6fe0a0);border-color:transparent}
 .tag.deal{background:color-mix(in srgb,var(--gold) 28%,transparent);color:light-dark(#7a5a12,#f0cf7f)}
+.tag.bad{background:color-mix(in srgb,var(--red) 25%,transparent);color:light-dark(#b3261e,#ff9d97);border-color:transparent}
+.down{height:40px;border-radius:10px;border:2px solid var(--red);background:transparent;color:light-dark(#b3261e,#ff9d97);font-weight:800;font-size:14px}
+.seg button.danger{border-color:color-mix(in srgb,var(--red) 60%,transparent)}.seg button.danger[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.urg{color:light-dark(#b3261e,#ff9d97)}
+.alert{background:var(--red);color:#fff;font-weight:700;padding:8px 12px;border-radius:10px;margin:10px 0;cursor:pointer}
 .tag.req{background:color-mix(in srgb,var(--blue) 25%,transparent);color:light-dark(#2a56b8,#9fbcff);border-color:transparent}
 .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px;text-align:center}
 .prices div{border:1px solid var(--line);border-radius:10px;padding:6px 4px;background:var(--panel2)}
@@ -172,6 +177,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <main class="wrap">
     <div class="deals" id="deals"></div>
     <div class="help"><b>How it works</b><ol><li>Tap the <span class="hl">gold cash price</span> to change it, or <span class="hl">Request a change</span> for anything else.</li><li>Pick a reason and send.</li><li>Jon approves it, then it goes live on Uber and the register. Track it in <b>Activity</b>.</li></ol></div>
+    <div id="alert"></div>
     <div class="grid" id="grid" aria-live="polite"></div>
   </main>
 </section>
@@ -206,6 +212,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
     <button type="button" data-t="restart">Bring back</button>
     <button type="button" data-t="name">Name</button>
     <button type="button" data-t="desc">Description</button>
+    <button type="button" data-t="photo_down" class="danger">🚫 Photo down</button>
   </div>
   <div class="f" id="fPrice">
     <label for="cash">New cash price</label>
@@ -215,7 +222,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <div class="f" id="fText" hidden><label for="txt" id="txtL">New wording</label><textarea id="txt" maxlength="300"></textarea></div>
   <p class="hint" id="fStop" hidden>This asks Jon to take the item off Uber and online ordering. It stays on the register.</p>
   <div class="f"><label for="reason">Reason <span class="hint" style="display:inline">(required)</span></label><select id="reason">
-    <option value="">Pick a reason</option><option>Cost went up</option><option>Match the in-store price</option><option>Seasonal</option><option>Sold out for now</option><option>Not selling</option><option>Fix a mistake</option><option>Other</option>
+    <option value="">Pick a reason</option><option>Cost went up</option><option>Match the in-store price</option><option>Seasonal</option><option>Sold out for now</option><option>Not selling</option><option>Fix a mistake</option><option>Wrong item in photo</option><option>Not our product</option><option>Bad quality photo</option><option>Other</option>
   </select></div>
   <div class="msg" id="sMsg"></div>
   <button class="go" type="button" id="send">Send request</button>
@@ -257,12 +264,13 @@ if(!asked||!me)openWho();
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
 
 function tab(which){const m=which==='menu';$('vMenu').hidden=!m;$('vLog').hidden=m;$('tMenu').setAttribute('aria-selected',m);$('tLog').setAttribute('aria-selected',!m);if(!m)renderLog();window.scrollTo({top:0})}
-$('tMenu').onclick=()=>tab('menu');$('tLog').onclick=()=>{tab('log');loadLog()};
+$('tMenu').onclick=()=>tab('menu');
+document.addEventListener('click',e=>{if(e.target.closest('[data-goto-log]')){tab('log');$('lType').value='open';renderLog()}});$('tLog').onclick=()=>{tab('log');loadLog()};
 
 // ---- requests derived from the log
 function statusOf(id){let st='open';for(const e of [...log].reverse()){if(e.ref===id&&['approve','decline','done'].includes(e.type))st={approve:'approved',decline:'declined',done:'done'}[e.type]}return st}
 const doneIds=()=>new Set(log.filter(e=>isReq(e)&&['done','declined'].includes(statusOf(e.id))).map(e=>e.id));
-const isReq=e=>['price','stop','restart','name','desc'].includes(e.type);
+const isReq=e=>['price','stop','restart','name','desc','photo_down'].includes(e.type);
 function openReqs(n){const d=doneIds();return log.filter(e=>isReq(e)&&e.n===n&&!d.has(e.id))}
 function reqText(e){
   if(e.type==='price')return `Cash price ${money(e.from?.cash)} → <b>${money(e.to?.cash)}</b> (card ${money(e.to?.card)}, Uber ${money(e.to?.uber)})`;
@@ -270,6 +278,7 @@ function reqText(e){
   if(e.type==='restart')return 'Bring back online';
   if(e.type==='name')return `Rename to <b>“${esc(e.to)}”</b>`;
   if(e.type==='desc')return `New description: “${esc(e.to)}”`;
+  if(e.type==='photo_down')return '<b class="urg">🚫 URGENT: take this photo down</b>';
   return '';
 }
 
@@ -291,6 +300,8 @@ function render(){
   const units=[],seen={};
   for(const it of items){if(it.group){if(seen[it.group])continue;seen[it.group]=1;const mem=items.filter(x=>x.group===it.group).sort((a,b)=>a.gi-b.gi);if(mem.some(match))units.push(mem)}else if(match(it))units.push([it])}
   $('count').textContent=`${units.length} cards · ${items.length} items`;
+  const urgent=log.filter(e=>e.type==='photo_down'&&!['done','declined'].includes(statusOf(e.id)));
+  $('alert').innerHTML=urgent.length?`<div class="alert" data-goto-log>🚫 ${urgent.length} photo${urgent.length>1?'s':''} flagged to come down: ${urgent.map(e=>esc(e.item)).join(', ')}. Tap to see.</div>`:'';
   $('grid').innerHTML=units.map(mem=>{
     const g=mem[0].group,it=mem.find(x=>x.n===sel[g])||mem.find(match)||mem[0],same=mem.length>1&&mem.every(x=>x.img===mem[0].img);
     const v=votes[it.n]||{},mine=v[me],card=num(it.clover),reqs=openReqs(it.n);
@@ -304,7 +315,7 @@ function render(){
         ${it.desc?`<p class="desc">${esc(it.desc)}</p>`:''}
       </div>
       <div class="bd">
-        <div class="tags">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Placeholder photo</span>'}${sent[it.n]?'<span class="tag ok">New photo sent</span>':''}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.length?`<span class="tag req">${reqs.length} open request${reqs.length>1?'s':''}</span>`:''}</div>
+        <div class="tags">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Placeholder photo</span>'}${sent[it.n]?'<span class="tag ok">New photo sent</span>':''}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.some(r=>r.type==='photo_down')?'<span class="tag bad">🚫 Photo flagged to come down</span>':''}${reqs.length?`<span class="tag req">${reqs.length} open request${reqs.length>1?'s':''}</span>`:''}</div>
         ${card?`<div class="prices" data-p>
           <div class="pc"><span>Cash</span>${canReq?`<label class="cin">$<input inputmode="decimal" data-cash value="${cashOf(card).toFixed(2)}" aria-label="Cash price for ${esc(it.name)}"></label>`:`<b>${money(cashOf(card))}</b>`}<small>${canReq?'Tap to edit':'Cash price'}${unit(it.clover)?' (per lb)':''}</small></div>
           <div><span>Card</span><b data-card>${esc(it.clover)}</b><small>Cash + 4%</small></div>
@@ -312,7 +323,8 @@ function render(){
         </div>
         <div class="pchg" data-pchg hidden><select data-reason aria-label="Reason"><option value="">Reason…</option><option>Cost went up</option><option>Match the in-store price</option><option>Seasonal</option><option>Fix a mistake</option><option>Other</option></select><button data-psend>Send</button><button class="cl" data-pcancel>Cancel</button></div>`:''}
         ${owner&&same?`<div class="tally">One photo for all ${mem.length} options. Your vote counts for all.</div>`:''}${owner?`<div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 Photo OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div><div class="tally">${tally}</div>`:''}
-        <div class="acts">${canReq?'<button data-req>✏️ Request a change</button>':''}<label>📷 Add photo<input type="file" accept="image/*" capture="environment"></label></div>
+        ${it.live&&canReq&&!openReqs(it.n).some(r=>r.type==='photo_down')?`<button class="down" data-down>🚫 Wrong photo? Take it down</button>`:''}
+        <div class="acts">${canReq?'<button data-req>✏️ Request a change</button>':''}<label>📷 Take or upload photo<input type="file" accept="image/*" capture="environment"></label></div>
         <div class="msg" id="m${it.n}"></div>
       </div></article>`}).join('')||'<p class="empty">Nothing matches. Try another category or filter.</p>';
 }
@@ -351,6 +363,7 @@ $('grid').addEventListener('click',async e=>{
 $('grid').addEventListener('click',async e=>{
   const card=e.target.closest('.card');if(!card)return;const n=+card.dataset.n,it=items.find(x=>x.n===n),m=$('m'+n);
   if(e.target.closest('[data-req]')){openSheet(it);return}
+  if(e.target.closest('[data-down]')){openSheet(it);setType('photo_down');start='';return}
   const b=e.target.closest('[data-vote]');if(!b)return;
   const choice=(votes[n]||{})[me]===b.dataset.vote?null:b.dataset.vote;
   const mem=it.group?items.filter(x=>x.group===it.group):[it],targets=mem.every(x=>x.img===it.img)?mem:[it];
@@ -380,9 +393,10 @@ $('grid').addEventListener('change',async e=>{
 
 // ---- change sheet
 function setType(t){type=t;$('sType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
-  $('fPrice').hidden=t!=='price';$('fText').hidden=!(t==='name'||t==='desc');$('fStop').hidden=!(t==='stop'||t==='restart');
+  $('fPrice').hidden=t!=='price';$('fText').hidden=!(t==='name'||t==='desc');$('fStop').hidden=!(t==='stop'||t==='restart'||t==='photo_down');
   if(t==='stop')$('fStop').textContent='This asks Jon to take the item off Uber and online ordering. It stays on the register.';
   if(t==='restart')$('fStop').textContent='This asks Jon to put the item back on Uber and online ordering.';
+  if(t==='photo_down'){$('fStop').hidden=false;$('fStop').textContent='Urgent: this flags the photo to come down from Uber and online ordering right away. Jon gets it at the top of his list. The item stays for sale with no photo.'}
   if(t==='name'){$('txtL').textContent='New name';$('txt').value=cur.name;$('txt').maxLength=120}
   if(t==='desc'){$('txtL').textContent='New description';$('txt').value=cur.desc||'';$('txt').maxLength=300}
   $('sMsg').textContent='';calc()}
@@ -423,6 +437,7 @@ function evText(e){
 function renderLog(){
   const who=$('lWho').value,t=$('lType').value,d=doneIds();
   const list=log.filter(e=>(TEST||e.n!==499)&&(!who||e.who===who)&&(!t||(t==='req'&&isReq(e))||(t==='open'&&isReq(e)&&!d.has(e.id))||e.type===t));
+  const urg=e=>e.type==='photo_down'&&!['done','declined'].includes(statusOf(e.id))?0:1;list.sort((x,y)=>urg(x)-urg(y));
   $('lCount').textContent=`${list.length} entries`;
   $('log').innerHTML=list.map(e=>`<div class="ev"><span class="w">${esc(e.who)} · ${esc(e.item||'')}</span><span class="t">${when(e.at)}</span><div class="s">${evText(e)}</div>${isReq(e)?(()=>{const st=statusOf(e.id),L={open:'Waiting for Jon',approved:'Approved, being updated',declined:'Declined',done:'Done in Clover & Uber'};
   const jb=me==='Jon'&&!['done','declined'].includes(st)?`${st==='open'?`<button data-act="approve" data-id="${esc(e.id)}" data-n="${e.n}" data-item="${esc(e.item)}">Approve</button><button data-act="decline" data-id="${esc(e.id)}" data-n="${e.n}" data-item="${esc(e.item)}">Decline</button>`:''}<button data-act="done" data-id="${esc(e.id)}" data-n="${e.n}" data-item="${esc(e.item)}">Mark done</button>`:'';

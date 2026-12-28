@@ -6,8 +6,8 @@
 import { addLog, readLog, json } from './_log.js';
 import { checkPin, PEOPLE } from './_auth.js';
 
-const TYPES = ['price', 'stop', 'restart', 'name', 'desc'];
-export const REASONS = ['Cost went up', 'Match the in-store price', 'Seasonal', 'Sold out for now', 'Not selling', 'Fix a mistake', 'Other'];
+const TYPES = ['price', 'stop', 'restart', 'name', 'desc', 'photo_down'];
+export const REASONS = ['Cost went up', 'Match the in-store price', 'Seasonal', 'Sold out for now', 'Not selling', 'Fix a mistake', 'Wrong item in photo', 'Not our product', 'Bad quality photo', 'Other'];
 const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const money = (v) => { const n = Math.round(Number(v) * 100) / 100; return n > 0 && n < 1000 ? n : null; };
 const uberOf = (card) => { let c = Math.round(card * 1.3 * 100); const d = c % 10; if (d >= 1 && d <= 5) c += 5 - d; else if (d >= 6) c += 9 - d; return c / 100; };
