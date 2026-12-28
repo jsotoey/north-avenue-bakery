@@ -58,6 +58,7 @@ main{padding:14px 0 90px}
 .bd h2,.hd h2{font-size:17px;line-height:1.25;margin:0}
 .cat{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .desc{font-size:14px;color:var(--mute);margin:0}
+.opt{display:flex;flex-direction:column;gap:2px;margin:4px 0}.opt span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.opt select{height:38px;border-radius:10px;border:2px solid var(--gold);background:var(--panel2);font-weight:700;padding:0 8px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--panel2);color:var(--mute);border:1px solid var(--line)}
 .tag.ok{background:color-mix(in srgb,var(--ok) 22%,transparent);color:light-dark(#1d7a44,#6fe0a0);border-color:transparent}
@@ -235,7 +236,7 @@ const cashOf=card=>Math.round(card*0.96*100)/100;
 const cardOf=cash=>Math.round(cash/0.96*100)/100;
 function uberOf(card){let c=Math.round(card*1.3*100);const d=c%10;if(d>=1&&d<=5)c+=5-d;else if(d>=6)c+=9-d;return c/100}
 const when=iso=>{const d=new Date(iso);return d.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
-let items=[],votes={},sent={},log=[],me='',pin='',cat='All',cur=null,type='price',codes=true;
+let sel={},items=[],votes={},sent={},log=[],me='',pin='',cat='All',cur=null,type='price',codes=true;
 try{const w=JSON.parse(localStorage.getItem('nabId')||'{}');me=w.who||'';pin=w.pin||''}catch(_){}
 if(!validName(me))me='';
 function meLabel(){$('meBtn').textContent=me?me+' ▾':'Who are you?'}
@@ -278,7 +279,7 @@ $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!
 $('q').addEventListener('input',render);$('show').addEventListener('change',render);
 function render(){
   const q=$('q').value.trim().toLowerCase(),show=$('show').value,owner=OWNERS.includes(me),canReq=validName(me);
-  const list=items.filter(it=>{
+  const match=it=>{
     if(cat!=='All'&&it.cat!==cat)return false;
     if(q&&!(it.name.toLowerCase().includes(q)||String(it.n)===q||(it.desc||'').toLowerCase().includes(q)))return false;
     if(show==='needphoto')return it.kind!=='real'&&!sent[it.n];
@@ -286,16 +287,20 @@ function render(){
     if(show==='tovote')return owner&&!(votes[it.n]||{})[me];
     if(show==='req')return openReqs(it.n).length>0;
     if(show==='deal')return !!it.offer;
-    return true});
-  $('count').textContent=`${list.length} of ${items.length}`;
-  $('grid').innerHTML=list.map(it=>{
+    return true};
+  const units=[],seen={};
+  for(const it of items){if(it.group){if(seen[it.group])continue;seen[it.group]=1;const mem=items.filter(x=>x.group===it.group).sort((a,b)=>a.gi-b.gi);if(mem.some(match))units.push(mem)}else if(match(it))units.push([it])}
+  $('count').textContent=`${units.length} cards · ${items.length} items`;
+  $('grid').innerHTML=units.map(mem=>{
+    const g=mem[0].group,it=mem.find(x=>x.n===sel[g])||mem.find(match)||mem[0],same=mem.length>1&&mem.every(x=>x.img===mem[0].img);
     const v=votes[it.n]||{},mine=v[me],card=num(it.clover),reqs=openReqs(it.n);
     const tally=OWNERS.map(o=>`${o} ${v[o]==='use'?'👍':v[o]==='skip'?'👎':'·'}`).join('  ');
     return `<article class="card" data-n="${it.n}">
       <div class="ph" data-zoom role="button" tabindex="0" aria-label="View larger photo of ${esc(it.name)}"><img src="${esc(it.img)}" alt="" loading="lazy"><span class="num">#${it.n}</span>${it.sales>=1000?'<span class="top">Top seller</span>':''}</div>
       <div class="hd">
         <div class="cat">${esc(it.cat)}</div>
-        <h2>${esc(it.name)}</h2>
+        <h2>${esc(g||it.name)}</h2>
+        ${mem.length>1?`<label class="opt"><span>${mem.length} options</span><select data-opt="${esc(g)}" aria-label="Choose option">${mem.map(x=>`<option value="${x.n}"${x.n===it.n?' selected':''}>${esc(x.opt)} · ${esc(x.uber)} Uber</option>`).join('')}</select></label>`:''}
         ${it.desc?`<p class="desc">${esc(it.desc)}</p>`:''}
       </div>
       <div class="bd">
@@ -306,12 +311,14 @@ function render(){
           <div><span>Uber</span><b data-uber>${esc(it.uber)}</b><small>Card + 30%</small></div>
         </div>
         <div class="pchg" data-pchg hidden><select data-reason aria-label="Reason"><option value="">Reason…</option><option>Cost went up</option><option>Match the in-store price</option><option>Seasonal</option><option>Fix a mistake</option><option>Other</option></select><button data-psend>Send</button><button class="cl" data-pcancel>Cancel</button></div>`:''}
-        ${owner?`<div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 Photo OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div><div class="tally">${tally}</div>`:''}
+        ${owner&&same?`<div class="tally">One photo for all ${mem.length} options. Your vote counts for all.</div>`:''}${owner?`<div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 Photo OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div><div class="tally">${tally}</div>`:''}
         <div class="acts">${canReq?'<button data-req>✏️ Request a change</button>':''}<label>📷 Add photo<input type="file" accept="image/*" capture="environment"></label></div>
         <div class="msg" id="m${it.n}"></div>
       </div></article>`}).join('')||'<p class="empty">Nothing matches. Try another category or filter.</p>';
 }
 
+// option picker
+$('grid').addEventListener('change',e=>{const s_=e.target.closest('[data-opt]');if(!s_)return;sel[s_.dataset.opt]=+s_.value;render()},true);
 // photo zoom
 function zoom(it){const z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.setAttribute('aria-label','Photo of '+it.name);
   z.innerHTML=`<button aria-label="Close">✕</button><img src="${esc(it.img)}" alt="${esc(it.name)}"><div class="zt"><b>${esc(it.name)}</b><span>${esc(it.desc||'')}</span><br><span>${it.live?'📷 This photo is live on Uber':'📷 Placeholder photo, not on Uber yet'}</span></div>`;
@@ -346,8 +353,10 @@ $('grid').addEventListener('click',async e=>{
   if(e.target.closest('[data-req]')){openSheet(it);return}
   const b=e.target.closest('[data-vote]');if(!b)return;
   const choice=(votes[n]||{})[me]===b.dataset.vote?null:b.dataset.vote;
-  try{const r=await fetch('/api/votes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n,voter:me,pin,choice,item:it.name})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Vote did not save.');
-    votes[n]=votes[n]||{};if(choice)votes[n][me]=choice;else delete votes[n][me];render();toast(choice?'Vote saved':'Vote cleared');loadLog()}
+  const mem=it.group?items.filter(x=>x.group===it.group):[it],targets=mem.every(x=>x.img===it.img)?mem:[it];
+  try{for(const t of targets){const r=await fetch('/api/votes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n:t.n,voter:me,pin,choice,item:t.name})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Vote did not save.');
+    votes[t.n]=votes[t.n]||{};if(choice)votes[t.n][me]=choice;else delete votes[t.n][me]}
+    render();toast((choice?'Vote saved':'Vote cleared')+(targets.length>1?` for all ${targets.length} options`:''));loadLog()}
   catch(err){m.className='msg err';m.textContent=err.message}
 });
 // photo upload
@@ -359,7 +368,12 @@ $('grid').addEventListener('change',async e=>{
   try{let blob=inp.files[0];try{blob=await shrink(blob)}catch(_){}
     const r=await fetch(`/api/photos?n=${n}&name=${encodeURIComponent(it.name)}&who=${encodeURIComponent(me||'Someone')}`,{method:'POST',headers:{'content-type':blob.type||'image/jpeg','x-pin':pin},body:blob});
     const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not send.');
-    (sent[n]=sent[n]||[]).push({url:d.url});toast('Photo sent, thank you!');render();loadLog()}
+    (sent[n]=sent[n]||[]).push({url:d.url});
+    const others=it.group?items.filter(x=>x.group===it.group&&x.n!==n):[];
+    if(others.length&&confirm(`Use this same photo for the other ${others.length} option${others.length>1?'s':''} too? (${others.map(x=>x.opt).join(', ')})`)){
+      for(const o of others){const r2=await fetch(`/api/photos?n=${o.n}&name=${encodeURIComponent(o.name)}&who=${encodeURIComponent(me||'Someone')}`,{method:'POST',headers:{'content-type':blob.type||'image/jpeg'},body:blob});const d2=await r2.json().catch(()=>({}));if(r2.ok)(sent[o.n]=sent[o.n]||[]).push({url:d2.url})}
+      toast(`Photo sent for all ${others.length+1} options, thank you!`)}else toast('Photo sent, thank you!');
+    render();loadLog()}
   catch(err){m.className='msg err';m.textContent=(err.message||'Could not send.')+' You can also text it to Jon at 917-328-3255.'}
   inp.value='';
 });
@@ -380,7 +394,7 @@ function calc(){if(!cur)return;const card=num(cur.clover),u=unit(cur.clover),v=n
 $('cash').addEventListener('input',calc);
 function openSheet(it){
   if(!validName(me)){toast('Tap "Who are you?" at the top first');openWho();return}
-  cur=it;$('sCat').textContent=it.cat;$('sName').textContent=it.name;$('cash').value=cashOf(num(it.clover)).toFixed(2);$('reason').value='';setType('price');start=snap();$('sheet').showModal();setTimeout(()=>$('cash').select(),50)}
+  cur=it;$('sCat').textContent=it.cat;$('sName').textContent=it.group?`${it.group} · ${it.opt}`:it.name;$('cash').value=cashOf(num(it.clover)).toFixed(2);$('reason').value='';setType('price');start=snap();$('sheet').showModal();setTimeout(()=>$('cash').select(),50)}
 let start='';const snap=()=>JSON.stringify([type,$('cash').value,$('txt').value,$('reason').value]);
 function tryClose(){if(snap()!==start&&!confirm('Close without sending? This change is not saved.'))return;$('sheet').close()}
 $('sClose').onclick=tryClose;$('sheet').addEventListener('cancel',e=>{e.preventDefault();tryClose()});
