@@ -44,7 +44,11 @@ main{padding:14px 0 90px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
 .ph{position:relative;aspect-ratio:16/10;background:var(--line)}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{cursor:zoom-in}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+.zoom img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:12px}
+.zoom .zt{color:#fff;text-align:center;max-width:600px}.zoom .zt b{display:block;font-size:18px}.zoom .zt span{color:#c3c9db;font-size:14px}
+.zoom button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
 .ph .num{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 7px;border-radius:8px}
 .ph .top{position:absolute;z-index:1;top:8px;right:8px;background:var(--gold);color:#1e2a4a;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px}
 .hd{padding:12px 12px 0;display:flex;flex-direction:column;gap:4px}
@@ -113,11 +117,11 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .help{font-size:14px;color:var(--mute);margin:10px 0 0}
 @media (max-width:640px){
   .grid{grid-template-columns:1fr;gap:10px}
-  .card{display:grid;grid-template-columns:96px 1fr}
-  .ph{aspect-ratio:auto;width:96px;height:96px;margin:10px 0 0 10px;border-radius:10px;overflow:hidden}
+  .card{display:grid;grid-template-columns:128px 1fr}
+  .ph{aspect-ratio:auto;width:118px;height:118px;margin:10px 0 0 10px;border-radius:12px;overflow:hidden}
   .ph .num{top:4px;left:4px;font-size:11px;padding:1px 5px}
   .ph .top{top:auto;bottom:4px;left:4px;right:auto;font-size:10px;padding:1px 6px}
-  .hd{padding:10px 10px 0 12px;gap:2px}
+  .hd{padding:10px 12px 0 16px;gap:2px}
   .bd{grid-column:1/-1;padding:8px 10px 10px;gap:6px}
   .bd h2,.hd h2{font-size:16px}
   .desc{font-size:13px}
@@ -257,7 +261,7 @@ function render(){
     const v=votes[it.n]||{},mine=v[me],card=num(it.clover),reqs=openReqs(it.n);
     const tally=OWNERS.map(o=>`${o} ${v[o]==='use'?'👍':v[o]==='skip'?'👎':'·'}`).join('  ');
     return `<article class="card" data-n="${it.n}">
-      <div class="ph"><img src="${esc(it.img)}" alt="" loading="lazy"><span class="num">#${it.n}</span>${it.sales>=1000?'<span class="top">Top seller</span>':''}</div>
+      <div class="ph" data-zoom role="button" tabindex="0" aria-label="View larger photo of ${esc(it.name)}"><img src="${esc(it.img)}" alt="" loading="lazy"><span class="num">#${it.n}</span>${it.sales>=1000?'<span class="top">Top seller</span>':''}</div>
       <div class="hd">
         <div class="cat">${esc(it.cat)}</div>
         <h2>${esc(it.name)}</h2>
@@ -277,6 +281,13 @@ function render(){
       </div></article>`}).join('')||'<p class="empty">Nothing matches. Try another category or filter.</p>';
 }
 
+// photo zoom
+function zoom(it){const z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.setAttribute('aria-label','Photo of '+it.name);
+  z.innerHTML=`<button aria-label="Close">✕</button><img src="${esc(it.img)}" alt="${esc(it.name)}"><div class="zt"><b>${esc(it.name)}</b><span>${esc(it.desc||'')}</span><br><span>${it.live?'📷 This photo is live on Uber':'📷 Placeholder photo, not on Uber yet'}</span></div>`;
+  const close=()=>{z.remove();document.removeEventListener('keydown',esc_)};const esc_=e=>{if(e.key==='Escape')close()};
+  z.addEventListener('click',e=>{if(e.target===z||e.target.closest('button'))close()});document.addEventListener('keydown',esc_);document.body.append(z);z.querySelector('button').focus()}
+$('grid').addEventListener('click',e=>{const p=e.target.closest('[data-zoom]');if(!p)return;e.stopPropagation();zoom(items.find(x=>x.n===+p.closest('.card').dataset.n))},true);
+$('grid').addEventListener('keydown',e=>{const p=e.target.closest('[data-zoom]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();zoom(items.find(x=>x.n===+p.closest('.card').dataset.n))}});
 // inline cash edit
 $('grid').addEventListener('input',e=>{const i=e.target.closest('[data-cash]');if(!i)return;
   const card=i.closest('.card'),it=items.find(x=>x.n===+card.dataset.n),oc=num(it.clover),v=num(i.value),nc=cardOf(v),u=unit(it.clover);
