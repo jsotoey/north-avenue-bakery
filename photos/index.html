@@ -181,15 +181,14 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 </section>
 
 <dialog id="who"><div class="sh">
-  <header><div><h3>Who are you?</h3><p class="hint">So everyone can see who sent each change.</p></div></header>
+  <header><div><h3>Who are you?</h3><p class="hint">Tap your name so the activity log shows who did what.</p></div></header>
   <div class="seg" id="whoList">
     <button type="button" data-w="Sam">Sam</button><button type="button" data-w="Andreia">Andreia</button><button type="button" data-w="Enrique">Enrique</button>
-    <button type="button" data-w="Jon">Jon</button><button type="button" data-w="Luis">Luis</button><button type="button" data-w="Team">Team member</button>
+    <button type="button" data-w="Jon">Jon</button><button type="button" data-w="Luis">Luis</button><button type="button" data-w="__other">Someone else</button>
   </div>
-  <div class="f" id="pinBox" hidden><label for="pin">Your 4-digit code</label><input id="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+  <div class="f" id="otherBox" hidden><label for="otherName">Your name</label><input id="otherName" maxlength="30" autocomplete="given-name" style="font-size:18px;font-weight:600"><button class="go" type="button" id="otherGo" style="width:100%;margin-top:8px">Continue</button></div>
   <div class="msg" id="whoMsg"></div>
-  <button class="go" type="button" id="whoGo" hidden>Continue</button>
-  <p class="hint">Team members can browse and send photos. Owners vote on photos. Owners, Jon and Luis can request changes.</p>
+  <p class="hint">Owners vote on photos. Anyone can send photos and request changes; Jon approves every change before it goes live.</p>
 </div></dialog>
 
 <dialog id="sheet"><form class="sh" id="form" onsubmit="return false">
@@ -220,6 +219,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OWNERS=['Sam','Andreia','Enrique'],PEOPLE=[...OWNERS,'Jon','Luis'];
+const validName=n=>/^[A-Za-z\u00C0-\u017F][A-Za-z\u00C0-\u017F .'-]{1,29}$/.test(n||'');
 const TEST=/[?&]test=1/.test(location.search), ADMIN=/[?&]admin=1/.test(location.search);
 const DEALS=['🥧 Free flavored Pastel de Nata on $15+','💵 $5 off $20+ for new customers'];
 const money=v=>v==null?'–':'$'+Number(v).toFixed(2);
@@ -231,26 +231,21 @@ function uberOf(card){let c=Math.round(card*1.3*100);const d=c%10;if(d>=1&&d<=5)
 const when=iso=>{const d=new Date(iso);return d.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
 let items=[],votes={},sent={},log=[],me='',pin='',cat='All',cur=null,type='price',codes=true;
 try{const w=JSON.parse(localStorage.getItem('nabId')||'{}');me=w.who||'';pin=w.pin||''}catch(_){}
-if(![...PEOPLE,'Team'].includes(me))me='';
-function meLabel(){$('meBtn').textContent=me?(me==='Team'?'Team member':me)+' ▾':'Who are you?'}
-let pick='';
-function openWho(){pick='';$('pin').value='';$('pinBox').hidden=true;$('whoGo').hidden=true;$('whoMsg').textContent='';$('whoList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));$('who').showModal()}
+if(!validName(me))me='';
+function meLabel(){$('meBtn').textContent=me?me+' ▾':'Who are you?'}
+function openWho(){$('whoMsg').textContent='';const other=me&&!PEOPLE.includes(me);$('otherBox').hidden=!other;$('otherName').value=other?me:'';
+  $('whoList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===me||(other&&b.dataset.w==='__other')));$('who').showModal()}
+function setMe(n){me=n;pin='';try{localStorage.setItem('nabId',JSON.stringify({who:me}));sessionStorage.setItem('nabAsked','1')}catch(_){}$('who').close();meLabel();render();toast(`Hi ${me}!`)}
+$('otherGo').onclick=()=>{const n=$('otherName').value.trim().replace(/\s+/g,' ');if(!validName(n)){$('whoMsg').className='msg err';$('whoMsg').textContent='Type your first name (letters only).';return}setMe(n)};
+$('otherName').addEventListener('keydown',e=>{if(e.key==='Enter')$('otherGo').click()});
 $('meBtn').onclick=openWho;
-$('who').addEventListener('cancel',e=>{if(!me)e.preventDefault()});
-$('whoList').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;pick=b.dataset.w;$('whoList').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  const needPin=pick!=='Team'&&codes;$('pinBox').hidden=!needPin;$('whoGo').hidden=false;$('whoMsg').textContent='';if(needPin)setTimeout(()=>$('pin').focus(),50)});
-$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('whoGo').click()});
-$('whoGo').addEventListener('click',async()=>{
-  if(!pick)return;
-  if(pick==='Team'){me='Team';pin=''}
-  else{const code=$('pin').value.trim();if(codes&&!/^\d{4,6}$/.test(code)){$('whoMsg').className='msg err';$('whoMsg').textContent='Enter your 4-digit code.';return}
-    const r=await fetch('/api/whoami',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:pick,pin:code})});const d=await r.json().catch(()=>({}));
-    if(!r.ok){$('whoMsg').className='msg err';$('whoMsg').textContent=d.error||'That code does not match.';return}
-    me=pick;pin=code}
-  try{localStorage.setItem('nabId',JSON.stringify({who:me,pin}))}catch(_){}
-  $('who').close();meLabel();render();toast(`Hi ${me==='Team'?'there':me}!`)});
+$('who').addEventListener('cancel',e=>{if(!me)e.preventDefault();else{try{sessionStorage.setItem('nabAsked','1')}catch(_){}}});
+$('whoList').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;
+  if(b.dataset.w==='__other'){$('whoList').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('otherBox').hidden=false;setTimeout(()=>$('otherName').focus(),50);return}
+  setMe(b.dataset.w)});
 meLabel();
-fetch('/api/whoami',{cache:'no-store'}).then(r=>r.json()).then(d=>{codes=!!d.codes}).catch(()=>{}).finally(()=>{if(!me)openWho()});
+let asked=false;try{asked=sessionStorage.getItem('nabAsked')==='1'}catch(_){}
+if(!asked||!me)openWho();
 
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
 
@@ -276,7 +271,7 @@ function cats(){const cs=['All',...new Set(items.map(i=>i.cat))];$('cats').inner
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;cats();render()});
 $('q').addEventListener('input',render);$('show').addEventListener('change',render);
 function render(){
-  const q=$('q').value.trim().toLowerCase(),show=$('show').value,owner=OWNERS.includes(me),canReq=PEOPLE.includes(me);
+  const q=$('q').value.trim().toLowerCase(),show=$('show').value,owner=OWNERS.includes(me),canReq=validName(me);
   const list=items.filter(it=>{
     if(cat!=='All'&&it.cat!==cat)return false;
     if(q&&!(it.name.toLowerCase().includes(q)||String(it.n)===q||(it.desc||'').toLowerCase().includes(q)))return false;
@@ -356,7 +351,7 @@ $('grid').addEventListener('change',async e=>{
   const n=+inp.closest('.card').dataset.n,it=items.find(x=>x.n===n),m=$('m'+n);
   m.className='msg';m.textContent='Sending…';
   try{let blob=inp.files[0];try{blob=await shrink(blob)}catch(_){}
-    const r=await fetch(`/api/photos?n=${n}&name=${encodeURIComponent(it.name)}&who=${encodeURIComponent(me||'Team')}`,{method:'POST',headers:{'content-type':blob.type||'image/jpeg','x-pin':pin},body:blob});
+    const r=await fetch(`/api/photos?n=${n}&name=${encodeURIComponent(it.name)}&who=${encodeURIComponent(me||'Someone')}`,{method:'POST',headers:{'content-type':blob.type||'image/jpeg','x-pin':pin},body:blob});
     const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not send.');
     (sent[n]=sent[n]||[]).push({url:d.url});toast('Photo sent, thank you!');render();loadLog()}
   catch(err){m.className='msg err';m.textContent=(err.message||'Could not send.')+' You can also text it to Jon at 917-328-3255.'}
@@ -378,7 +373,7 @@ function calc(){if(!cur)return;const card=num(cur.clover),u=unit(cur.clover),v=n
   $('sMsg').className='msg err';$('sMsg').textContent=Math.abs(pct)>=40?`Heads up: that is ${pct>0?'+':''}${pct}% vs today. Double-check the price.`:''}
 $('cash').addEventListener('input',calc);
 function openSheet(it){
-  if(!PEOPLE.includes(me)){toast('Tap your name at the top and enter your code to request changes');openWho();return}
+  if(!validName(me)){toast('Tap "Who are you?" at the top first');openWho();return}
   cur=it;$('sCat').textContent=it.cat;$('sName').textContent=it.name;$('cash').value=cashOf(num(it.clover)).toFixed(2);$('reason').value='';setType('price');start=snap();$('sheet').showModal();setTimeout(()=>$('cash').select(),50)}
 let start='';const snap=()=>JSON.stringify([type,$('cash').value,$('txt').value,$('reason').value]);
 function tryClose(){if(snap()!==start&&!confirm('Close without sending? This change is not saved.'))return;$('sheet').close()}

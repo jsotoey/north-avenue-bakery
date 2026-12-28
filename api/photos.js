@@ -55,6 +55,6 @@ export async function POST(request) {
     // Store may have been created as private.
     blob = await put(pathname, body, { ...opts, access: 'private' });
   }
-  try { await addLog({ who: (checkPin(url.searchParams.get('who'), request.headers.get('x-pin')) ? url.searchParams.get('who') : 'Team'), type: 'photo', n, item: String(url.searchParams.get('name') || '').slice(0, 120), url: blob.url }); } catch {}
+  try { await addLog({ who: (/^[A-Za-z\u00C0-\u017F][A-Za-z\u00C0-\u017F .'-]{1,29}$/.test(url.searchParams.get('who') || '') ? url.searchParams.get('who') : 'Someone'), type: 'photo', n, item: String(url.searchParams.get('name') || '').slice(0, 120), url: blob.url }); } catch {}
   return json({ ok: true, url: blob.url });
 }

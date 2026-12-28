@@ -25,7 +25,9 @@ export async function POST(request) {
   const n = Number(b?.n);
   const item = clean(b?.item, 120);
 
-  if (!checkPin(who, b?.pin)) return json({ error: 'Enter your code first (tap your name at the top).' }, 401);
+  const validName = /^[A-Za-z\u00C0-\u017F][A-Za-z\u00C0-\u017F .'-]{1,29}$/.test(who);
+  if (!validName) return json({ error: 'Tap "Who are you?" at the top first.' }, 400);
+  if (PEOPLE.includes(who) && !checkPin(who, b?.pin)) return json({ error: 'Name check failed.' }, 401);
   if (['approve', 'decline', 'done'].includes(b?.action)) {
     if (who !== 'Jon') return json({ error: 'Only Jon can approve or close requests.' }, 403);
     const ref = clean(b.id, 60);
@@ -33,7 +35,6 @@ export async function POST(request) {
     return json({ ok: true, entry: await addLog({ who, type: b.action, ref, n: n || null, item }) });
   }
 
-  if (!PEOPLE.includes(who)) return json({ error: 'Pick your name first.' }, 400);
   if (!Number.isInteger(n) || n < 1 || n > 500) return json({ error: 'Bad item number.' }, 400);
   const type = String(b?.type || '');
   if (!TYPES.includes(type)) return json({ error: 'Pick what needs to change.' }, 400);
