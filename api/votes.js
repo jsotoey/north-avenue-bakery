@@ -3,6 +3,7 @@
 // POST /api/votes {n, voter, choice:'use'|'skip'|null}
 import { put, list, del } from '@vercel/blob';
 import { addLog } from './_log.js';
+import { checkPin } from './_auth.js';
 
 const PREFIX = 'nab-votes/';
 const VOTERS = ['Sam', 'Andreia', 'Enrique'];
@@ -44,7 +45,8 @@ export async function POST(request) {
   const voter = String(body?.voter || '');
   const choice = body?.choice ?? null;
   if (!Number.isInteger(n) || n < 1 || n > 500) return json({ error: 'Bad item number.' }, 400);
-  if (!VOTERS.includes(voter)) return json({ error: 'Pick your name first.' }, 400);
+  if (!VOTERS.includes(voter)) return json({ error: 'Only Sam, Andreia and Enrique vote on photos.' }, 400);
+  if (!checkPin(voter, body?.pin)) return json({ error: 'Enter your code first (tap your name at the top).' }, 401);
   if (choice !== null && !CHOICES.includes(choice)) return json({ error: 'Bad vote.' }, 400);
 
   const base = `${PREFIX}item-${n}--${voter}--`;

@@ -21,6 +21,7 @@ button{cursor:pointer}
 .brand{font-weight:800;font-size:18px;white-space:nowrap}
 .brand small{display:block;font-weight:600;font-size:12px;color:#c3c9db}
 .me{display:flex;align-items:center;gap:6px}
+.mebtn{height:36px;border-radius:18px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;padding:0 14px;font-weight:700}
 .me select{height:36px;border-radius:18px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;padding:0 12px;font-weight:600}
 .me select option{color:#111}
 .tabs{display:flex;gap:4px;margin-top:8px}
@@ -110,6 +111,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .ev .st{grid-column:1/-1;display:flex;gap:8px;align-items:center}
 .pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px}
 .pill.open{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue)}
+.pill.dec{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red)}
 .pill.done{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .ev button{height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:13px}
 .empty{color:var(--mute);text-align:center;padding:40px 0}
@@ -135,9 +137,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <div class="top"><div class="wrap">
   <div class="row1">
     <div class="brand">North Ave Bakery<small>Menu hub · Uber &amp; online</small></div>
-    <div class="me"><select id="me" aria-label="Who are you?">
-      <option value="">Who are you?</option><option>Sam</option><option>Andreia</option><option>Enrique</option><option value="Team">Team member</option>
-    </select></div>
+    <div class="me"><button id="meBtn" class="mebtn" aria-label="Change who you are">Who are you?</button></div>
   </div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tMenu" aria-selected="true">Menu</button>
@@ -164,7 +164,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   </div></div>
   <main class="wrap">
     <div class="deals" id="deals"></div>
-    <p class="help">Tap <b>Request a change</b> to update a price, name or description, or to stop selling an item. Change the cash price right on the card; card and Uber prices update with it. Every request shows up in <b>Activity</b> for everyone.</p>
+    <p class="help">Tap <b>Request a change</b> to update a price, name or description, or to stop selling an item. Change the cash price right on the card; card and Uber prices update with it. Nothing changes on Uber or the register until Jon approves it. Every request shows up in <b>Activity</b> for everyone.</p>
     <div class="grid" id="grid" aria-live="polite"></div>
   </main>
 </section>
@@ -173,15 +173,27 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <main class="wrap">
     <div class="opts" style="margin-bottom:10px">
       <select id="lWho" aria-label="Person"><option value="">Everyone</option><option>Sam</option><option>Andreia</option><option>Enrique</option><option>Team</option><option>Jon</option></select>
-      <select id="lType" aria-label="Type"><option value="">Everything</option><option value="req">Change requests</option><option value="open">Open requests</option><option value="vote">Photo votes</option><option value="photo">Photos sent</option></select>
+      <select id="lType" aria-label="Type"><option value="">Everything</option><option value="req">Change requests</option><option value="open">Not done yet</option><option value="vote">Photo votes</option><option value="photo">Photos sent</option></select>
       <span class="count" id="lCount"></span>
     </div>
     <div class="log" id="log"></div>
   </main>
 </section>
 
-<dialog id="sheet"><form method="dialog" class="sh" id="form">
-  <header><div><div class="cat" id="sCat"></div><h3 id="sName"></h3></div><button class="x" value="cancel" aria-label="Close">✕</button></header>
+<dialog id="who"><div class="sh">
+  <header><div><h3>Who are you?</h3><p class="hint">So everyone can see who sent each change.</p></div></header>
+  <div class="seg" id="whoList">
+    <button type="button" data-w="Sam">Sam</button><button type="button" data-w="Andreia">Andreia</button><button type="button" data-w="Enrique">Enrique</button>
+    <button type="button" data-w="Jon">Jon</button><button type="button" data-w="Luis">Luis</button><button type="button" data-w="Team">Team member</button>
+  </div>
+  <div class="f" id="pinBox" hidden><label for="pin">Your 4-digit code</label><input id="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+  <div class="msg" id="whoMsg"></div>
+  <button class="go" type="button" id="whoGo" hidden>Continue</button>
+  <p class="hint">Team members can browse and send photos. Owners vote on photos. Owners, Jon and Luis can request changes.</p>
+</div></dialog>
+
+<dialog id="sheet"><form class="sh" id="form" onsubmit="return false">
+  <header><div><div class="cat" id="sCat"></div><h3 id="sName"></h3></div><button class="x" type="button" id="sClose" aria-label="Close">✕</button></header>
   <div class="seg" id="sType" role="group" aria-label="What needs to change?">
     <button type="button" data-t="price">Price</button>
     <button type="button" data-t="stop">Stop selling</button>
@@ -196,7 +208,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   </div>
   <div class="f" id="fText" hidden><label for="txt" id="txtL">New wording</label><textarea id="txt" maxlength="300"></textarea></div>
   <p class="hint" id="fStop" hidden>This asks Jon to take the item off Uber and online ordering. It stays on the register.</p>
-  <div class="f"><label for="reason">Reason</label><select id="reason" required>
+  <div class="f"><label for="reason">Reason <span class="hint" style="display:inline">(required)</span></label><select id="reason">
     <option value="">Pick a reason</option><option>Cost went up</option><option>Match the in-store price</option><option>Seasonal</option><option>Sold out for now</option><option>Not selling</option><option>Fix a mistake</option><option>Other</option>
   </select></div>
   <div class="msg" id="sMsg"></div>
@@ -207,7 +219,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const OWNERS=['Sam','Andreia','Enrique'];
+const OWNERS=['Sam','Andreia','Enrique'],PEOPLE=[...OWNERS,'Jon','Luis'];
 const TEST=/[?&]test=1/.test(location.search), ADMIN=/[?&]admin=1/.test(location.search);
 const DEALS=['🥧 Free flavored Pastel de Nata on $15+','💵 $5 off $20+ for new customers'];
 const money=v=>v==null?'–':'$'+Number(v).toFixed(2);
@@ -217,19 +229,37 @@ const cashOf=card=>Math.round(card*0.96*100)/100;
 const cardOf=cash=>Math.round(cash/0.96*100)/100;
 function uberOf(card){let c=Math.round(card*1.3*100);const d=c%10;if(d>=1&&d<=5)c+=5-d;else if(d>=6)c+=9-d;return c/100}
 const when=iso=>{const d=new Date(iso);return d.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
-let items=[],votes={},sent={},log=[],me='',cat='All',cur=null,type='price';
-try{me=localStorage.getItem('nabWho')||localStorage.getItem('nabVoter')||''}catch(_){}
-if(!['Sam','Andreia','Enrique','Team'].includes(me))me='';
-$('me').value=me;
+let items=[],votes={},sent={},log=[],me='',pin='',cat='All',cur=null,type='price',codes=true;
+try{const w=JSON.parse(localStorage.getItem('nabId')||'{}');me=w.who||'';pin=w.pin||''}catch(_){}
+if(![...PEOPLE,'Team'].includes(me))me='';
+function meLabel(){$('meBtn').textContent=me?(me==='Team'?'Team member':me)+' ▾':'Who are you?'}
+let pick='';
+function openWho(){pick='';$('pin').value='';$('pinBox').hidden=true;$('whoGo').hidden=true;$('whoMsg').textContent='';$('whoList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));$('who').showModal()}
+$('meBtn').onclick=openWho;
+$('who').addEventListener('cancel',e=>{if(!me)e.preventDefault()});
+$('whoList').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;pick=b.dataset.w;$('whoList').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  const needPin=pick!=='Team'&&codes;$('pinBox').hidden=!needPin;$('whoGo').hidden=false;$('whoMsg').textContent='';if(needPin)setTimeout(()=>$('pin').focus(),50)});
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('whoGo').click()});
+$('whoGo').addEventListener('click',async()=>{
+  if(!pick)return;
+  if(pick==='Team'){me='Team';pin=''}
+  else{const code=$('pin').value.trim();if(codes&&!/^\d{4,6}$/.test(code)){$('whoMsg').className='msg err';$('whoMsg').textContent='Enter your 4-digit code.';return}
+    const r=await fetch('/api/whoami',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:pick,pin:code})});const d=await r.json().catch(()=>({}));
+    if(!r.ok){$('whoMsg').className='msg err';$('whoMsg').textContent=d.error||'That code does not match.';return}
+    me=pick;pin=code}
+  try{localStorage.setItem('nabId',JSON.stringify({who:me,pin}))}catch(_){}
+  $('who').close();meLabel();render();toast(`Hi ${me==='Team'?'there':me}!`)});
+meLabel();
+fetch('/api/whoami',{cache:'no-store'}).then(r=>r.json()).then(d=>{codes=!!d.codes}).catch(()=>{}).finally(()=>{if(!me)openWho()});
 
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
-$('me').addEventListener('change',()=>{me=$('me').value;try{localStorage.setItem('nabWho',me)}catch(_){}render()});
 
 function tab(which){const m=which==='menu';$('vMenu').hidden=!m;$('vLog').hidden=m;$('tMenu').setAttribute('aria-selected',m);$('tLog').setAttribute('aria-selected',!m);if(!m)renderLog();window.scrollTo({top:0})}
 $('tMenu').onclick=()=>tab('menu');$('tLog').onclick=()=>{tab('log');loadLog()};
 
 // ---- requests derived from the log
-const doneIds=()=>new Set(log.filter(e=>e.type==='done').map(e=>e.ref));
+function statusOf(id){let st='open';for(const e of [...log].reverse()){if(e.ref===id&&['approve','decline','done'].includes(e.type))st={approve:'approved',decline:'declined',done:'done'}[e.type]}return st}
+const doneIds=()=>new Set(log.filter(e=>isReq(e)&&['done','declined'].includes(statusOf(e.id))).map(e=>e.id));
 const isReq=e=>['price','stop','restart','name','desc'].includes(e.type);
 function openReqs(n){const d=doneIds();return log.filter(e=>isReq(e)&&e.n===n&&!d.has(e.id))}
 function reqText(e){
@@ -246,7 +276,7 @@ function cats(){const cs=['All',...new Set(items.map(i=>i.cat))];$('cats').inner
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;cats();render()});
 $('q').addEventListener('input',render);$('show').addEventListener('change',render);
 function render(){
-  const q=$('q').value.trim().toLowerCase(),show=$('show').value,owner=OWNERS.includes(me);
+  const q=$('q').value.trim().toLowerCase(),show=$('show').value,owner=OWNERS.includes(me),canReq=PEOPLE.includes(me);
   const list=items.filter(it=>{
     if(cat!=='All'&&it.cat!==cat)return false;
     if(q&&!(it.name.toLowerCase().includes(q)||String(it.n)===q||(it.desc||'').toLowerCase().includes(q)))return false;
@@ -270,13 +300,13 @@ function render(){
       <div class="bd">
         <div class="tags">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Placeholder photo</span>'}${sent[it.n]?'<span class="tag ok">New photo sent</span>':''}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.length?`<span class="tag req">${reqs.length} open request${reqs.length>1?'s':''}</span>`:''}</div>
         ${card?`<div class="prices" data-p>
-          <div class="pc"><span>Cash</span>${owner?`<label class="cin">$<input inputmode="decimal" data-cash value="${cashOf(card).toFixed(2)}" aria-label="Cash price for ${esc(it.name)}"></label>`:`<b>${money(cashOf(card))}</b>`}<small>Tap to edit${unit(it.clover)?' (per lb)':''}</small></div>
+          <div class="pc"><span>Cash</span>${canReq?`<label class="cin">$<input inputmode="decimal" data-cash value="${cashOf(card).toFixed(2)}" aria-label="Cash price for ${esc(it.name)}"></label>`:`<b>${money(cashOf(card))}</b>`}<small>${canReq?'Tap to edit':'Cash price'}${unit(it.clover)?' (per lb)':''}</small></div>
           <div><span>Card</span><b data-card>${esc(it.clover)}</b><small>Cash + 4%</small></div>
           <div><span>Uber</span><b data-uber>${esc(it.uber)}</b><small>Card + 30%</small></div>
         </div>
         <div class="pchg" data-pchg hidden><select data-reason aria-label="Reason"><option value="">Reason…</option><option>Cost went up</option><option>Match the in-store price</option><option>Seasonal</option><option>Fix a mistake</option><option>Other</option></select><button data-psend>Send</button><button class="cl" data-pcancel>Cancel</button></div>`:''}
         ${owner?`<div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 Photo OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div><div class="tally">${tally}</div>`:''}
-        <div class="acts"><button data-req>✏️ Request a change</button><label>📷 Add photo<input type="file" accept="image/*" capture="environment"></label></div>
+        <div class="acts">${canReq?'<button data-req>✏️ Request a change</button>':''}<label>📷 Add photo<input type="file" accept="image/*" capture="environment"></label></div>
         <div class="msg" id="m${it.n}"></div>
       </div></article>`}).join('')||'<p class="empty">Nothing matches. Try another category or filter.</p>';
 }
@@ -305,7 +335,7 @@ $('grid').addEventListener('click',async e=>{
   if(!reason){m.className='msg err';m.textContent='Pick a reason first.';return}
   const pct=Math.round((v-cashOf(oc))/cashOf(oc)*100);
   if(Math.abs(pct)>=40&&!confirm(`That is ${pct>0?'+':''}${pct}% vs today. Send anyway?`))return;
-  try{const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:me,n:it.n,item:it.name,type:'price',reason,to:{cash:v},from:{cash:cashOf(oc),card:oc,uber:num(it.uber)}})});
+  try{const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:me,pin,n:it.n,item:it.name,type:'price',reason,to:{cash:v},from:{cash:cashOf(oc),card:oc,uber:num(it.uber)}})});
     const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Did not send.');log.unshift(d.entry);toast('Price change sent. Jon will update Clover and Uber.');render()}
   catch(err){m.className='msg err';m.textContent=err.message}
 });
@@ -315,7 +345,7 @@ $('grid').addEventListener('click',async e=>{
   if(e.target.closest('[data-req]')){openSheet(it);return}
   const b=e.target.closest('[data-vote]');if(!b)return;
   const choice=(votes[n]||{})[me]===b.dataset.vote?null:b.dataset.vote;
-  try{const r=await fetch('/api/votes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n,voter:me,choice,item:it.name})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Vote did not save.');
+  try{const r=await fetch('/api/votes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n,voter:me,pin,choice,item:it.name})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Vote did not save.');
     votes[n]=votes[n]||{};if(choice)votes[n][me]=choice;else delete votes[n][me];render();toast(choice?'Vote saved':'Vote cleared');loadLog()}
   catch(err){m.className='msg err';m.textContent=err.message}
 });
@@ -326,7 +356,7 @@ $('grid').addEventListener('change',async e=>{
   const n=+inp.closest('.card').dataset.n,it=items.find(x=>x.n===n),m=$('m'+n);
   m.className='msg';m.textContent='Sending…';
   try{let blob=inp.files[0];try{blob=await shrink(blob)}catch(_){}
-    const r=await fetch(`/api/photos?n=${n}&name=${encodeURIComponent(it.name)}&who=${encodeURIComponent(me||'Team')}`,{method:'POST',headers:{'content-type':blob.type||'image/jpeg'},body:blob});
+    const r=await fetch(`/api/photos?n=${n}&name=${encodeURIComponent(it.name)}&who=${encodeURIComponent(me||'Team')}`,{method:'POST',headers:{'content-type':blob.type||'image/jpeg','x-pin':pin},body:blob});
     const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not send.');
     (sent[n]=sent[n]||[]).push({url:d.url});toast('Photo sent, thank you!');render();loadLog()}
   catch(err){m.className='msg err';m.textContent=(err.message||'Could not send.')+' You can also text it to Jon at 917-328-3255.'}
@@ -348,10 +378,15 @@ function calc(){if(!cur)return;const card=num(cur.clover),u=unit(cur.clover),v=n
   $('sMsg').className='msg err';$('sMsg').textContent=Math.abs(pct)>=40?`Heads up: that is ${pct>0?'+':''}${pct}% vs today. Double-check the price.`:''}
 $('cash').addEventListener('input',calc);
 function openSheet(it){
-  if(!OWNERS.includes(me)){toast('Pick your name at the top first (owners only)');$('me').focus();return}
-  cur=it;$('sCat').textContent=it.cat;$('sName').textContent=it.name;$('cash').value=cashOf(num(it.clover)).toFixed(2);$('reason').value='';setType('price');$('sheet').showModal();setTimeout(()=>$('cash').select(),50)}
+  if(!PEOPLE.includes(me)){toast('Tap your name at the top and enter your code to request changes');openWho();return}
+  cur=it;$('sCat').textContent=it.cat;$('sName').textContent=it.name;$('cash').value=cashOf(num(it.clover)).toFixed(2);$('reason').value='';setType('price');start=snap();$('sheet').showModal();setTimeout(()=>$('cash').select(),50)}
+let start='';const snap=()=>JSON.stringify([type,$('cash').value,$('txt').value,$('reason').value]);
+function tryClose(){if(snap()!==start&&!confirm('Close without sending? This change is not saved.'))return;$('sheet').close()}
+$('sClose').onclick=tryClose;$('sheet').addEventListener('cancel',e=>{e.preventDefault();tryClose()});
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))tryClose()});
 $('send').addEventListener('click',async()=>{
-  const card=num(cur.clover),body={who:me,n:cur.n,item:cur.name,type,reason:$('reason').value};
+  if(!$('reason').value){$('sMsg').className='msg err';$('sMsg').textContent='Not sent yet: pick a reason for the change above.';$('reason').focus();return}
+  const card=num(cur.clover),body={who:me,pin,n:cur.n,item:cur.name,type,reason:$('reason').value};
   if(type==='price'){body.to={cash:num($('cash').value)};body.from={cash:cashOf(card),card,uber:num(cur.uber)}}
   if(type==='name')body.from=cur.name,body.to=$('txt').value;
   if(type==='desc')body.from=cur.desc||'',body.to=$('txt').value;
@@ -367,16 +402,20 @@ function evText(e){
   if(e.type==='vote')return e.choice==='use'?'👍 Photo OK':e.choice==='skip'?'👎 Don\'t use this photo':'Cleared photo vote';
   if(e.type==='photo')return `📷 Sent a new photo`;
   if(e.type==='done')return '✅ Marked a request done';
+  if(e.type==='approve')return '👍 Approved a request';
+  if(e.type==='decline')return '✋ Declined a request';
   return esc(e.type)}
 function renderLog(){
   const who=$('lWho').value,t=$('lType').value,d=doneIds();
   const list=log.filter(e=>(TEST||e.n!==499)&&(!who||e.who===who)&&(!t||(t==='req'&&isReq(e))||(t==='open'&&isReq(e)&&!d.has(e.id))||e.type===t));
   $('lCount').textContent=`${list.length} entries`;
-  $('log').innerHTML=list.map(e=>`<div class="ev"><span class="w">${esc(e.who)} · ${esc(e.item||'')}</span><span class="t">${when(e.at)}</span><div class="s">${evText(e)}</div>${isReq(e)?`<div class="st"><span class="pill ${d.has(e.id)?'done':'open'}">${d.has(e.id)?'Done':'Open'}</span>${ADMIN&&!d.has(e.id)?`<button data-done="${esc(e.id)}" data-n="${e.n}" data-item="${esc(e.item)}">Mark done</button>`:''}</div>`:''}</div>`).join('')||'<p class="empty">Nothing here yet.</p>'}
+  $('log').innerHTML=list.map(e=>`<div class="ev"><span class="w">${esc(e.who)} · ${esc(e.item||'')}</span><span class="t">${when(e.at)}</span><div class="s">${evText(e)}</div>${isReq(e)?(()=>{const st=statusOf(e.id),L={open:'Waiting for Jon',approved:'Approved, being updated',declined:'Declined',done:'Done in Clover & Uber'};
+  const jb=me==='Jon'&&!['done','declined'].includes(st)?`${st==='open'?`<button data-act="approve" data-id="${esc(e.id)}" data-n="${e.n}" data-item="${esc(e.item)}">Approve</button><button data-act="decline" data-id="${esc(e.id)}" data-n="${e.n}" data-item="${esc(e.item)}">Decline</button>`:''}<button data-act="done" data-id="${esc(e.id)}" data-n="${e.n}" data-item="${esc(e.item)}">Mark done</button>`:'';
+  return `<div class="st"><span class="pill ${st==='done'?'done':st==='declined'?'dec':'open'}">${L[st]}</span>${jb}</div>`})():''}</div>`).join('')||'<p class="empty">Nothing here yet.</p>'}
 $('lWho').onchange=renderLog;$('lType').onchange=renderLog;
-$('log').addEventListener('click',async e=>{const b=e.target.closest('[data-done]');if(!b)return;
-  const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:'Jon',action:'done',id:b.dataset.done,n:+b.dataset.n,item:b.dataset.item})});
-  const d=await r.json().catch(()=>({}));if(r.ok){log.unshift(d.entry);renderLog();render();toast('Marked done')}else toast(d.error||'Could not save')});
+$('log').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;
+  const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:me,pin,action:b.dataset.act,id:b.dataset.id,n:+b.dataset.n,item:b.dataset.item})});
+  const d=await r.json().catch(()=>({}));if(r.ok){log.unshift(d.entry);renderLog();render();toast({approve:'Approved',decline:'Declined',done:'Marked done'}[b.dataset.act])}else toast(d.error||'Could not save')});
 
 // ---- data (always fresh)
 const busy=()=>!!document.querySelector('[data-pchg]:not([hidden])')||document.activeElement?.matches?.('[data-cash]');

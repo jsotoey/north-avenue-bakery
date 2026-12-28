@@ -3,6 +3,7 @@
 // GET  /api/photos                     -> which item numbers already have photos
 import { put, list } from '@vercel/blob';
 import { addLog } from './_log.js';
+import { checkPin } from './_auth.js';
 
 const PREFIX = 'nab-photos/';
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -54,6 +55,6 @@ export async function POST(request) {
     // Store may have been created as private.
     blob = await put(pathname, body, { ...opts, access: 'private' });
   }
-  try { await addLog({ who: String(url.searchParams.get('who') || 'Team').slice(0, 30), type: 'photo', n, item: String(url.searchParams.get('name') || '').slice(0, 120), url: blob.url }); } catch {}
+  try { await addLog({ who: (checkPin(url.searchParams.get('who'), request.headers.get('x-pin')) ? url.searchParams.get('who') : 'Team'), type: 'photo', n, item: String(url.searchParams.get('name') || '').slice(0, 120), url: blob.url }); } catch {}
   return json({ ok: true, url: blob.url });
 }

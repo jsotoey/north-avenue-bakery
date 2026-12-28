@@ -3,7 +3,8 @@
 // POST /api/changes { who, n, item, type, from, to, reason }   -> logs a request
 // POST /api/changes { who:'Jon', action:'done', id, n, item }  -> marks a request done
 // type: price | stop | restart | name | desc
-import { addLog, readLog, json, OWNERS } from './_log.js';
+import { addLog, readLog, json } from './_log.js';
+import { checkPin, PEOPLE } from './_auth.js';
 
 const TYPES = ['price', 'stop', 'restart', 'name', 'desc'];
 export const REASONS = ['Cost went up', 'Match the in-store price', 'Seasonal', 'Sold out for now', 'Not selling', 'Fix a mistake', 'Other'];
@@ -24,14 +25,15 @@ export async function POST(request) {
   const n = Number(b?.n);
   const item = clean(b?.item, 120);
 
-  if (b?.action === 'done') {
-    if (who !== 'Jon') return json({ error: 'Only Jon can mark requests done.' }, 403);
+  if (!checkPin(who, b?.pin)) return json({ error: 'Enter your code first (tap your name at the top).' }, 401);
+  if (['approve', 'decline', 'done'].includes(b?.action)) {
+    if (who !== 'Jon') return json({ error: 'Only Jon can approve or close requests.' }, 403);
     const ref = clean(b.id, 60);
     if (!/^[0-9]+-[a-z0-9]+$/.test(ref)) return json({ error: 'Bad request id.' }, 400);
-    return json({ ok: true, entry: await addLog({ who, type: 'done', ref, n: n || null, item }) });
+    return json({ ok: true, entry: await addLog({ who, type: b.action, ref, n: n || null, item }) });
   }
 
-  if (!OWNERS.includes(who)) return json({ error: 'Pick your name first.' }, 400);
+  if (!PEOPLE.includes(who)) return json({ error: 'Pick your name first.' }, 400);
   if (!Number.isInteger(n) || n < 1 || n > 500) return json({ error: 'Bad item number.' }, 400);
   const type = String(b?.type || '');
   if (!TYPES.includes(type)) return json({ error: 'Pick what needs to change.' }, 400);
