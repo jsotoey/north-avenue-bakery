@@ -163,7 +163,7 @@ function render(){
       <div class="ph"><img src="${esc(it.img)}" alt="Current photo for ${esc(it.name)}" loading="lazy"><span class="num">#${it.n}</span>${top?'<span class="top">Top seller</span>':''}<span class="tag t-${k}">${s?'New photo sent':(it.live?'Photo on Uber now':esc(label[it.kind]))}</span></div>
       <div class="bd"><h2>${esc(it.name)}</h2><small>${esc(it.cat)}</small>
       ${it.clover?`<div class="price"><span>Cash <b>${money(cashOf(num(it.clover)))}${unit(it.clover)}</b></span><span>Register (card) <b>${esc(it.clover)}</b></span><span>Uber <b>${esc(it.uber)}</b></span></div>`:''}${it.offer?`<span class="deal">🔥 ${esc(it.offer)}</span>`:''}${it.note?`<div class="note">${esc(it.note)}</div>`:''}
-      <span class="live ${it.live?'on':'off'}">${it.live?'✅ Live on Uber now':'🕒 Planned, not live yet'}</span>
+      <span class="live ${it.live?'on':'off'}">${it.live?'📷 This photo is live on Uber':'📷 Photo not on Uber yet'}</span>
       <div class="vote"><button class="y" data-vote="use" data-n="${it.n}" aria-pressed="${mine==='use'}">👍 Use for now</button><button class="n" data-vote="skip" data-n="${it.n}" aria-pressed="${mine==='skip'}">👎 Don't use</button></div>
       <div class="tally">${tallyHtml(it.n)}</div>
       ${(()=>{const r=(changes[it.n]||{})[me]||{};return `<details class="chg"${r.cash||r.stop||r.note?' open':''}><summary>✏️ Ask for a change</summary>
@@ -240,9 +240,9 @@ $('grid').addEventListener('click',async e=>{
 
 whoRender();setFilter(filter);
 function loadVotes(){fetch('/api/votes',{cache:'no-store'}).then(r=>r.json()).then(d=>{votes=d.votes||{};render()}).catch(()=>{})}
-loadVotes();setInterval(loadVotes,30000);
+loadVotes();setInterval(()=>{if(!document.hidden)loadVotes()},120000);
 function loadChanges(){fetch('/api/changes',{cache:'no-store'}).then(r=>r.json()).then(d=>{changes=d.changes||{};if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest('.chg'))render()}).catch(()=>{})}
-loadChanges();setInterval(loadChanges,45000);
+loadChanges();setInterval(()=>{if(!document.hidden)loadChanges()},120000);
 fetch('/photos/items.json').then(r=>r.json()).then(d=>{items=d;if(/[?&]test=1/.test(location.search))items=[{n:499,name:'TEST ITEM (ignore)',cat:'Test',img:'/photos/img/keep.jpg',kind:'stock',score:0,sales:0,live:false},...items];$('status').textContent='Sorted by what sells most. Numbers match the photo sheets Jon sent.';render()}).catch(()=>{$('status').textContent='Could not load the menu. Refresh to try again.'});
 
 function loadSent(){
@@ -251,7 +251,8 @@ function loadSent(){
     if(!ready){$('status').className='note warn';$('status').textContent='You can browse now. Uploading turns on shortly. You can also text photos to 917-328-3255.'}
   }).catch(()=>{});
 }
-loadSent(); setInterval(loadSent,60000);
+loadSent(); setInterval(()=>{if(!document.hidden)loadSent()},180000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadVotes();loadChanges();loadSent()}});
 }
 </script>
 </body>
