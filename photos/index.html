@@ -155,6 +155,98 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   .prices{gap:4px;font-size:11px}.prices div{padding:4px 2px}.prices b{font-size:15px}
   .vote button,.acts button,.acts label{height:38px;font-size:14px}
 }
+/* ===== overview ===== */
+.home{padding:18px 14px 90px;display:flex;flex-direction:column;gap:18px}
+.hello h1{margin:0;font-size:26px;letter-spacing:-.01em}
+.hello p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.live{text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:light-dark(#1d7a44,#6fe0a0);margin-top:8px}
+.live i{width:8px;height:8px;border-radius:4px;background:#06c167;box-shadow:0 0 0 4px color-mix(in srgb,#06c167 25%,transparent)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:4px;font:inherit}
+.kpi b{font-size:30px;line-height:1;letter-spacing:-.02em}
+.kpi b small{font-size:15px;color:var(--mute);font-weight:600;letter-spacing:0}
+.kpi span{font-size:13px;color:var(--mute);font-weight:600}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--ok);transition:width .6s ease}
+.bar.gold i{background:var(--gold)}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:4px 0 -6px;font-size:18px}
+.sec button{border:0;background:none;color:var(--gold);font-weight:700;font-size:14px;padding:4px 0}
+.offers{display:flex;flex-direction:column;gap:8px}
+.offer{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:12px 14px;font-weight:700}
+.offer em{font-style:normal;font-size:22px}
+.offer small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.tops{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;margin:0 -14px;padding-left:14px;scrollbar-width:none}
+.tcard{flex:none;width:150px;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;padding:0;color:var(--ink);font:inherit;display:flex;flex-direction:column}
+.tcard .im{position:relative;aspect-ratio:1;background:var(--line)}
+.tcard img{width:100%;height:100%;object-fit:cover;display:block}
+.tcard .rk{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:13px;background:var(--gold);color:var(--gold-ink);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.tcard .np{position:absolute;bottom:8px;left:8px;right:8px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:3px 6px;text-align:center}
+.tcard .tx{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.tcard .tx b{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tcard .tx span{font-size:13px;color:var(--mute)}
+.todo{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.td{display:grid;grid-template-columns:40px 1fr auto 14px;align-items:center;gap:10px;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:var(--ink);font:inherit}
+.td:last-child{border-bottom:0}
+.td .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--panel2)}
+.td.urgent .ic{background:color-mix(in srgb,var(--red) 22%,transparent)}
+.td b{display:block;font-size:15px}.td small{display:block;color:var(--mute);font-size:13px}
+.td .n{min-width:30px;height:26px;border-radius:13px;background:var(--panel2);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.td.urgent .n{background:var(--red);color:#fff}
+.chev{color:var(--mute);font-size:20px;line-height:1}
+.done-all{padding:18px;text-align:center;color:var(--mute)}
+.recent .ev{grid-template-columns:1fr auto}
+details.help summary{cursor:pointer;font-weight:700}
+/* ===== slim menu list ===== */
+.list{display:flex;flex-direction:column;gap:18px}
+.grp h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);display:flex;gap:6px}
+.grp h3 span{font-weight:600;opacity:.7}
+.rows{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:grid;grid-template-columns:60px 1fr 14px;gap:12px;align-items:center;width:100%;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:var(--ink);font:inherit}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--panel2)}
+.row .th{width:60px;height:60px;border-radius:12px;object-fit:cover;background:var(--line);display:block}
+.row .rb{min-width:0;display:flex;flex-direction:column;gap:3px}
+.row .rn{font-weight:700;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .rp{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .rp b{color:var(--ink);font-weight:700}
+.row .rs{display:flex;gap:5px;flex-wrap:wrap}
+.pl{font-size:11px;font-weight:800;padding:2px 7px;border-radius:7px;background:var(--panel2);color:var(--mute);border:1px solid var(--line);white-space:nowrap}
+.pl.g{background:color-mix(in srgb,var(--ok) 20%,transparent);color:light-dark(#1d7a44,#6fe0a0);border-color:transparent}
+.pl.w{background:color-mix(in srgb,#e8a33d 20%,transparent);color:light-dark(#8a5a00,#f3c27a);border-color:transparent}
+.pl.b{background:color-mix(in srgb,var(--blue) 22%,transparent);color:light-dark(#2a56b8,#9fbcff);border-color:transparent}
+.pl.r{background:var(--red);color:#fff;border-color:transparent}
+.pl.d{background:color-mix(in srgb,var(--gold) 26%,transparent);color:light-dark(#7a5a12,#f0cf7f);border-color:transparent}
+.row.isgood .th{outline:3px solid var(--ok);outline-offset:-3px}
+/* ===== item detail ===== */
+dialog#det{max-width:none;width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:var(--bg);color:var(--ink)}
+@media (min-width:760px){dialog#det{width:min(720px,94vw);height:min(920px,94vh);margin:auto;border-radius:20px;border-top:4px solid var(--gold)}}
+#det .dv{display:flex;flex-direction:column;height:100%}
+#det .dh{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:10px 12px;background:var(--navy);color:#fff}
+#det .dh button{height:38px;border-radius:19px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;padding:0 14px}
+#det .dh .pos{font-size:13px;color:#c3c9db;text-align:center;font-weight:600}
+#det .db{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#det .df{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
+#det .df button{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:800;font-size:15px}
+#det .df button:disabled{opacity:.35}
+#det .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.card.det{border:0;border-radius:0;background:transparent;display:block;overflow:visible}
+.det .hero{position:relative;aspect-ratio:4/3;max-height:34vh;width:100%;background:var(--line);cursor:zoom-in;overflow:hidden}
+.det .hero img{width:100%;height:100%;object-fit:cover;display:block}
+.det .hero .zoomhint{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:10px}
+.det .hero .num{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 8px;border-radius:8px}
+.det .hero .top{position:absolute;top:10px;right:10px;background:var(--gold);color:#1e2a4a;font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px}
+.det .dwrap{padding:14px 14px 24px;display:flex;flex-direction:column;gap:14px;max-width:680px;margin:0 auto}
+.det h2{margin:2px 0 0;font-size:24px;line-height:1.2;letter-spacing:-.01em}
+.det .desc{font-size:15px}
+.optseg{display:flex;gap:6px;flex-wrap:wrap}
+.optseg button{flex:1;min-width:90px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.optseg button small{font-weight:600;font-size:12px;color:var(--mute)}
+.optseg button[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.blk{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.blk>h4{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.lnk{border:0;background:none;color:light-dark(#b3261e,#ff9d97);font-weight:700;font-size:14px;padding:6px 0;text-align:center}
+.det .acts{margin-top:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -165,19 +257,38 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
     <div class="me"><a class="uber" href="https://www.ubereats.com/store/north-avenue-bakery/XUDyw_jPXbmWyT7RhvTCkw" target="_blank" rel="noopener">Uber Eats ↗</a><button id="meBtn" class="mebtn" aria-label="Change who you are">Who are you?</button></div>
   </div>
   <div class="tabs" role="tablist">
-    <button role="tab" id="tMenu" aria-selected="true">Menu</button>
+    <button role="tab" id="tHome" aria-selected="true">Overview</button>
+    <button role="tab" id="tMenu" aria-selected="false">Menu</button>
     <button role="tab" id="tLog" aria-selected="false">Activity</button>
   </div>
 </div></div>
 
-<section id="vMenu">
+<section id="vHome">
+  <main class="wrap home">
+    <div class="hello"><h1 id="hi">Good morning</h1><p id="hiSub">Here's where the menu stands today.</p><a class="live" href="https://www.ubereats.com/store/north-avenue-bakery/XUDyw_jPXbmWyT7RhvTCkw" target="_blank" rel="noopener"><i></i>Live on Uber Eats · see what customers see ↗</a></div>
+    <div class="kpis" id="kpis"></div>
+    <div id="alert"></div>
+    <h3 class="sec">Needs attention</h3>
+    <div class="todo" id="todo"></div>
+    <h3 class="sec">Top sellers <button type="button" data-go="menu">Full menu ›</button></h3>
+    <div class="tops" id="tops"></div>
+    <h3 class="sec">Running on Uber now</h3>
+    <div class="offers" id="deals"></div>
+    <h3 class="sec">Latest activity <button type="button" data-go="log">See all ›</button></h3>
+    <div class="log recent" id="recent"></div>
+    <details class="help"><summary>How this works</summary><ol><li>Open any item to see its photo, description and all three prices.</li><li>Tap the <span class="hl">gold cash price</span> to change it, or <span class="hl">Request a change</span> for anything else. Pick a reason and send.</li><li>Jon approves it, then it goes live on Uber and the register. Track it in <b>Activity</b>.</li><li>When everything on an item looks right, tap <span class="hl">☐ All good</span>.</li></ol></details>
+  </main>
+</section>
+
+<section id="vMenu" hidden>
   <div class="tool"><div class="wrap">
     <div class="srow"><input type="search" id="q" placeholder="Search, e.g. nata" aria-label="Search the menu">
       <select id="show" aria-label="Show">
         <option value="all">All items</option>
         <option value="unchecked">Not checked yet</option>
         <option value="good">Checked: all good</option>
-        <option value="needphoto">Needs a real photo</option>
+        <option value="topnophoto">Top sellers with no Uber photo</option>
+        <option value="needphoto">No photo on Uber yet</option>
         <option value="live">Photo live on Uber</option>
         <option value="tovote">My photo votes left</option>
         <option value="req">Has open requests</option>
@@ -187,10 +298,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
     <div class="cnt"><span id="count"></span><span id="prog"></span></div>
   </div></div>
   <main class="wrap">
-    <div class="deals" id="deals"></div>
-    <div class="help"><b>How it works</b><ol><li>Tap the <span class="hl">gold cash price</span> to change it, or <span class="hl">Request a change</span> for anything else.</li><li>Pick a reason and send.</li><li>Jon approves it, then it goes live on Uber and the register. Track it in <b>Activity</b>.</li><li>When the photo, name, prices and description all look right, tap <span class="hl">☐ All good</span>.</li></ol></div>
-    <div id="alert"></div>
-    <div class="grid" id="grid" aria-live="polite"></div>
+    <div class="list" id="grid"></div>
   </main>
 </section>
 
@@ -214,6 +322,12 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <div class="f" id="otherBox" hidden><label for="otherName">Your name</label><input id="otherName" maxlength="30" autocomplete="given-name" style="font-size:18px;font-weight:600"><button class="go" type="button" id="otherGo" style="width:100%;margin-top:8px">Continue</button></div>
   <div class="msg" id="whoMsg"></div>
   <p class="hint">Owners vote on photos. Anyone can send photos and request changes; Jon approves every change before it goes live.</p>
+</div></dialog>
+
+<dialog id="det" aria-label="Item details"><div class="dv">
+  <div class="dh"><button type="button" id="dBack" aria-label="Back to list">‹ Back</button><div class="pos" id="dPos"></div><span style="width:70px"></span></div>
+  <div class="db" id="detBody"></div>
+  <div class="df"><button type="button" id="dPrev">‹ Previous</button><button type="button" id="dNext">Next ›</button></div>
 </div></dialog>
 
 <dialog id="sheet"><form class="sh" id="form" onsubmit="return false">
@@ -273,11 +387,14 @@ meLabel();
 let asked=false;try{asked=sessionStorage.getItem('nabAsked')==='1'}catch(_){}
 if(!asked||!me)openWho();
 
-function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+const host=()=>[...document.querySelectorAll('dialog[open]')].pop()||document.body;
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;host().append(e);setTimeout(()=>e.remove(),2600)}
 
-function tab(which){const m=which==='menu';$('vMenu').hidden=!m;$('vLog').hidden=m;$('tMenu').setAttribute('aria-selected',m);$('tLog').setAttribute('aria-selected',!m);if(!m)renderLog();window.scrollTo({top:0})}
-$('tMenu').onclick=()=>tab('menu');
-document.addEventListener('click',e=>{if(e.target.closest('[data-goto-log]')){tab('log');$('lType').value='open';renderLog()}});$('tLog').onclick=()=>{tab('log');loadLog()};
+function tab(which){for(const [k,v,t] of [['home','vHome','tHome'],['menu','vMenu','tMenu'],['log','vLog','tLog']]){$(v).hidden=k!==which;$(t).setAttribute('aria-selected',k===which)}
+  if(which==='log')renderLog();if(which==='menu')setTh();window.scrollTo({top:0})}
+$('tHome').onclick=()=>tab('home');$('tMenu').onclick=()=>tab('menu');
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;if($('det').open)$('det').close();if(g.dataset.go==='log'){$('lType').value=g.dataset.lt||'';tab('log');loadLog()}else{if(g.dataset.show){$('show').value=g.dataset.show;cat='All';cats();$('q').value=''}tab('menu');render()}});
+$('tLog').onclick=()=>{tab('log');loadLog()};
 
 // ---- requests derived from the log
 function statusOf(id){let st='open';for(const e of [...log].reverse()){if(e.ref===id&&['approve','decline','done'].includes(e.type))st={approve:'approved',decline:'declined',done:'done'}[e.type]}return st}
@@ -299,14 +416,31 @@ function goodOf(n){for(const e of log){if(e.type==='check'&&e.n===n)return e.ok?
 
 // ---- menu
 function cats(){const cs=['All',...new Set(items.map(i=>i.cat))];$('cats').innerHTML=cs.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}
-$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;cats();render();const g=$('grid').getBoundingClientRect().top;if(g<0)$('grid').firstElementChild?.scrollIntoView({block:'start'})});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;cats();render();window.scrollTo({top:0})});
 $('q').addEventListener('input',render);$('show').addEventListener('change',render);
+const topKeys=()=>allUnits().sort((a,b)=>usales(b)-usales(a)).slice(0,20).map(ukey);
+const usales=m=>m.reduce((t,x)=>t+(x.sales||0),0);
+const ukey=m=>m[0].group||('n'+m[0].n);
+function allUnits(){const out=[],sn={};for(const it of items){if(it.n===499&&!TEST)continue;if(it.group){if(sn[it.group])continue;sn[it.group]=1;out.push(items.filter(x=>x.group===it.group).sort((a,b)=>a.gi-b.gi))}else out.push([it])}return out}
+const ulive=m=>m.some(x=>x.live),ugood=m=>m.every(x=>goodOf(x.n)),ureqs=m=>m.flatMap(x=>openReqs(x.n));
+const uname=m=>m[0].group||m[0].name;
+function pickOf(mem){return mem.find(x=>x.n===sel[ukey(mem)])||mem[0]}
+let listUnits=[],detList=[],detIdx=-1;
+function priceLine(mem){if(mem.length===1){const it=mem[0];return `<b>${esc(it.uber)}</b> Uber · ${money(cashOf(num(it.clover)))}${unit(it.clover)} cash`}
+  return mem.map(x=>`${esc(x.opt)} <b>${esc(x.uber)}</b>`).join(' · ')}
+function pills(mem){const rq=ureqs(mem),out=[];
+  if(rq.some(r=>r.type==='photo_down'))out.push('<span class="pl r">🚫 Photo down</span>');
+  if(ugood(mem))out.push('<span class="pl g">✓ All good</span>');
+  out.push(ulive(mem)?'<span class="pl g">📷 On Uber</span>':'<span class="pl w">No Uber photo</span>');
+  if(rq.length)out.push(`<span class="pl b">${rq.length} request${rq.length>1?'s':''}</span>`);
+  if(mem.some(x=>x.offer))out.push('<span class="pl d">🔥 Deal</span>');
+  return out.join('')}
 function render(){
-  const q=$('q').value.trim().toLowerCase(),show=$('show').value,owner=OWNERS.includes(me),canReq=validName(me);
+  const q=$('q').value.trim().toLowerCase(),show=$('show').value,owner=OWNERS.includes(me);
   const match=it=>{
     if(cat!=='All'&&it.cat!==cat)return false;
-    if(q&&!(it.name.toLowerCase().includes(q)||String(it.n)===q||(it.desc||'').toLowerCase().includes(q)))return false;
-    if(show==='needphoto')return it.kind!=='real'&&!sent[it.n];
+    if(q&&!(it.name.toLowerCase().includes(q)||String(it.n)===q||(it.desc||'').toLowerCase().includes(q)||(it.group||'').toLowerCase().includes(q)))return false;
+    if(show==='needphoto')return !it.live&&!sent[it.n];
     if(show==='live')return it.live;
     if(show==='tovote')return owner&&!(votes[it.n]||{})[me];
     if(show==='req')return openReqs(it.n).length>0;
@@ -314,63 +448,105 @@ function render(){
     if(show==='unchecked')return !goodOf(it.n);
     if(show==='good')return !!goodOf(it.n);
     return true};
-  const units=[],seen={};
-  for(const it of items){if(it.group){if(seen[it.group])continue;seen[it.group]=1;const mem=items.filter(x=>x.group===it.group).sort((a,b)=>a.gi-b.gi);if(mem.some(match))units.push(mem)}else if(match(it))units.push([it])}
-  $('count').textContent=`${units.length} menu item${units.length===1?'':'s'}`;
-  const all=[],sn={};for(const it of items){if(it.n===499)continue;if(it.group){if(sn[it.group])continue;sn[it.group]=1;all.push(items.filter(x=>x.group===it.group))}else all.push([it])}
-  $('prog').innerHTML=`✅ <b>${all.filter(m=>m.every(x=>goodOf(x.n))).length}</b> of ${all.length} all good`;
-  const urgent=log.filter(e=>e.type==='photo_down'&&!['done','declined'].includes(statusOf(e.id)));
-  $('alert').innerHTML=urgent.length?`<div class="alert" data-goto-log>🚫 ${urgent.length} photo${urgent.length>1?'s':''} flagged to come down: ${urgent.map(e=>esc(e.item)).join(', ')}. Tap to see.</div>`:'';
-  $('grid').innerHTML=units.map(mem=>{
-    const g=mem[0].group,it=mem.find(x=>x.n===sel[g])||mem.find(match)||mem[0],same=mem.length>1&&mem.every(x=>x.img===mem[0].img);
-    const v=votes[it.n]||{},mine=v[me],card=num(it.clover),reqs=openReqs(it.n);
-    const allGood=mem.every(x=>goodOf(x.n)),gk=goodOf(it.n);
-    const tally=OWNERS.map(o=>`${o} ${v[o]==='use'?'👍':v[o]==='skip'?'👎':'·'}`).join('  ');
-    return `<article class="card${allGood?' isgood':''}" data-n="${it.n}">
-      <div class="ph" data-zoom role="button" tabindex="0" aria-label="View larger photo of ${esc(it.name)}"><img src="${esc(it.img)}" alt="" loading="lazy"><span class="num">#${it.n}</span>${it.sales>=1000?'<span class="top">Top seller</span>':''}</div>
-      <div class="hd">
-        <div class="cat">${esc(it.cat)}</div>
-        <h2>${esc(g||it.name)}</h2>
-        ${mem.length>1?`<label class="opt"><span>${mem.length} options</span><select data-opt="${esc(g)}" aria-label="Choose option">${mem.map(x=>`<option value="${x.n}"${x.n===it.n?' selected':''}>${esc(x.opt)} · ${esc(x.uber)} Uber</option>`).join('')}</select></label>`:''}
-        ${it.desc?`<p class="desc">${esc(it.desc)}</p>`:''}
-      </div>
-      <div class="bd">
-        <div class="tags">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Placeholder photo</span>'}${sent[it.n]?'<span class="tag ok">New photo sent</span>':''}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.some(r=>r.type==='photo_down')?'<span class="tag bad">🚫 Photo flagged to come down</span>':''}${reqs.length?`<span class="tag req">${reqs.length} open request${reqs.length>1?'s':''}</span>`:''}</div>
-        ${card?`<div class="prices" data-p>
-          <div class="pc"><span>Cash</span>${canReq?`<label class="cin">$<input inputmode="decimal" data-cash value="${cashOf(card).toFixed(2)}" aria-label="Cash price for ${esc(it.name)}"></label>`:`<b>${money(cashOf(card))}</b>`}<small>${canReq?'Tap to edit':'Cash price'}${unit(it.clover)?' (per lb)':''}</small></div>
-          <div><span>Card</span><b data-card>${esc(it.clover)}</b><small>Cash + 4%</small></div>
-          <div><span>Uber</span><b data-uber>${esc(it.uber)}</b><small>Card + 30%</small></div>
-        </div>
-        <div class="pchg" data-pchg hidden><select data-reason aria-label="Reason"><option value="">Reason…</option><option>Cost went up</option><option>Match the in-store price</option><option>Seasonal</option><option>Fix a mistake</option><option>Other</option></select><button data-psend>Send</button><button class="cl" data-pcancel>Cancel</button></div>`:''}
-        ${owner&&same?`<div class="tally">One photo for all ${mem.length} options. Your vote counts for all.</div>`:''}${owner?`<div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 Photo OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div><div class="tally">${tally}</div>`:''}
-        ${it.live&&canReq&&!openReqs(it.n).some(r=>r.type==='photo_down')?`<button class="down" data-down>🚫 Wrong photo? Take it down</button>`:''}
-        ${canReq?`<button class="good" data-good aria-pressed="${allGood}"><span class="bx">${allGood?'✓':''}</span><span>${allGood?`All good${mem.length>1?` (all ${mem.length} options)`:''}`:`All good?${mem.length>1?` (all ${mem.length} options)`:''}`}<small>${allGood?`Checked by ${esc(gk.who)} · ${when(gk.at)} · tap to undo`:'Photo, name, prices and description look right'}</small></span></button>`:''}
-        <div class="acts">${canReq?'<button data-req>✏️ Request a change</button>':''}<label>📷 Add photo<input type="file" accept="image/*" capture="environment"></label></div>
-        <div class="msg" id="m${it.n}"></div>
-      </div></article>`}).join('')||'<p class="empty">Nothing matches. Try another category or filter.</p>';
+  const tk=show==='topnophoto'?new Set(topKeys()):null;
+  listUnits=allUnits().filter(m=>m.some(match)&&(!tk||(tk.has(ukey(m))&&!ulive(m))));
+  const all=allUnits();
+  $('count').textContent=`${listUnits.length} menu item${listUnits.length===1?'':'s'}`;
+  $('prog').innerHTML=`✅ <b>${all.filter(ugood).length}</b> of ${all.length} all good`;
+  const byCat=[];for(const m of listUnits){let g=byCat.find(x=>x.c===m[0].cat);if(!g)byCat.push(g={c:m[0].cat,u:[]});g.u.push(m)}
+  listUnits=byCat.flatMap(g=>g.u);
+  $('grid').innerHTML=byCat.map(g=>`<div class="grp"><h3>${esc(g.c)} <span>· ${g.u.length}</span></h3><div class="rows">${g.u.map(m=>{const it=pickOf(m);
+    return `<button class="row${ugood(m)?' isgood':''}" data-k="${esc(ukey(m))}"><img class="th" src="${esc(it.img)}" alt="" loading="lazy"><span class="rb"><span class="rn">${esc(uname(m))}</span><span class="rp">${priceLine(m)}</span><span class="rs">${pills(m)}</span></span><span class="chev">›</span></button>`}).join('')}</div></div>`).join('')||'<p class="empty">Nothing matches. Try another category or filter.</p>';
+  renderHome();
+  if($('det').open)renderDet();
 }
-
+function renderHome(){
+  if(!items.length)return;
+  const all=allUnits(),h=new Date().getHours(),first=me?`, ${me}`:'';
+  $('hi').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+first;
+  const live=all.filter(ulive).length,good=all.filter(ugood).length,open=log.filter(e=>isReq(e)&&statusOf(e.id)==='open').length;
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  $('kpis').innerHTML=`
+    <button class="kpi" data-go="menu" data-show="all"><b>${all.length}</b><span>Menu items on Uber</span></button>
+    <button class="kpi" data-go="menu" data-show="live"><b>${live}<small> / ${all.length}</small></b><span>Real photos on Uber</span><div class="bar"><i style="width:${pct(live,all.length)}%"></i></div></button>
+    <button class="kpi" data-go="menu" data-show="good"><b>${good}<small> / ${all.length}</small></b><span>Checked all good</span><div class="bar"><i style="width:${pct(good,all.length)}%"></i></div></button>
+    <button class="kpi" data-go="log" data-lt="open"><b>${open}</b><span>${open?'Changes waiting for Jon':'Nothing waiting on Jon'}</span></button>`;
+  const urgent=log.filter(e=>e.type==='photo_down'&&!['done','declined'].includes(statusOf(e.id)));
+  $('alert').innerHTML=urgent.length?`<div class="alert" data-go="log">🚫 ${urgent.length} photo${urgent.length>1?'s':''} flagged to come down: ${urgent.map(e=>esc(e.item)).join(', ')}. Tap to see.</div>`:'';
+  const tk=new Set(topKeys()),topNo=all.filter(m=>tk.has(ukey(m))&&!ulive(m)).length,notChecked=all.length-good,needPh=all.filter(m=>!ulive(m)&&!m.some(x=>sent[x.n])).length;
+  const todo=[
+    urgent.length&&{c:'urgent',i:'🚫',t:'Photos to take down',s:'Flagged as wrong. Comes off Uber first.',n:urgent.length,go:'log',lt:'open'},
+    topNo&&{i:'⭐',t:'Top sellers with no Uber photo',s:'Your best items deserve a photo. Uber shows these first.',n:topNo,go:'menu',show:'topnophoto'},
+    open&&{i:'⏳',t:'Requests waiting for Jon',s:'Price and menu changes not live yet.',n:open,go:'log',lt:'open'},
+    notChecked&&{i:'☑️',t:'Not checked yet',s:'Open each one and tap All good when it looks right.',n:notChecked,go:'menu',show:'unchecked'},
+    needPh&&{i:'📷',t:'No photo on Uber yet',s:'Snap one in the shop and upload it right from the item.',n:needPh,go:'menu',show:'needphoto'}].filter(Boolean);
+  $('todo').innerHTML=todo.map(x=>`<button class="td ${x.c||''}" data-go="${x.go}"${x.show?` data-show="${x.show}"`:''}${x.lt?` data-lt="${x.lt}"`:''}><span class="ic">${x.i}</span><span><b>${x.t}</b><small>${x.s}</small></span><span class="n">${x.n}</span><span class="chev">›</span></button>`).join('')||'<div class="done-all">All caught up 🎉</div>';
+  const tops=all.sort((a,b)=>usales(b)-usales(a)).slice(0,10);
+  $('tops').innerHTML=tops.map((m,i)=>{const it=pickOf(m);return `<button class="tcard" data-top="${i}"><span class="im"><img src="${esc(it.img)}" alt="" loading="lazy"><span class="rk">${i+1}</span>${ulive(m)?'':'<span class="np">No photo on Uber yet</span>'}</span><span class="tx"><b>${esc(uname(m))}</b><span>${m.length>1?'from ':''}${esc(m[0].uber)} on Uber</span></span></button>`}).join('');
+  $('tops').__units=tops;
+  $('deals').innerHTML=DEALS.map(d=>{const [e,...r]=d.split(' ');return `<div class="offer"><em>${e}</em><span>${esc(r.join(' '))}<small>Live on Uber Eats</small></span></div>`}).join('');
+  $('recent').innerHTML=log.filter(e=>TEST||e.n!==499).slice(0,4).map(e=>`<div class="ev"><span class="w">${esc(e.who)} · ${esc(e.item||'')}</span><span class="t">${when(e.at)}</span><div class="s">${evText(e)}</div></div>`).join('')||'<p class="empty" style="padding:16px 0">No activity yet.</p>';
+}
+// ---- detail view
+function openDet(list,idx){detList=list;detIdx=idx;if(!$('det').open)$('det').showModal();renderDet()}
+function renderDet(){
+  const mem=detList[detIdx];if(!mem){$('det').close();return}
+  const g=ukey(mem),it=pickOf(mem),owner=OWNERS.includes(me),canReq=validName(me),same=mem.length>1&&mem.every(x=>x.img===mem[0].img);
+  const v=votes[it.n]||{},mine=v[me],card=num(it.clover),reqs=openReqs(it.n),allGood=ugood(mem),gk=goodOf(it.n);
+  const tally=OWNERS.map(o=>`${o} ${v[o]==='use'?'👍':v[o]==='skip'?'👎':'·'}`).join('  ');
+  $('dPos').textContent=`${detIdx+1} of ${detList.length}`;$('dPrev').disabled=detIdx<=0;$('dNext').disabled=detIdx>=detList.length-1;
+  const opts=mem.length>1?(mem.length<=4?`<div class="optseg" role="group" aria-label="Options">${mem.map(x=>`<button type="button" data-optn="${x.n}" aria-pressed="${x.n===it.n}">${esc(x.opt)}<small>${esc(x.uber)} Uber</small></button>`).join('')}</div>`
+    :`<label class="opt"><span>${mem.length} options</span><select data-opt="${esc(g)}" aria-label="Choose option">${mem.map(x=>`<option value="${x.n}"${x.n===it.n?' selected':''}>${esc(x.opt)} · ${esc(x.uber)} Uber</option>`).join('')}</select></label>`):'';
+  const keepScroll=$('detBody').scrollTop;
+  $('detBody').innerHTML=`<article class="card det" data-n="${it.n}">
+    <div class="hero" data-zoom role="button" tabindex="0" aria-label="View larger photo of ${esc(it.name)}"><img src="${esc(it.img)}" alt=""><span class="num">#${it.n}</span>${it.sales>=1000?'<span class="top">Top seller</span>':''}<span class="zoomhint">Tap to enlarge</span></div>
+    <div class="dwrap">
+      <div><div class="cat">${esc(it.cat)}</div><h2>${esc(uname(mem))}</h2></div>
+      ${opts}
+      ${it.desc?`<p class="desc">${esc(it.desc)}</p>`:''}
+      <div class="tags">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Placeholder photo, not on Uber</span>'}${sent[it.n]?'<span class="tag ok">New photo sent</span>':''}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.some(r=>r.type==='photo_down')?'<span class="tag bad">🚫 Photo flagged to come down</span>':''}${reqs.length?`<span class="tag req" data-go="log" data-lt="open">${reqs.length} open request${reqs.length>1?'s':''} ›</span>`:''}</div>
+      ${card?`<div class="blk"><h4>Prices${mem.length>1?` · ${esc(it.opt)}`:''}</h4><div class="prices" data-p>
+        <div class="pc"><span>Cash</span>${canReq?`<label class="cin">$<input inputmode="decimal" data-cash value="${cashOf(card).toFixed(2)}" aria-label="Cash price for ${esc(it.name)}"></label>`:`<b>${money(cashOf(card))}</b>`}<small>${canReq?'Tap to edit':'Cash price'}${unit(it.clover)?' (per lb)':''}</small></div>
+        <div><span>Card</span><b data-card>${esc(it.clover)}</b><small>Cash + 4%</small></div>
+        <div><span>Uber</span><b data-uber>${esc(it.uber)}</b><small>Card + 30%</small></div>
+      </div>
+      <div class="pchg" data-pchg hidden><select data-reason aria-label="Reason"><option value="">Reason…</option><option>Cost went up</option><option>Match the in-store price</option><option>Seasonal</option><option>Fix a mistake</option><option>Other</option></select><button data-psend>Send</button><button class="cl" data-pcancel>Cancel</button></div></div>`:''}
+      ${canReq?`<button class="good" data-good aria-pressed="${allGood}"><span class="bx">${allGood?'✓':''}</span><span>${allGood?`All good${mem.length>1?` (all ${mem.length} options)`:''}`:`All good?${mem.length>1?` (all ${mem.length} options)`:''}`}<small>${allGood?`Checked by ${esc(gk.who)} · ${when(gk.at)} · tap to undo`:'Photo, name, prices and description look right. Then jumps to the next item.'}</small></span></button>`:''}
+      ${owner?`<div class="blk"><h4>Photo vote · owners</h4>${same?`<div class="tally">One photo for all ${mem.length} options. Your vote counts for all.</div>`:''}<div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 Photo OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div><div class="tally">${tally}</div></div>`:''}
+      <div class="acts">${canReq?'<button data-req>✏️ Request a change</button>':''}<label>📷 Add photo<input type="file" accept="image/*" capture="environment"></label></div>
+      ${it.live&&canReq&&!reqs.some(r=>r.type==='photo_down')?`<button class="lnk" data-down>🚫 Wrong photo on Uber? Take it down</button>`:''}
+      <div class="msg" id="m${it.n}"></div>
+    </div></article>`;
+  $('detBody').scrollTop=keepScroll;
+}
+$('grid').addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(!r)return;openDet(listUnits,listUnits.findIndex(m=>ukey(m)===r.dataset.k))});
+$('tops').addEventListener('click',e=>{const t=e.target.closest('[data-top]');if(t)openDet($('tops').__units,+t.dataset.top)});
+const step=d=>{if(busy()&&!confirm('Your price edit is not sent. Leave this item?'))return;detIdx=Math.max(0,Math.min(detList.length-1,detIdx+d));$('detBody').scrollTop=0;renderDet()};
+$('dPrev').onclick=()=>step(-1);$('dNext').onclick=()=>step(1);
+$('dBack').onclick=()=>$('det').close();
+$('det').addEventListener('close',()=>{render()});
+$('detBody').addEventListener('click',e=>{const b=e.target.closest('[data-optn]');if(!b)return;sel[ukey(detList[detIdx])]=+b.dataset.optn;renderDet()});
 // option picker
-$('grid').addEventListener('change',e=>{const s_=e.target.closest('[data-opt]');if(!s_)return;sel[s_.dataset.opt]=+s_.value;render()},true);
+$('detBody').addEventListener('change',e=>{const s_=e.target.closest('[data-opt]');if(!s_)return;sel[s_.dataset.opt]=+s_.value;renderDet()},true);
 // photo zoom
 function zoom(it){const z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.setAttribute('aria-label','Photo of '+it.name);
   z.innerHTML=`<button aria-label="Close">✕</button><img src="${esc(it.img)}" alt="${esc(it.name)}"><div class="zt"><b>${esc(it.name)}</b><span>${esc(it.desc||'')}</span><br><span>${it.live?'📷 This photo is live on Uber':'📷 Placeholder photo, not on Uber yet'}</span></div>`;
   const close=()=>{z.remove();document.removeEventListener('keydown',esc_)};const esc_=e=>{if(e.key==='Escape')close()};
-  z.addEventListener('click',e=>{if(e.target===z||e.target.closest('button'))close()});document.addEventListener('keydown',esc_);document.body.append(z);z.querySelector('button').focus()}
-$('grid').addEventListener('click',e=>{const p=e.target.closest('[data-zoom]');if(!p)return;e.stopPropagation();zoom(items.find(x=>x.n===+p.closest('.card').dataset.n))},true);
-$('grid').addEventListener('keydown',e=>{const p=e.target.closest('[data-zoom]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();zoom(items.find(x=>x.n===+p.closest('.card').dataset.n))}});
+  z.addEventListener('click',e=>{if(e.target===z||e.target.closest('button'))close()});document.addEventListener('keydown',esc_);host().append(z);z.querySelector('button').focus()}
+$('detBody').addEventListener('click',e=>{const p=e.target.closest('[data-zoom]');if(!p)return;e.stopPropagation();zoom(items.find(x=>x.n===+p.closest('.card').dataset.n))},true);
+$('detBody').addEventListener('keydown',e=>{const p=e.target.closest('[data-zoom]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();zoom(items.find(x=>x.n===+p.closest('.card').dataset.n))}});
 // inline cash edit
-$('grid').addEventListener('input',e=>{const i=e.target.closest('[data-cash]');if(!i)return;
+$('detBody').addEventListener('input',e=>{const i=e.target.closest('[data-cash]');if(!i)return;
   const card=i.closest('.card'),it=items.find(x=>x.n===+card.dataset.n),oc=num(it.clover),v=num(i.value),nc=cardOf(v),u=unit(it.clover);
   const changed=v>0&&Math.abs(v-cashOf(oc))>=0.005;
   card.querySelector('[data-card]').textContent=changed?money(nc)+u:it.clover;
   card.querySelector('[data-uber]').textContent=changed?money(uberOf(nc))+u:it.uber;
   card.querySelectorAll('.prices>div').forEach(d=>d.classList.toggle('chg',changed));
   card.querySelector('[data-pchg]').hidden=!changed});
-$('grid').addEventListener('focusin',e=>{const i=e.target.closest('[data-cash]');if(i)setTimeout(()=>i.select(),0)});
-$('grid').addEventListener('click',async e=>{
+$('detBody').addEventListener('focusin',e=>{const i=e.target.closest('[data-cash]');if(i)setTimeout(()=>i.select(),0)});
+$('detBody').addEventListener('click',async e=>{
   const card=e.target.closest('.card');if(!card)return;const it=items.find(x=>x.n===+card.dataset.n),m=$('m'+it.n);
-  if(e.target.closest('[data-pcancel]')){render();return}
+  if(e.target.closest('[data-pcancel]')){renderDet();return}
   if(!e.target.closest('[data-psend]'))return;
   const reason=card.querySelector('[data-reason]').value,v=num(card.querySelector('[data-cash]').value),oc=num(it.clover);
   if(!reason){m.className='msg err';m.textContent='Pick a reason first.';return}
@@ -381,17 +557,17 @@ $('grid').addEventListener('click',async e=>{
   catch(err){m.className='msg err';m.textContent=err.message}
 });
 // all-good check
-$('grid').addEventListener('click',async e=>{const b=e.target.closest('[data-good]');if(!b)return;
+$('detBody').addEventListener('click',async e=>{const b=e.target.closest('[data-good]');if(!b)return;
   const card=b.closest('.card'),n=+card.dataset.n,it=items.find(x=>x.n===n),m=$('m'+n);
   const mem=it.group?items.filter(x=>x.group===it.group):[it],ok=b.getAttribute('aria-pressed')!=='true';
   if(ok&&openReqs(n).length&&!confirm('This item still has an open change request. Mark it all good anyway?'))return;
   b.disabled=true;
   try{for(const t of mem){const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:me,pin,action:'check',ok,n:t.n,item:t.name})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Did not save.');log.unshift(d.entry)}
-    render();toast(ok?'Marked all good ✅':'Check removed')}
+    render();toast(ok?'Marked all good ✅':'Check removed');if(ok&&$('det').open&&detIdx<detList.length-1)setTimeout(()=>{if($('det').open)step(1)},700)}
   catch(err){b.disabled=false;m.className='msg err';m.textContent=err.message}
 });
 // votes
-$('grid').addEventListener('click',async e=>{
+$('detBody').addEventListener('click',async e=>{
   const card=e.target.closest('.card');if(!card)return;const n=+card.dataset.n,it=items.find(x=>x.n===n),m=$('m'+n);
   if(e.target.closest('[data-req]')){openSheet(it);return}
   if(e.target.closest('[data-down]')){openSheet(it);setType('photo_down');start='';return}
@@ -405,7 +581,7 @@ $('grid').addEventListener('click',async e=>{
 });
 // photo upload
 async function shrink(file){const bmp=await createImageBitmap(file);const s=Math.min(1,2400/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.9))}
-$('grid').addEventListener('change',async e=>{
+$('detBody').addEventListener('change',async e=>{
   const inp=e.target;if(inp.type!=='file'||!inp.files[0])return;
   const n=+inp.closest('.card').dataset.n,it=items.find(x=>x.n===n),m=$('m'+n);
   m.className='msg';m.textContent='Sending…';
@@ -480,13 +656,12 @@ $('log').addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   const d=await r.json().catch(()=>({}));if(r.ok){log.unshift(d.entry);renderLog();render();toast({approve:'Approved',decline:'Declined',done:'Marked done'}[b.dataset.act])}else toast(d.error||'Could not save')});
 
 // ---- data (always fresh)
-const busy=()=>!!document.querySelector('[data-pchg]:not([hidden])')||document.activeElement?.matches?.('[data-cash]');
+const busy=()=>!!document.querySelector('[data-pchg]:not([hidden])')||document.activeElement?.matches?.('[data-cash]')||!!document.querySelector('dialog#sheet[open]');
 const safeRender=()=>{if(!busy())render()};
 function loadLog(){return fetch('/api/changes?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{log=d.log||[];safeRender();if(!$('vLog').hidden)renderLog()}).catch(()=>{})}
 function loadVotes(){return fetch('/api/votes?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{votes=d.votes||{};safeRender()}).catch(()=>{})}
 function loadSent(){return fetch('/api/photos?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{sent=d.photos||{};safeRender()}).catch(()=>{})}
 const setTh=()=>{const r=document.documentElement.style;r.setProperty('--th',document.querySelector('.top').offsetHeight+'px');r.setProperty('--tb',document.querySelector('.tool').offsetHeight+'px')};setTh();addEventListener('resize',setTh);
-$('deals').innerHTML=DEALS.map(d=>`<span>${d}</span>`).join('');
 fetch('/photos/items.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
   items=d;if(TEST)items=[{n:499,name:'TEST ITEM (ignore)',cat:'Test',img:'/photos/img/keep.jpg',kind:'stock',sales:0,live:false,clover:'$3.13',uber:'$4.09',desc:'Test only.'},...items];
   cats();render();setTh()}).catch(()=>{$('grid').innerHTML='<p class="empty">Could not load the menu. Refresh to try again.</p>'});
