@@ -7,8 +7,9 @@
 import { addLog, readLog, json } from './_log.js';
 import { checkPin, PEOPLE } from './_auth.js';
 
-const TYPES = ['price', 'stop', 'restart', 'name', 'desc', 'photo_down'];
-export const REASONS = ['Cost went up', 'Match the in-store price', 'Seasonal', 'Sold out for now', 'Not selling', 'Fix a mistake', 'Wrong item in photo', 'Not our product', 'Bad quality photo', 'Other'];
+const TYPES = ['note', 'price', 'stop', 'restart', 'name', 'desc', 'photo_down'];
+export const REASONS = ['Cost went up', 'Seasonal', 'Fix a mistake', 'Other', 'Match the in-store price', 'Sold out for now', 'Not selling', 'Wrong item in photo', 'Not our product', 'Bad quality photo'];
+const TOPICS = ['Description', 'Options / add-ons', 'Flavors / sizes', 'Something else'];
 const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const money = (v) => { const n = Math.round(Number(v) * 100) / 100; return n > 0 && n < 1000 ? n : null; };
 const uberOf = (card) => { let c = Math.round(card * 1.3 * 100); const d = c % 10; if (d >= 1 && d <= 5) c += 5 - d; else if (d >= 6) c += 9 - d; return c / 100; };
@@ -41,8 +42,8 @@ export async function POST(request) {
   const type = String(b?.type || '');
   if (!TYPES.includes(type)) return json({ error: 'Pick what needs to change.' }, 400);
   const reason = REASONS.includes(b?.reason) ? b.reason : '';
-  if (!reason) return json({ error: 'Pick a reason.' }, 400);
-  const entry = { who, n, item, type, reason };
+  const entry = { who, n, item, type };
+  if (reason) entry.reason = reason;
 
   if (type === 'price') {
     const cash = money(b?.to?.cash);
@@ -51,6 +52,10 @@ export async function POST(request) {
     entry.to = { cash, card, uber: uberOf(card) };
     entry.from = { cash: money(b?.from?.cash), card: money(b?.from?.card), uber: money(b?.from?.uber) };
     if (entry.from.cash === cash) return json({ error: 'That is the same as the current price.' }, 400);
+  } else if (type === 'note') {
+    entry.topic = TOPICS.includes(b?.topic) ? b.topic : 'Something else';
+    entry.to = String(b?.to ?? '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 600);
+    if (!entry.to) return json({ error: 'Write your note first.' }, 400);
   } else if (type === 'name' || type === 'desc') {
     const max = type === 'desc' ? 300 : 120;
     entry.to = clean(b?.to, max);

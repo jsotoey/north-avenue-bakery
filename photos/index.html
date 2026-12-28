@@ -258,6 +258,11 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
 .blk>h4{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .lnk{border:0;background:none;color:light-dark(#b3261e,#ff9d97);font-weight:700;font-size:14px;padding:6px 0;text-align:center}
 .det .acts{margin-top:0}
+.det .acts button,.det .acts label{flex:1;min-width:0;font-size:14px;padding:0 6px}
+.topics{display:flex;flex-wrap:wrap;gap:6px}
+.topics button{height:38px;border-radius:19px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;padding:0 14px}
+.topics button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.ev .note{display:block;margin-top:4px;padding:8px 10px;border-radius:10px;background:var(--panel2);white-space:pre-wrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -287,7 +292,7 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
     <div class="offers" id="deals"></div>
     <h3 class="sec">Latest activity <button type="button" data-go="log">See all ›</button></h3>
     <div class="log recent" id="recent"></div>
-    <details class="help"><summary>How this works</summary><ol><li>Open any item to see its photo, description and all three prices.</li><li>Tap the <span class="hl">gold cash price</span> to change it, or <span class="hl">Request a change</span> for anything else. Pick a reason and send.</li><li>Jon approves it, then it goes live on Uber and the register. Track it in <b>Activity</b>.</li><li>When everything on an item looks right, tap <span class="hl">☐ All good</span>.</li></ol></details>
+    <details class="help"><summary>How this works</summary><ol><li>Open any item to see its photo, description and all three prices.</li><li>Tap the <span class="hl">gold cash price</span> to change it. Use <span class="hl">💬 Note</span> for ideas (better description, options or flavors to add) and <span class="hl">✏️ Change</span> for name, description, price or stop selling.</li><li>Jon approves it, then it goes live on Uber and the register. Track it in <b>Activity</b>.</li><li>When everything on an item looks right, tap <span class="hl">☐ All good</span>.</li></ol></details>
   </main>
 </section>
 
@@ -317,7 +322,7 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
   <main class="wrap">
     <div class="opts" style="margin-bottom:10px">
       <select id="lWho" aria-label="Person"><option value="">Everyone</option><option>Sam</option><option>Andreia</option><option>Enrique</option><option>Jon</option><option>Luis</option></select>
-      <select id="lType" aria-label="Type"><option value="">Everything</option><option value="req">Change requests</option><option value="open">Not done yet</option><option value="vote">Photo votes</option><option value="photo">Photos sent</option><option value="check">All good checks</option></select>
+      <select id="lType" aria-label="Type"><option value="">Everything</option><option value="req">Change requests</option><option value="open">Not done yet</option><option value="vote">Photo votes</option><option value="note">Notes &amp; ideas</option><option value="photo">Photos sent</option><option value="check">All good checks</option></select>
       <span class="count" id="lCount"></span>
     </div>
     <div class="log" id="log"></div>
@@ -344,6 +349,7 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
 <dialog id="sheet"><form class="sh" id="form" onsubmit="return false">
   <header><div><div class="cat" id="sCat"></div><h3 id="sName"></h3></div><button class="x" type="button" id="sClose" aria-label="Close">✕</button></header>
   <div class="seg" id="sType" role="group" aria-label="What needs to change?">
+    <button type="button" data-t="note">💬 Note / idea</button>
     <button type="button" data-t="price">Price</button>
     <button type="button" data-t="stop">Stop selling</button>
     <button type="button" data-t="restart">Bring back</button>
@@ -356,10 +362,16 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
     <input id="cash" inputmode="decimal" autocomplete="off">
     <div class="calc" id="calc" style="margin-top:8px"></div>
   </div>
+  <div class="f" id="fNote" hidden>
+    <label>What's it about?</label>
+    <div class="topics" id="topics"><button type="button" data-tp="Description">Description</button><button type="button" data-tp="Options / add-ons">Options / add-ons</button><button type="button" data-tp="Flavors / sizes">Flavors / sizes</button><button type="button" data-tp="Something else">Something else</button></div>
+    <label for="note" style="margin-top:10px">Your note</label>
+    <textarea id="note" maxlength="600" rows="5" placeholder="Write it however you want. e.g. Comes with 2 eggs on a Portuguese roll. Take off jelly and peanut butter. Add a choice of American or Swiss."></textarea>
+  </div>
   <div class="f" id="fText" hidden><label for="txt" id="txtL">New wording</label><textarea id="txt" maxlength="300"></textarea></div>
   <p class="hint" id="fStop" hidden>This asks Jon to take the item off Uber and online ordering. It stays on the register.</p>
-  <div class="f"><label for="reason">Reason <span class="hint" style="display:inline">(required)</span></label><select id="reason">
-    <option value="">Pick a reason</option><option>Cost went up</option><option>Match the in-store price</option><option>Seasonal</option><option>Sold out for now</option><option>Not selling</option><option>Fix a mistake</option><option>Wrong item in photo</option><option>Not our product</option><option>Bad quality photo</option><option>Other</option>
+  <div class="f" id="fReason"><label for="reason">Why? <span class="hint" style="display:inline">(optional)</span></label><select id="reason">
+    <option value="">No reason needed</option><option>Cost went up</option><option>Seasonal</option><option>Fix a mistake</option><option>Other</option>
   </select></div>
   <div class="msg" id="sMsg"></div>
   <button class="go" type="button" id="send">Send request</button>
@@ -410,9 +422,10 @@ $('tLog').onclick=()=>{tab('log');loadLog()};
 // ---- requests derived from the log
 function statusOf(id){let st='open';for(const e of [...log].reverse()){if(e.ref===id&&['approve','decline','done'].includes(e.type))st={approve:'approved',decline:'declined',done:'done'}[e.type]}return st}
 const doneIds=()=>new Set(log.filter(e=>isReq(e)&&['done','declined'].includes(statusOf(e.id))).map(e=>e.id));
-const isReq=e=>['price','stop','restart','name','desc','photo_down'].includes(e.type);
+const isReq=e=>['note','price','stop','restart','name','desc','photo_down'].includes(e.type);
 function openReqs(n){const d=doneIds();return log.filter(e=>isReq(e)&&e.n===n&&!d.has(e.id))}
 function reqText(e){
+  if(e.type==='note')return `💬 <b>${esc(e.topic||'Note')}</b><span class="note">${esc(e.to)}</span>`;
   if(e.type==='price')return `Cash price ${money(e.from?.cash)} → <b>${money(e.to?.cash)}</b> (card ${money(e.to?.card)}, Uber ${money(e.to?.uber)})`;
   if(e.type==='stop')return 'Stop selling online';
   if(e.type==='restart')return 'Bring back online';
@@ -520,10 +533,10 @@ function renderDet(){
         <div><span>Card</span><b data-card>${esc(it.clover)}</b><small>Cash + 4%</small></div>
         <div><span>Uber</span><b data-uber>${esc(it.uber)}</b><small>Card + 30%</small></div>
       </div>
-      <div class="pchg" data-pchg hidden><select data-reason aria-label="Reason"><option value="">Reason…</option><option>Cost went up</option><option>Match the in-store price</option><option>Seasonal</option><option>Fix a mistake</option><option>Other</option></select><button data-psend>Send</button><button class="cl" data-pcancel>Cancel</button></div></div>`:''}
+      <div class="pchg" data-pchg hidden><select data-reason aria-label="Reason"><option value="">Why? (optional)</option><option>Cost went up</option><option>Seasonal</option><option>Fix a mistake</option><option>Other</option></select><button data-psend>Send</button><button class="cl" data-pcancel>Cancel</button></div></div>`:''}
       ${canReq?`<button class="good" data-good aria-pressed="${allGood}"><span class="bx">${allGood?'✓':''}</span><span>${allGood?`All good${mem.length>1?` (all ${mem.length} options)`:''}`:`All good?${mem.length>1?` (all ${mem.length} options)`:''}`}<small>${allGood?`Checked by ${esc(gk.who)} · ${when(gk.at)} · tap to undo`:'Tap when everything above is right'}</small></span></button>`:''}
       ${owner?`<div class="blk vrow"><div class="tally"><b>Photo vote</b><br>${tally}${same?' · all sizes':''}</div><div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div></div>`:''}
-      <div class="acts">${canReq?'<button data-req>✏️ Request a change</button>':''}<label>📷 Add photo<input type="file" accept="image/*" capture="environment"></label></div>
+      <div class="acts">${canReq?'<button data-note>💬 Note</button><button data-req>✏️ Change</button>':''}<label>📷 Photo<input type="file" accept="image/*" capture="environment"></label></div>
       ${it.live&&canReq&&!reqs.some(r=>r.type==='photo_down')?`<button class="lnk" data-down>🚫 Wrong photo on Uber? Take it down</button>`:''}
       <div class="msg" id="m${it.n}"></div>
     </div></article>`;
@@ -559,7 +572,6 @@ $('detBody').addEventListener('click',async e=>{
   if(e.target.closest('[data-pcancel]')){renderDet();return}
   if(!e.target.closest('[data-psend]'))return;
   const reason=card.querySelector('[data-reason]').value,v=num(card.querySelector('[data-cash]').value),oc=num(it.clover);
-  if(!reason){m.className='msg err';m.textContent='Pick a reason first.';return}
   const pct=Math.round((v-cashOf(oc))/cashOf(oc)*100);
   if(Math.abs(pct)>=40&&!confirm(`That is ${pct>0?'+':''}${pct}% vs today. Send anyway?`))return;
   try{const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:me,pin,n:it.n,item:it.name,type:'price',reason,to:{cash:v},from:{cash:cashOf(oc),card:oc,uber:num(it.uber)}})});
@@ -580,6 +592,7 @@ $('detBody').addEventListener('click',async e=>{const b=e.target.closest('[data-
 $('detBody').addEventListener('click',async e=>{
   const card=e.target.closest('.card');if(!card)return;const n=+card.dataset.n,it=items.find(x=>x.n===n),m=$('m'+n);
   if(e.target.closest('[data-req]')){openSheet(it);return}
+  if(e.target.closest('[data-note]')){openSheet(it,'note');return}
   if(e.target.closest('[data-down]')){openSheet(it);setType('photo_down');start='';return}
   const b=e.target.closest('[data-vote]');if(!b)return;
   const choice=(votes[n]||{})[me]===b.dataset.vote?null:b.dataset.vote;
@@ -610,7 +623,7 @@ $('detBody').addEventListener('change',async e=>{
 
 // ---- change sheet
 function setType(t){type=t;$('sType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
-  $('fPrice').hidden=t!=='price';$('fText').hidden=!(t==='name'||t==='desc');$('fStop').hidden=!(t==='stop'||t==='restart'||t==='photo_down');
+  $('send').textContent=t==='note'?'Send note':'Send request';$('fPrice').hidden=t!=='price';$('fNote').hidden=t!=='note';$('fReason').hidden=t==='note'||t==='photo_down';$('fText').hidden=!(t==='name'||t==='desc');$('fStop').hidden=!(t==='stop'||t==='restart'||t==='photo_down');
   if(t==='stop')$('fStop').textContent='This asks Jon to take the item off Uber and online ordering. It stays on the register.';
   if(t==='restart')$('fStop').textContent='This asks Jon to put the item back on Uber and online ordering.';
   if(t==='photo_down'){$('fStop').hidden=false;$('fStop').textContent='Urgent: this flags the photo to come down from Uber and online ordering right away. Jon gets it at the top of his list. The item stays for sale with no photo.'}
@@ -623,22 +636,24 @@ function calc(){if(!cur)return;const card=num(cur.clover),u=unit(cur.clover),v=n
   const pct=v&&card?Math.round((v-cashOf(card))/cashOf(card)*100):0;
   $('sMsg').className='msg err';$('sMsg').textContent=Math.abs(pct)>=40?`Heads up: that is ${pct>0?'+':''}${pct}% vs today. Double-check the price.`:''}
 $('cash').addEventListener('input',calc);
-function openSheet(it){
+function openSheet(it,t0){
   if(!validName(me)){toast('Tap "Who are you?" at the top first');openWho();return}
-  cur=it;$('sCat').textContent=it.cat;$('sName').textContent=it.group?`${it.group} · ${it.opt}`:it.name;$('cash').value=cashOf(num(it.clover)).toFixed(2);$('reason').value='';setType('price');start=snap();$('sheet').showModal();setTimeout(()=>$('cash').select(),50)}
-let start='';const snap=()=>JSON.stringify([type,$('cash').value,$('txt').value,$('reason').value]);
+  cur=it;$('sCat').textContent=it.cat;$('sName').textContent=it.group?`${it.group} · ${it.opt}`:it.name;$('cash').value=cashOf(num(it.clover)).toFixed(2);$('reason').value='';$('note').value='';topic='';$('topics').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));setType(t0||'price');start=snap();$('sheet').showModal();setTimeout(()=>(t0==='note'?$('note'):$('cash')).focus(),50)}
+let topic='';$('topics').addEventListener('click',e=>{const b=e.target.closest('[data-tp]');if(!b)return;topic=b.dataset.tp;$('topics').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(topic==='Description'&&!$('note').value.trim()&&cur.desc)$('note').value=cur.desc})
+let start='';const snap=()=>JSON.stringify([type,$('cash').value,$('txt').value,$('reason').value,$('note').value]);
 function tryClose(){if(snap()!==start&&!confirm('Close without sending? This change is not saved.'))return;$('sheet').close()}
 $('sClose').onclick=tryClose;$('sheet').addEventListener('cancel',e=>{e.preventDefault();tryClose()});
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))tryClose()});
 $('send').addEventListener('click',async()=>{
-  if(!$('reason').value){$('sMsg').className='msg err';$('sMsg').textContent='Not sent yet: pick a reason for the change above.';$('reason').focus();return}
+  if(type==='note'&&!$('note').value.trim()){$('sMsg').className='msg err';$('sMsg').textContent='Not sent yet: write your note above.';$('note').focus();return}
   const card=num(cur.clover),body={who:me,pin,n:cur.n,item:cur.name,type,reason:$('reason').value};
   if(type==='price'){body.to={cash:num($('cash').value)};body.from={cash:cashOf(card),card,uber:num(cur.uber)}}
   if(type==='name')body.from=cur.name,body.to=$('txt').value;
   if(type==='desc')body.from=cur.desc||'',body.to=$('txt').value;
+  if(type==='note'){body.topic=topic||'Something else';body.to=$('note').value.trim();delete body.reason}
   $('sMsg').className='msg';$('sMsg').textContent='Sending…';
   try{const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Did not send.');
-    log.unshift(d.entry);$('sheet').close();toast('Request sent. Jon will make the change.');render()}
+    log.unshift(d.entry);$('sheet').close();toast(type==='note'?'Note sent. Jon will see it.':'Request sent. Jon will make the change.');render()}
   catch(err){$('sMsg').className='msg err';$('sMsg').textContent=err.message}
 });
 
