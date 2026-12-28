@@ -8,12 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0b1222);--panel:light-dark(#ffffff,#121b30);--ink:light-dark(#16203a,#eef1f7);--mute:light-dark(#5d6680,#9fa8bf);--line:light-dark(#e4e1d8,#24304d);--navy:#1e2a4a;--gold:#d8a845;--ok:#2e9d5b;--red:#d14b45;--blue:#3b6fd8;--r:14px}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0a1020);--panel:light-dark(#ffffff,#16213b);--panel2:light-dark(#f1efe8,#1e2b4b);--ink:light-dark(#16203a,#f3f5fa);--mute:light-dark(#525b73,#b9c1d6);--line:light-dark(#dcd8cc,#33426a);--gold-ink:#1e2a4a;--navy:#1e2a4a;--gold:#d8a845;--ok:#2e9d5b;--red:#d14b45;--blue:#3b6fd8;--r:14px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .wrap{max-width:1100px;margin:auto;padding:0 14px}
 /* top bar */
 .top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:10px 0 0;box-shadow:0 2px 10px rgba(0,0,0,.15)}
@@ -21,7 +22,7 @@ button{cursor:pointer}
 .brand{font-weight:800;font-size:18px;white-space:nowrap}
 .brand small{display:block;font-weight:600;font-size:12px;color:#c3c9db}
 .me{display:flex;align-items:center;gap:6px}
-.mebtn{height:36px;border-radius:18px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;padding:0 14px;font-weight:700}
+.mebtn{height:38px;border-radius:19px;border:2px solid var(--gold);background:transparent;color:#fff;padding:0 14px;font-weight:700}
 .me select{height:36px;border-radius:18px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;padding:0 12px;font-weight:600}
 .me select option{color:#111}
 .tabs{display:flex;gap:4px;margin-top:8px}
@@ -29,13 +30,13 @@ button{cursor:pointer}
 .tabs button[aria-selected=true]{color:#fff;border-color:var(--gold)}
 /* deals */
 .deals{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
-.deals span{flex:none;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--gold) 22%,transparent);border:1px solid var(--gold);padding:5px 11px;border-radius:16px}
+.deals span{flex:none;font-size:14px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--gold) 22%,transparent);border:1px solid var(--gold);padding:5px 11px;border-radius:16px}
 /* toolbar */
 .tool{position:sticky;top:var(--th,104px);z-index:15;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
 .tool input[type=search]{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel)}
 .cats{display:flex;gap:6px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
 .chip{flex:none;height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px}
-.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
 .opts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .opts select{height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 10px}
 .opts label{font-size:14px;display:flex;gap:6px;align-items:center}
@@ -58,15 +59,15 @@ main{padding:14px 0 90px}
 .cat{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .desc{font-size:14px;color:var(--mute);margin:0}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--line);color:var(--mute)}
-.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--panel2);color:var(--mute);border:1px solid var(--line)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 22%,transparent);color:light-dark(#1d7a44,#6fe0a0);border-color:transparent}
 .tag.deal{background:color-mix(in srgb,var(--gold) 28%,transparent);color:light-dark(#7a5a12,#f0cf7f)}
-.tag.req{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue)}
+.tag.req{background:color-mix(in srgb,var(--blue) 25%,transparent);color:light-dark(#2a56b8,#9fbcff);border-color:transparent}
 .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px;text-align:center}
-.prices div{border:1px solid var(--line);border-radius:10px;padding:6px 4px}
+.prices div{border:1px solid var(--line);border-radius:10px;padding:6px 4px;background:var(--panel2)}
 .prices b{display:block;font-size:16px}
 .prices span{display:block}.prices small{display:block;font-size:11px;color:var(--mute)}
-.pc{border-color:var(--gold)!important}
+.pc{border:2px solid var(--gold)!important;background:color-mix(in srgb,var(--gold) 10%,transparent)}
 .cin{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
 .cin input{width:5.2em;border:0;border-bottom:2px dashed var(--gold);background:transparent;font-weight:700;font-size:16px;text-align:center;padding:0}
 .cin input:focus{outline:none;border-bottom-style:solid}
@@ -74,26 +75,28 @@ main{padding:14px 0 90px}
 .pchg{display:flex;gap:6px}.pchg select{flex:1;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px}
 .pchg button{height:38px;border-radius:10px;border:0;background:var(--gold);color:#1e2a4a;font-weight:800;padding:0 14px}.pchg .cl{background:var(--line);color:var(--ink);font-weight:600}
 .vote{display:flex;gap:6px}
-.vote button{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px}
+.vote button{flex:1;height:40px;border-radius:10px;border:2px solid color-mix(in srgb,var(--ok) 55%,transparent);background:transparent;font-weight:700;font-size:14px}
+.vote button.n{border-color:color-mix(in srgb,var(--red) 55%,transparent)}
 .vote button.y[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 .vote button.n[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .tally{font-size:12px;color:var(--mute)}
 .acts{display:flex;gap:6px;margin-top:auto}
-.acts button,.acts label{flex:1;height:40px;border-radius:10px;border:0;background:var(--navy);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
-.acts label{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.acts button,.acts label{flex:1;height:42px;border-radius:10px;border:0;background:var(--gold);color:var(--gold-ink);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.acts label{background:transparent;border:2px solid var(--line);color:var(--ink);font-weight:700}
 .acts input{display:none}
 .msg{font-size:13px;color:var(--ok);min-height:0}.msg.err{color:var(--red)}
 /* sheet */
-dialog{border:0;border-radius:18px 18px 0 0;padding:0;width:100%;max-width:560px;margin:auto auto 0;background:var(--panel);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog{border:0;border-top:4px solid var(--gold);border-radius:18px 18px 0 0;padding:0;width:100%;max-width:560px;margin:auto auto 0;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
 @media (min-width:700px){dialog{border-radius:18px;margin:auto}}
 .sh{padding:16px 16px 20px;display:flex;flex-direction:column;gap:12px}
 .sh header{display:flex;justify-content:space-between;align-items:start;gap:10px}
 .sh h3{margin:0;font-size:19px}
 .x{border:0;background:var(--line);width:36px;height:36px;border-radius:18px;flex:none;font-size:18px}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}
-.seg button{height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.seg button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);font-weight:700;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.seg button:hover{border-color:var(--gold)}
 .f label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
 .f input,.f textarea,.f select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
 .f input{height:46px;font-size:20px;font-weight:700}
@@ -101,6 +104,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .calc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px;text-align:center}
 .calc div{border:1px solid var(--line);border-radius:10px;padding:6px}
 .calc s{color:var(--mute);display:block;font-size:12px}.calc b{display:block;font-size:16px}
+.who-grid{grid-template-columns:repeat(3,1fr)}.who-grid button{min-height:56px;font-size:16px}
 .go{height:48px;border:0;border-radius:12px;background:var(--gold);color:#1e2a4a;font-weight:800;font-size:16px}
 .hint{font-size:13px;color:var(--mute);margin:0}
 /* activity */
@@ -116,7 +120,9 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .ev button{height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:13px}
 .empty{color:var(--mute);text-align:center;padding:40px 0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:50;max-width:90vw}
-.help{font-size:14px;color:var(--mute);margin:10px 0 0}
+.help{font-size:14px;color:var(--ink);margin:12px 0;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:10px 12px}
+.help ol{margin:4px 0 0;padding-left:20px;color:var(--mute)}.help li{margin:2px 0}
+.hl{background:color-mix(in srgb,var(--gold) 28%,transparent);color:var(--ink);font-weight:700;padding:0 4px;border-radius:4px}
 @media (max-width:640px){
   .grid{grid-template-columns:1fr;gap:10px}
   .card{display:grid;grid-template-columns:128px 1fr}
@@ -164,7 +170,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   </div></div>
   <main class="wrap">
     <div class="deals" id="deals"></div>
-    <p class="help">Tap <b>Request a change</b> to update a price, name or description, or to stop selling an item. Change the cash price right on the card; card and Uber prices update with it. Nothing changes on Uber or the register until Jon approves it. Every request shows up in <b>Activity</b> for everyone.</p>
+    <div class="help"><b>How it works</b><ol><li>Tap the <span class="hl">gold cash price</span> to change it, or <span class="hl">Request a change</span> for anything else.</li><li>Pick a reason and send.</li><li>Jon approves it, then it goes live on Uber and the register. Track it in <b>Activity</b>.</li></ol></div>
     <div class="grid" id="grid" aria-live="polite"></div>
   </main>
 </section>
@@ -182,7 +188,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
 <dialog id="who"><div class="sh">
   <header><div><h3>Who are you?</h3><p class="hint">Tap your name so the activity log shows who did what.</p></div></header>
-  <div class="seg" id="whoList">
+  <div class="seg who-grid" id="whoList">
     <button type="button" data-w="Sam">Sam</button><button type="button" data-w="Andreia">Andreia</button><button type="button" data-w="Enrique">Enrique</button>
     <button type="button" data-w="Jon">Jon</button><button type="button" data-w="Luis">Luis</button><button type="button" data-w="__other">Someone else</button>
   </div>
