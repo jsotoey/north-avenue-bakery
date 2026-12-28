@@ -536,7 +536,7 @@ function renderDet(){
       <div class="pchg" data-pchg hidden><select data-reason aria-label="Reason"><option value="">Why? (optional)</option><option>Cost went up</option><option>Seasonal</option><option>Fix a mistake</option><option>Other</option></select><button data-psend>Send</button><button class="cl" data-pcancel>Cancel</button></div></div>`:''}
       ${canReq?`<button class="good" data-good aria-pressed="${allGood}"><span class="bx">${allGood?'✓':''}</span><span>${allGood?`All good${mem.length>1?` (all ${mem.length} options)`:''}`:`All good?${mem.length>1?` (all ${mem.length} options)`:''}`}<small>${allGood?`Checked by ${esc(gk.who)} · ${when(gk.at)} · tap to undo`:'Tap when everything above is right'}</small></span></button>`:''}
       ${owner?`<div class="blk vrow"><div class="tally"><b>Photo vote</b><br>${tally}${same?' · all sizes':''}</div><div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div></div>`:''}
-      <div class="acts">${canReq?'<button data-note>💬 Note</button><button data-req>✏️ Change</button>':''}<label>📷 Photo<input type="file" accept="image/*" capture="environment"></label></div>
+      <div class="acts">${canReq?'<button data-note>💬 Note</button><button data-req>✏️ Change</button>':''}<label>📷 Photo<input type="file" accept="image/*,.heic,.heif"></label></div>
       ${it.live&&canReq&&!reqs.some(r=>r.type==='photo_down')?`<button class="lnk" data-down>🚫 Wrong photo on Uber? Take it down</button>`:''}
       <div class="msg" id="m${it.n}"></div>
     </div></article>`;
@@ -603,12 +603,21 @@ $('detBody').addEventListener('click',async e=>{
   catch(err){m.className='msg err';m.textContent=err.message}
 });
 // photo upload
-async function shrink(file){const bmp=await createImageBitmap(file);const s=Math.min(1,2400/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.9))}
+async function decode(file){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(_){}
+  const url=URL.createObjectURL(file);try{const im=new Image();im.decoding='async';im.src=url;await im.decode();return im}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}}
+// Resize any phone photo (camera, camera roll, HEIC on iPhone, files) to a JPEG under ~3.5 MB.
+async function shrink(file){const img=await decode(file),w=img.width||img.naturalWidth,h=img.height||img.naturalHeight;
+  let max=2400,q=0.88,out=null;
+  for(let i=0;i<5;i++){const s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);out=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
+    if(out&&out.size<3.5e6)return out;max=Math.round(max*0.8);q=Math.max(0.7,q-0.05)}
+  return out||file}
 $('detBody').addEventListener('change',async e=>{
   const inp=e.target;if(inp.type!=='file'||!inp.files[0])return;
   const n=+inp.closest('.card').dataset.n,it=items.find(x=>x.n===n),m=$('m'+n);
   m.className='msg';m.textContent='Sending…';
   try{let blob=inp.files[0];try{blob=await shrink(blob)}catch(_){}
+    if(blob.size>4e6)throw new Error('That photo is too large to send and could not be resized on this phone. Try a screenshot of it, or a different photo.');
     const r=await fetch(`/api/photos?n=${n}&name=${encodeURIComponent(it.name)}&who=${encodeURIComponent(me||'Someone')}`,{method:'POST',headers:{'content-type':blob.type||'image/jpeg','x-pin':pin},body:blob});
     const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not send.');
     (sent[n]=sent[n]||[]).push({url:d.url});
