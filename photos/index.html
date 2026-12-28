@@ -219,28 +219,39 @@ details.help summary{cursor:pointer;font-weight:700}
 .pl.d{background:color-mix(in srgb,var(--gold) 26%,transparent);color:light-dark(#7a5a12,#f0cf7f);border-color:transparent}
 .row.isgood .th{outline:3px solid var(--ok);outline-offset:-3px}
 /* ===== item detail ===== */
-dialog#det{max-width:none;width:100%;height:100%;max-height:100%;margin:0;border:0;border-radius:0;padding:0;background:var(--bg);color:var(--ink)}
+dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:0;background:var(--bg);color:var(--ink)}
 @media (min-width:760px){dialog#det{width:min(720px,94vw);height:min(920px,94vh);margin:auto;border-radius:20px;border-top:4px solid var(--gold)}}
 #det .dv{display:flex;flex-direction:column;height:100%}
-#det .dh{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:10px 12px;background:var(--navy);color:#fff}
-#det .dh button{height:38px;border-radius:19px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;padding:0 14px}
+#det .dh{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:var(--navy);color:#fff}
+#det .dh button{height:34px;border-radius:19px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;padding:0 14px}
 #det .dh .pos{font-size:13px;color:#c3c9db;text-align:center;font-weight:600}
 #det .db{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-#det .df{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
-#det .df button{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:800;font-size:15px}
+#det .df{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
+#det .df button{height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:800;font-size:15px}
 #det .df button:disabled{opacity:.35}
 #det .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .card.det{border:0;border-radius:0;background:transparent;display:block;overflow:visible}
-.det .hero{position:relative;aspect-ratio:4/3;max-height:34vh;width:100%;background:var(--line);cursor:zoom-in;overflow:hidden}
-.det .hero img{width:100%;height:100%;object-fit:cover;display:block}
+.det .hero{position:relative;aspect-ratio:16/9;max-height:22vh;width:100%;background:var(--line);cursor:zoom-in;overflow:hidden}
+.det .hero img{position:relative;width:100%;height:100%;object-fit:contain;display:block}
+.det .hero img.bg{position:absolute;inset:0;object-fit:cover;filter:blur(18px) brightness(.85);transform:scale(1.15)}
 .det .hero .zoomhint{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:10px}
 .det .hero .num{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 8px;border-radius:8px}
 .det .hero .top{position:absolute;top:10px;right:10px;background:var(--gold);color:#1e2a4a;font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px}
-.det .dwrap{padding:14px 14px 24px;display:flex;flex-direction:column;gap:14px;max-width:680px;margin:0 auto}
-.det h2{margin:2px 0 0;font-size:24px;line-height:1.2;letter-spacing:-.01em}
-.det .desc{font-size:15px}
+.det .dwrap{padding:10px 14px 14px;display:flex;flex-direction:column;gap:8px;max-width:680px;margin:0 auto}
+.det h2{margin:0;font-size:21px;line-height:1.2;letter-spacing:-.01em}
+.det .desc{font-size:14px;line-height:1.35}
+.det .blk{padding:10px;gap:8px;border-radius:14px}
+.det .prices div{padding:5px 4px}.det .prices b{font-size:16px}
+.det .good{min-height:44px;padding:6px 10px}
+.det .good small{font-size:11.5px}
+.det .acts button,.det .acts label{height:42px}
+.det .vote button{height:38px}
+.det .blk.vrow{flex-direction:row;align-items:center;gap:6px;padding:8px 10px}
+.vrow .tally{flex:1;min-width:0;line-height:1.3}
+.vrow .vote{flex:none}.vrow .vote button{flex:none;height:36px;padding:0 10px;font-size:13px}
+.det .tags .tag{font-size:11.5px;padding:2px 7px}
 .optseg{display:flex;gap:6px;flex-wrap:wrap}
-.optseg button{flex:1;min-width:90px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.optseg button{flex:1;min-width:80px;min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
 .optseg button small{font-weight:600;font-size:12px;color:var(--mute)}
 .optseg button[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent)}
 .blk{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -324,7 +335,7 @@ dialog#det{max-width:none;width:100%;height:100%;max-height:100%;margin:0;border
   <p class="hint">Owners vote on photos. Anyone can send photos and request changes; Jon approves every change before it goes live.</p>
 </div></dialog>
 
-<dialog id="det" aria-label="Item details"><div class="dv">
+<dialog id="det" aria-label="Item details"><div class="dv" tabindex="-1" autofocus style="outline:none">
   <div class="dh"><button type="button" id="dBack" aria-label="Back to list">‹ Back</button><div class="pos" id="dPos"></div><span style="width:70px"></span></div>
   <div class="db" id="detBody"></div>
   <div class="df"><button type="button" id="dPrev">‹ Previous</button><button type="button" id="dNext">Next ›</button></div>
@@ -493,26 +504,25 @@ function renderDet(){
   const mem=detList[detIdx];if(!mem){$('det').close();return}
   const g=ukey(mem),it=pickOf(mem),owner=OWNERS.includes(me),canReq=validName(me),same=mem.length>1&&mem.every(x=>x.img===mem[0].img);
   const v=votes[it.n]||{},mine=v[me],card=num(it.clover),reqs=openReqs(it.n),allGood=ugood(mem),gk=goodOf(it.n);
-  const tally=OWNERS.map(o=>`${o} ${v[o]==='use'?'👍':v[o]==='skip'?'👎':'·'}`).join('  ');
+  const vd=OWNERS.filter(o=>v[o]),tally=vd.length?vd.map(o=>`${o} ${v[o]==='use'?'👍':'👎'}`).join(', '):'No votes yet';
   $('dPos').textContent=`${detIdx+1} of ${detList.length}`;$('dPrev').disabled=detIdx<=0;$('dNext').disabled=detIdx>=detList.length-1;
   const opts=mem.length>1?(mem.length<=4?`<div class="optseg" role="group" aria-label="Options">${mem.map(x=>`<button type="button" data-optn="${x.n}" aria-pressed="${x.n===it.n}">${esc(x.opt)}<small>${esc(x.uber)} Uber</small></button>`).join('')}</div>`
     :`<label class="opt"><span>${mem.length} options</span><select data-opt="${esc(g)}" aria-label="Choose option">${mem.map(x=>`<option value="${x.n}"${x.n===it.n?' selected':''}>${esc(x.opt)} · ${esc(x.uber)} Uber</option>`).join('')}</select></label>`):'';
   const keepScroll=$('detBody').scrollTop;
   $('detBody').innerHTML=`<article class="card det" data-n="${it.n}">
-    <div class="hero" data-zoom role="button" tabindex="0" aria-label="View larger photo of ${esc(it.name)}"><img src="${esc(it.img)}" alt=""><span class="num">#${it.n}</span>${it.sales>=1000?'<span class="top">Top seller</span>':''}<span class="zoomhint">Tap to enlarge</span></div>
+    <div class="hero" data-zoom role="button" tabindex="0" aria-label="View larger photo of ${esc(it.name)}"><img class="bg" src="${esc(it.img)}" alt=""><img src="${esc(it.img)}" alt=""><span class="num">#${it.n}</span>${it.sales>=1000?'<span class="top">Top seller</span>':''}<span class="zoomhint">Tap to enlarge</span></div>
     <div class="dwrap">
-      <div><div class="cat">${esc(it.cat)}</div><h2>${esc(uname(mem))}</h2></div>
+      <div><div class="cat">${esc(it.cat)}</div><h2>${esc(uname(mem))}</h2><div class="tags" style="margin-top:6px">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Not on Uber yet</span>'}${sent[it.n]?'<span class="tag ok">New photo sent</span>':''}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.some(r=>r.type==='photo_down')?'<span class="tag bad">🚫 Photo flagged to come down</span>':''}${reqs.length?`<span class="tag req" data-go="log" data-lt="open">${reqs.length} open request${reqs.length>1?'s':''} ›</span>`:''}</div></div>
       ${opts}
       ${it.desc?`<p class="desc">${esc(it.desc)}</p>`:''}
-      <div class="tags">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Placeholder photo, not on Uber</span>'}${sent[it.n]?'<span class="tag ok">New photo sent</span>':''}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.some(r=>r.type==='photo_down')?'<span class="tag bad">🚫 Photo flagged to come down</span>':''}${reqs.length?`<span class="tag req" data-go="log" data-lt="open">${reqs.length} open request${reqs.length>1?'s':''} ›</span>`:''}</div>
-      ${card?`<div class="blk"><h4>Prices${mem.length>1?` · ${esc(it.opt)}`:''}</h4><div class="prices" data-p>
+      ${card?`<div class="blk"><div class="prices" data-p>
         <div class="pc"><span>Cash</span>${canReq?`<label class="cin">$<input inputmode="decimal" data-cash value="${cashOf(card).toFixed(2)}" aria-label="Cash price for ${esc(it.name)}"></label>`:`<b>${money(cashOf(card))}</b>`}<small>${canReq?'Tap to edit':'Cash price'}${unit(it.clover)?' (per lb)':''}</small></div>
         <div><span>Card</span><b data-card>${esc(it.clover)}</b><small>Cash + 4%</small></div>
         <div><span>Uber</span><b data-uber>${esc(it.uber)}</b><small>Card + 30%</small></div>
       </div>
       <div class="pchg" data-pchg hidden><select data-reason aria-label="Reason"><option value="">Reason…</option><option>Cost went up</option><option>Match the in-store price</option><option>Seasonal</option><option>Fix a mistake</option><option>Other</option></select><button data-psend>Send</button><button class="cl" data-pcancel>Cancel</button></div></div>`:''}
-      ${canReq?`<button class="good" data-good aria-pressed="${allGood}"><span class="bx">${allGood?'✓':''}</span><span>${allGood?`All good${mem.length>1?` (all ${mem.length} options)`:''}`:`All good?${mem.length>1?` (all ${mem.length} options)`:''}`}<small>${allGood?`Checked by ${esc(gk.who)} · ${when(gk.at)} · tap to undo`:'Photo, name, prices and description look right. Then jumps to the next item.'}</small></span></button>`:''}
-      ${owner?`<div class="blk"><h4>Photo vote · owners</h4>${same?`<div class="tally">One photo for all ${mem.length} options. Your vote counts for all.</div>`:''}<div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 Photo OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div><div class="tally">${tally}</div></div>`:''}
+      ${canReq?`<button class="good" data-good aria-pressed="${allGood}"><span class="bx">${allGood?'✓':''}</span><span>${allGood?`All good${mem.length>1?` (all ${mem.length} options)`:''}`:`All good?${mem.length>1?` (all ${mem.length} options)`:''}`}<small>${allGood?`Checked by ${esc(gk.who)} · ${when(gk.at)} · tap to undo`:'Tap when everything above is right'}</small></span></button>`:''}
+      ${owner?`<div class="blk vrow"><div class="tally"><b>Photo vote</b><br>${tally}${same?' · all sizes':''}</div><div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div></div>`:''}
       <div class="acts">${canReq?'<button data-req>✏️ Request a change</button>':''}<label>📷 Add photo<input type="file" accept="image/*" capture="environment"></label></div>
       ${it.live&&canReq&&!reqs.some(r=>r.type==='photo_down')?`<button class="lnk" data-down>🚫 Wrong photo on Uber? Take it down</button>`:''}
       <div class="msg" id="m${it.n}"></div>
