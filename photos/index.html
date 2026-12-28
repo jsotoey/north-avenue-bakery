@@ -2,257 +2,332 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>North Ave Bakery photo drop</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>North Ave Bakery · Menu hub</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1222);--ink:light-dark(#10182b,#eef1f7);--navy:#1e2a4a;--gold:#d8a845;--mute:light-dark(#5d6680,#a6aec4);--card:light-dark(#f5f6f9,#141d33);--line:light-dark(#e2e5ec,#24304d);--ok:#2e9d5b;--red:#d9534f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0b1222);--panel:light-dark(#ffffff,#121b30);--ink:light-dark(#16203a,#eef1f7);--mute:light-dark(#5d6680,#9fa8bf);--line:light-dark(#e4e1d8,#24304d);--navy:#1e2a4a;--gold:#d8a845;--ok:#2e9d5b;--red:#d14b45;--blue:#3b6fd8;--r:14px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-button,input,select,textarea{font:inherit}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:auto;padding:0 14px}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:10px 0 0;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.top .row1{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.brand{font-weight:800;font-size:18px;white-space:nowrap}
+.brand small{display:block;font-weight:600;font-size:12px;color:#c3c9db}
+.me{display:flex;align-items:center;gap:6px}
+.me select{height:36px;border-radius:18px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;padding:0 12px;font-weight:600}
+.me select option{color:#111}
+.tabs{display:flex;gap:4px;margin-top:8px}
+.tabs button{flex:1;height:42px;border:0;background:transparent;color:#c3c9db;font-weight:700;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:#fff;border-color:var(--gold)}
+/* deals */
+.deals{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.deals span{flex:none;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--gold) 22%,transparent);border:1px solid var(--gold);padding:5px 11px;border-radius:16px}
+/* toolbar */
+.tool{position:sticky;top:96px;z-index:10;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.tool input[type=search]{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--panel)}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
+.chip{flex:none;height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.opts{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.opts select{height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 10px}
+.opts label{font-size:14px;display:flex;gap:6px;align-items:center}
+.count{font-size:13px;color:var(--mute);margin-left:auto}
+/* grid */
+main{padding:14px 0 90px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:4/3;background:var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .num{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 7px;border-radius:8px}
+.ph .top{position:absolute;top:8px;right:8px;background:var(--gold);color:#1e2a4a;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px}
+.bd{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.bd h2{font-size:17px;line-height:1.25;margin:0}
+.cat{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.desc{font-size:14px;color:var(--mute);margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--line);color:var(--mute)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag.deal{background:color-mix(in srgb,var(--gold) 28%,transparent);color:light-dark(#7a5a12,#f0cf7f)}
+.tag.req{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue)}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px;text-align:center}
+.prices div{border:1px solid var(--line);border-radius:10px;padding:6px 4px}
+.prices b{display:block;font-size:16px}
+.vote{display:flex;gap:6px}
+.vote button{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px}
+.vote button.y[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.vote button.n[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tally{font-size:12px;color:var(--mute)}
+.acts{display:flex;gap:6px;margin-top:auto}
+.acts button,.acts label{flex:1;height:40px;border-radius:10px;border:0;background:var(--navy);color:#fff;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.acts label{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.acts input{display:none}
+.msg{font-size:13px;color:var(--ok);min-height:0}.msg.err{color:var(--red)}
+/* sheet */
+dialog{border:0;border-radius:18px 18px 0 0;padding:0;width:100%;max-width:560px;margin:auto auto 0;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+@media (min-width:700px){dialog{border-radius:18px;margin:auto}}
+.sh{padding:16px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.sh header{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.sh h3{margin:0;font-size:19px}
+.x{border:0;background:var(--line);width:36px;height:36px;border-radius:18px;flex:none;font-size:18px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}
+.seg button{height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.f label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.f input,.f textarea,.f select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.f input{height:46px;font-size:20px;font-weight:700}
+.f textarea{min-height:90px}
+.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px;text-align:center}
+.calc div{border:1px solid var(--line);border-radius:10px;padding:6px}
+.calc s{color:var(--mute);display:block;font-size:12px}.calc b{display:block;font-size:16px}
+.go{height:48px;border:0;border-radius:12px;background:var(--gold);color:#1e2a4a;font-weight:800;font-size:16px}
+.hint{font-size:13px;color:var(--mute);margin:0}
+/* activity */
+.log{display:flex;flex-direction:column;gap:8px}
+.ev{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.ev .w{font-weight:700}.ev .t{font-size:12px;color:var(--mute);text-align:right}
+.ev .s{grid-column:1/-1;font-size:14px}
+.ev .st{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px}
+.pill.open{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue)}
+.pill.done{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.ev button{height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:13px}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:50;max-width:90vw}
+.help{font-size:14px;color:var(--mute);margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-header{background:var(--navy);color:#fff;padding:22px 16px 18px}
-header .in{max-width:1100px;margin:auto}
-h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800}
-header p{margin:0;color:#d6dbea;max-width:60ch}
-.stats{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:14px}
-.stats b{font-size:26px;color:var(--gold);display:block;line-height:1}
-.stats span{font-size:13px;color:#c3c9db}
-</style>
-<header><div class="in">
-<h1>Menu photos: vote and send</h1>
-<p><b>Owners (Sam, Andreia, Enrique):</b> tap your name, then vote on each photo. 👍 means you are OK showing it on Uber and Clover Online for now while we take our own pictures. 👎 means take it down or don't post it. Each card says if the photo is already live on Uber or still planned.</p><p style="margin-top:8px"><b>Team:</b> tap an item and take a photo of the real thing to replace it. Jon cleans up every photo before it goes live.</p>
-<div class="offers"><b>Live Uber deals (Dec 27 to Jan 17):</b><span>🥧 Free flavored Pastel de Nata on $15+</span><span>💵 $5 off $20+ for new customers</span></div>
-<p style="margin-top:8px"><b>Prices:</b> each card shows the cash price, the card price on the register, and the Uber price (card price plus 30%). To change a price or stop selling something, tap <b>Ask for a change</b> on the card. Jon makes the change in Clover and Uber.</p>
-<div class="stats"><div><b id="sNeed">0</b><span>still need a real photo</span></div><div><b id="sGot">0</b><span>photos sent</span></div><div><b id="sAll">0</b><span>menu items</span></div><div><b id="sLive">0</b><span>photos live on Uber now</span></div></div>
-</div></header>
-
-<style>
-.who{max-width:1100px;margin:14px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.who span{font-weight:600;margin-right:4px}
-.who .chip[aria-pressed=true]{background:var(--gold);color:#1e2a4a;border-color:var(--gold)}
-.vote{display:flex;gap:8px}
-.vote button{flex:1;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
-.vote button.y[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
-.vote button.n[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.tally{display:flex;flex-wrap:wrap;gap:6px}
-.vt{font-size:13px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--line);color:var(--mute)}
-.vt.use{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
-.vt.skip{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red)}
-.verdict{font-size:13px;font-weight:700}
-.verdict.ok{color:var(--ok)}.verdict.no{color:var(--red)}
-.prog{max-width:1100px;margin:10px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute)}
-.prog b{color:var(--ink)}
-.price{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}.price span{padding:2px 8px;border-radius:8px;border:1px solid var(--line)}.price b{font-weight:700}.note{font-size:13px;color:var(--mute)}
-.live{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:8px;align-self:flex-start}
-.live.on{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
-.live.off{background:color-mix(in srgb,#b7791f 18%,transparent);color:#b7791f}
-.up{height:40px;font-size:15px}
-.offers{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.offers span{background:rgba(216,168,69,.2);border:1px solid var(--gold);padding:4px 10px;border-radius:14px}
-.deal{display:inline-block;font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--gold) 25%,transparent);color:light-dark(#7a5a12,#f0cf7f);align-self:flex-start}
-details.chg{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-details.chg summary{cursor:pointer;font-weight:600;min-height:28px}
-.chg .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.chg input[type=text],.chg input[inputmode]{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink);font-size:16px}
-.chg input[inputmode]{width:110px}.chg input[type=text]{flex:1 1 180px}
-.chg button{height:40px;padding:0 14px;border-radius:8px;border:0;background:var(--navy);color:#fff;font-weight:600;cursor:pointer}
-.chg button.clr{background:var(--line);color:var(--ink)}
-.prev{font-size:13px;color:var(--mute)}
-.reqs{display:flex;flex-direction:column;gap:4px}.req{font-size:13px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,#3b6fd8 15%,transparent)}
-</style>
-<div class="who" role="group" aria-label="Who is voting"><span>Who's voting?</span><span id="whoBtns"></span></div>
-<div class="prog" id="prog" aria-live="polite"></div>
-<style>
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar .in{max-width:1100px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.bar input{flex:1 1 200px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink);font-size:16px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
-.note{max-width:1100px;margin:12px auto 0;padding:0 16px;color:var(--mute);font-size:14px}
-.note.warn{color:var(--red)}
-</style>
-<div class="bar"><div class="in">
-<input id="q" type="search" placeholder="Search an item, e.g. nata" aria-label="Search items">
-<div class="chips" role="group" aria-label="Filter">
-<button class="chip" data-f="tovote" aria-pressed="false">My votes left</button>
-<button class="chip" data-f="need" aria-pressed="true">Needs a photo</button>
-<button class="chip" data-f="all" aria-pressed="false">All items</button>
-<button class="chip" data-f="sent" aria-pressed="false">Sent</button>
-<button class="chip" data-f="skip" aria-pressed="false">Voted 👎</button>
-<button class="chip" data-f="missing" aria-pressed="false">Missing votes</button>
-<button class="chip" data-f="done" aria-pressed="false">All 3 voted</button>
-<button class="chip" data-f="chg" aria-pressed="false">Change requests</button>
-<button class="chip" data-f="deal" aria-pressed="false">On a deal</button>
-</div>
+<div class="top"><div class="wrap">
+  <div class="row1">
+    <div class="brand">North Ave Bakery<small>Menu hub · Uber &amp; online</small></div>
+    <div class="me"><select id="me" aria-label="Who are you?">
+      <option value="">Who are you?</option><option>Sam</option><option>Andreia</option><option>Enrique</option><option value="Team">Team member</option>
+    </select></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tMenu" aria-selected="true">Menu</button>
+    <button role="tab" id="tLog" aria-selected="false">Activity</button>
+  </div>
 </div></div>
-<p class="note" id="status">Loading the menu…</p>
 
-<style>
-main{max-width:1100px;margin:auto;padding:12px 16px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.ph{position:relative;aspect-ratio:4/3;background:#ddd}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.num{position:absolute;top:8px;left:8px;background:var(--navy);color:#fff;font-weight:800;padding:2px 9px;border-radius:8px;font-size:14px}
-.tag{position:absolute;bottom:8px;left:8px;padding:3px 9px;border-radius:8px;font-size:13px;font-weight:600;color:#fff}
-.t-none{background:var(--red)}.t-stock{background:#b7791f}.t-real{background:var(--ok)}.t-sent{background:var(--ok)}
-.top{position:absolute;top:8px;right:8px;background:var(--gold);color:#1e2a4a;font-weight:800;padding:2px 9px;border-radius:8px;font-size:13px}
-.bd{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
-.bd h2{font-size:17px;line-height:1.25;margin:0}
-.bd small{color:var(--mute)}
-.up{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:10px;background:var(--navy);color:#fff;font-weight:600;cursor:pointer;margin-top:auto}
-.up:focus-within{outline:3px solid var(--gold)}
-.up input{position:absolute;opacity:0;width:1px;height:1px}
-.sent{display:flex;gap:6px;flex-wrap:wrap}
-.sent img{width:56px;height:42px;object-fit:cover;border-radius:6px;border:2px solid var(--ok)}
-.msg{font-size:14px;color:var(--ok)}.msg.err{color:var(--red)}
-</style>
-<main id="grid" aria-live="polite"></main>
+<section id="vMenu">
+  <div class="tool"><div class="wrap">
+    <input type="search" id="q" placeholder="Search the menu, e.g. nata" aria-label="Search the menu">
+    <div class="cats" id="cats" role="group" aria-label="Category"></div>
+    <div class="opts">
+      <select id="show" aria-label="Show">
+        <option value="all">All items</option>
+        <option value="needphoto">Needs a real photo</option>
+        <option value="live">Photo live on Uber</option>
+        <option value="tovote">My photo votes left</option>
+        <option value="req">Has open requests</option>
+        <option value="deal">On a deal</option>
+      </select>
+      <label><input type="checkbox" id="showPrices"> Show prices</label>
+      <span class="count" id="count"></span>
+    </div>
+  </div></div>
+  <main class="wrap">
+    <div class="deals" id="deals"></div>
+    <p class="help">Tap <b>Request a change</b> to update a price, name or description, or to stop selling an item. Prices start from the cash price. Every request shows up in <b>Activity</b> for everyone.</p>
+    <div class="grid" id="grid" aria-live="polite"></div>
+  </main>
+</section>
 
-<style>
-footer{background:var(--navy);color:#c3c9db;padding:20px 16px;font-size:14px}
-footer .in{max-width:1100px;margin:auto}
-</style>
-<footer><div class="in">Can't upload here? Text the photo to Jon at 917-328-3255 with the item number. Thank you!</div></footer>
+<section id="vLog" hidden>
+  <main class="wrap">
+    <div class="opts" style="margin-bottom:10px">
+      <select id="lWho" aria-label="Person"><option value="">Everyone</option><option>Sam</option><option>Andreia</option><option>Enrique</option><option>Team</option><option>Jon</option></select>
+      <select id="lType" aria-label="Type"><option value="">Everything</option><option value="req">Change requests</option><option value="open">Open requests</option><option value="vote">Photo votes</option><option value="photo">Photos sent</option></select>
+      <span class="count" id="lCount"></span>
+    </div>
+    <div class="log" id="log"></div>
+  </main>
+</section>
+
+<dialog id="sheet"><form method="dialog" class="sh" id="form">
+  <header><div><div class="cat" id="sCat"></div><h3 id="sName"></h3></div><button class="x" value="cancel" aria-label="Close">✕</button></header>
+  <div class="seg" id="sType" role="group" aria-label="What needs to change?">
+    <button type="button" data-t="price">Price</button>
+    <button type="button" data-t="stop">Stop selling</button>
+    <button type="button" data-t="restart">Bring back</button>
+    <button type="button" data-t="name">Name</button>
+    <button type="button" data-t="desc">Description</button>
+  </div>
+  <div class="f" id="fPrice">
+    <label for="cash">New cash price</label>
+    <input id="cash" inputmode="decimal" autocomplete="off">
+    <div class="calc" id="calc" style="margin-top:8px"></div>
+  </div>
+  <div class="f" id="fText" hidden><label for="txt" id="txtL">New wording</label><textarea id="txt" maxlength="300"></textarea></div>
+  <p class="hint" id="fStop" hidden>This asks Jon to take the item off Uber and online ordering. It stays on the register.</p>
+  <div class="f"><label for="reason">Reason</label><select id="reason" required>
+    <option value="">Pick a reason</option><option>Cost went up</option><option>Match the in-store price</option><option>Seasonal</option><option>Sold out for now</option><option>Not selling</option><option>Fix a mistake</option><option>Other</option>
+  </select></div>
+  <div class="msg" id="sMsg"></div>
+  <button class="go" type="button" id="send">Send request</button>
+</form></dialog>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let items=[],sent={},filter='need',ready=true,votes={},me=null;
-const VOTERS=['Sam','Andreia','Enrique'];
-try{me=localStorage.getItem('nabVoter')}catch(_){}
-if(!VOTERS.includes(me))me=null;
-if(me)filter='tovote';
-function whoRender(){$('whoBtns').innerHTML=VOTERS.map(v=>`<button class="chip" data-v="${v}" aria-pressed="${v===me}">${v}</button>`).join(' ')}
-$('whoBtns').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;me=b.dataset.v;try{localStorage.setItem('nabVoter',me)}catch(_){}whoRender();setFilter('tovote')});
-function anySkip(n){const v=votes[n]||{};return VOTERS.some(x=>v[x]==='skip')}
-function missingFor(n){const v=votes[n]||{};return VOTERS.filter(x=>!v[x])}
-function tallyHtml(n){const v=votes[n]||{};const chips=VOTERS.map(x=>v[x]?`<span class="vt ${v[x]}">${x} ${v[x]==='use'?'👍':'👎'}</span>`:`<span class="vt">${x} · not yet</span>`).join('');
-  const miss=missingFor(n);let verdict='';
-  if(!miss.length)verdict=anySkip(n)?'<span class="verdict no">❌ Someone said don\'t use</span>':'<span class="verdict ok">✅ Approved by all 3</span>';
-  return chips+verdict}
-function progRender(){if(!items.length)return;$('prog').innerHTML=VOTERS.map(x=>{const c=items.filter(it=>(votes[it.n]||{})[x]).length;return `<span><b>${x}</b> ${c}/${items.length} voted</span>`}).join('')+`<span><b>${items.filter(it=>!missingFor(it.n).length).length}</b> items fully voted</span>`}
-let changes={};
-const money=v=>'$'+v.toFixed(2);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OWNERS=['Sam','Andreia','Enrique'];
+const TEST=/[?&]test=1/.test(location.search), ADMIN=/[?&]admin=1/.test(location.search);
+const DEALS=['🥧 Free flavored Pastel de Nata on $15+','💵 $5 off $20+ for new customers'];
+const money=v=>v==null?'–':'$'+Number(v).toFixed(2);
 const num=s=>parseFloat(String(s||'').replace(/[^\d.]/g,''))||0;
 const unit=s=>/\/lb/.test(s||'')?'/lb':'';
 const cashOf=card=>Math.round(card*0.96*100)/100;
 const cardOf=cash=>Math.round(cash/0.96*100)/100;
 function uberOf(card){let c=Math.round(card*1.3*100);const d=c%10;if(d>=1&&d<=5)c+=5-d;else if(d>=6)c+=9-d;return c/100}
-function hasChg(n){return Object.keys(changes[n]||{}).length>0}
-function reqHtml(n){const c=changes[n]||{};return Object.entries(c).map(([who,r])=>{const parts=[];if(r.cash){const cd=cardOf(r.cash);parts.push(`new cash price ${money(r.cash)} (register ${money(cd)}, Uber ${money(uberOf(cd))})`)}if(r.stop)parts.push('stop selling');if(r.note)parts.push('“'+esc(r.note)+'”');return `<div class="req"><b>${who}:</b> ${parts.join(' · ')}</div>`}).join('')}
-const label={none:'No photo yet',stock:'Stock photo, replace if you can',real:'Real photo'};
+const when=iso=>{const d=new Date(iso);return d.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+let items=[],votes={},sent={},log=[],me='',cat='All',cur=null,type='price';
+try{me=localStorage.getItem('nabWho')||localStorage.getItem('nabVoter')||''}catch(_){}
+if(!['Sam','Andreia','Enrique','Team'].includes(me))me='';
+$('me').value=me;
+try{$('showPrices').checked=localStorage.getItem('nabPrices')==='1'}catch(_){}
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+$('me').addEventListener('change',()=>{me=$('me').value;try{localStorage.setItem('nabWho',me)}catch(_){}render()});
+$('showPrices').addEventListener('change',()=>{try{localStorage.setItem('nabPrices',$('showPrices').checked?'1':'0')}catch(_){}render()});
+function tab(which){const m=which==='menu';$('vMenu').hidden=!m;$('vLog').hidden=m;$('tMenu').setAttribute('aria-selected',m);$('tLog').setAttribute('aria-selected',!m);if(!m)renderLog();window.scrollTo({top:0})}
+$('tMenu').onclick=()=>tab('menu');$('tLog').onclick=()=>{tab('log');loadLog()};
 
-function needs(it){return it.kind!=='real' && !sent[it.n]}
+// ---- requests derived from the log
+const doneIds=()=>new Set(log.filter(e=>e.type==='done').map(e=>e.ref));
+const isReq=e=>['price','stop','restart','name','desc'].includes(e.type);
+function openReqs(n){const d=doneIds();return log.filter(e=>isReq(e)&&e.n===n&&!d.has(e.id))}
+function reqText(e){
+  if(e.type==='price')return `Cash price ${money(e.from?.cash)} → <b>${money(e.to?.cash)}</b> (register ${money(e.to?.card)}, Uber ${money(e.to?.uber)})`;
+  if(e.type==='stop')return 'Stop selling online';
+  if(e.type==='restart')return 'Bring back online';
+  if(e.type==='name')return `Rename to <b>“${esc(e.to)}”</b>`;
+  if(e.type==='desc')return `New description: “${esc(e.to)}”`;
+  return '';
+}
+
+// ---- menu
+function cats(){const cs=['All',...new Set(items.map(i=>i.cat))];$('cats').innerHTML=cs.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;cats();render()});
+$('q').addEventListener('input',render);$('show').addEventListener('change',render);
 function render(){
-  const q=$('q').value.trim().toLowerCase();
-  const list=items.filter(it=>(!q||it.name.toLowerCase().includes(q)||String(it.n)===q)&&(filter==='all'||(filter==='need'&&needs(it))||(filter==='sent'&&sent[it.n])||(filter==='tovote'&&!(me&&(votes[it.n]||{})[me]))||(filter==='skip'&&anySkip(it.n))||(filter==='missing'&&missingFor(it.n).length>0)||(filter==='done'&&missingFor(it.n).length===0)||(filter==='chg'&&hasChg(it.n))||(filter==='deal'&&it.offer)));
+  const q=$('q').value.trim().toLowerCase(),show=$('show').value,sp=$('showPrices').checked,owner=OWNERS.includes(me);
+  const list=items.filter(it=>{
+    if(cat!=='All'&&it.cat!==cat)return false;
+    if(q&&!(it.name.toLowerCase().includes(q)||String(it.n)===q||(it.desc||'').toLowerCase().includes(q)))return false;
+    if(show==='needphoto')return it.kind!=='real'&&!sent[it.n];
+    if(show==='live')return it.live;
+    if(show==='tovote')return owner&&!(votes[it.n]||{})[me];
+    if(show==='req')return openReqs(it.n).length>0;
+    if(show==='deal')return !!it.offer;
+    return true});
+  $('count').textContent=`${list.length} of ${items.length}`;
   $('grid').innerHTML=list.map(it=>{
-    const s=sent[it.n],top=it.sales>=1000,v=votes[it.n]||{},mine=me?v[me]:null;
-    const k=s?'sent':(it.live?'real':it.kind);
-    const thumbs=s?s.map(p=>`<img src="${esc(p.url)}" alt="" onerror="this.remove()">`).join(''):'';
+    const v=votes[it.n]||{},mine=v[me],card=num(it.clover),reqs=openReqs(it.n);
+    const tally=OWNERS.map(o=>`${o} ${v[o]==='use'?'👍':v[o]==='skip'?'👎':'·'}`).join('  ');
     return `<article class="card" data-n="${it.n}">
-      <div class="ph"><img src="${esc(it.img)}" alt="Current photo for ${esc(it.name)}" loading="lazy"><span class="num">#${it.n}</span>${top?'<span class="top">Top seller</span>':''}<span class="tag t-${k}">${s?'New photo sent':(it.live?'Photo on Uber now':esc(label[it.kind]))}</span></div>
-      <div class="bd"><h2>${esc(it.name)}</h2><small>${esc(it.cat)}</small>
-      ${it.clover?`<div class="price"><span>Cash <b>${money(cashOf(num(it.clover)))}${unit(it.clover)}</b></span><span>Register (card) <b>${esc(it.clover)}</b></span><span>Uber <b>${esc(it.uber)}</b></span></div>`:''}${it.offer?`<span class="deal">🔥 ${esc(it.offer)}</span>`:''}${it.note?`<div class="note">${esc(it.note)}</div>`:''}
-      <span class="live ${it.live?'on':'off'}">${it.live?'📷 This photo is live on Uber':'📷 Photo not on Uber yet'}</span>
-      <div class="vote"><button class="y" data-vote="use" data-n="${it.n}" aria-pressed="${mine==='use'}">👍 Use for now</button><button class="n" data-vote="skip" data-n="${it.n}" aria-pressed="${mine==='skip'}">👎 Don't use</button></div>
-      <div class="tally">${tallyHtml(it.n)}</div>
-      ${(()=>{const r=(changes[it.n]||{})[me]||{};return `<details class="chg"${r.cash||r.stop||r.note?' open':''}><summary>✏️ Ask for a change</summary>
-        <div class="row"><label>New cash price $<input inputmode="decimal" data-cash="${it.n}" value="${r.cash?r.cash.toFixed(2):''}" placeholder="${cashOf(num(it.clover)).toFixed(2)}" aria-label="New cash price"></label><span class="prev" id="pv${it.n}"></span></div>
-        <div class="row"><label><input type="checkbox" data-stop="${it.n}"${r.stop?' checked':''}> Stop selling this</label></div>
-        <div class="row"><input type="text" maxlength="200" data-note="${it.n}" value="${esc(r.note||'')}" placeholder="Note for Jon (optional)" aria-label="Note for Jon"></div>
-        <div class="row"><button data-save="${it.n}">Save</button><button class="clr" data-clear="${it.n}">Clear mine</button></div></details>`})()}
-      <div class="reqs">${reqHtml(it.n)}</div>
-      ${s?`<div class="sent">${thumbs}</div>`:''}
-      <label class="up">${s?'Send another photo':'Take or upload a photo'}<input type="file" accept="image/*" capture="environment" data-n="${it.n}"></label>
-      <div class="msg" id="m${it.n}"></div></div></article>`}).join('')||'<p>Nothing here. Try another filter.</p>';
-  const need=items.filter(needs).length;
-  $('sNeed').textContent=need;$('sGot').textContent=items.filter(it=>sent[it.n]).length;$('sAll').textContent=items.length;$('sLive').textContent=items.filter(x=>x.live).length;progRender();
+      <div class="ph"><img src="${esc(it.img)}" alt="" loading="lazy"><span class="num">#${it.n}</span>${it.sales>=1000?'<span class="top">Top seller</span>':''}</div>
+      <div class="bd">
+        <div class="cat">${esc(it.cat)}</div>
+        <h2>${esc(it.name)}</h2>
+        ${it.desc?`<p class="desc">${esc(it.desc)}</p>`:''}
+        <div class="tags">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Placeholder photo</span>'}${sent[it.n]?'<span class="tag ok">New photo sent</span>':''}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.length?`<span class="tag req">${reqs.length} open request${reqs.length>1?'s':''}</span>`:''}</div>
+        ${sp&&card?`<div class="prices"><div>Cash<b>${money(cashOf(card))}${unit(it.clover)}</b></div><div>Register<b>${esc(it.clover)}</b></div><div>Uber<b>${esc(it.uber)}</b></div></div>`:''}
+        ${owner?`<div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 Photo OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div><div class="tally">${tally}</div>`:''}
+        <div class="acts"><button data-req>✏️ Request a change</button><label>📷 Add photo<input type="file" accept="image/*" capture="environment"></label></div>
+        <div class="msg" id="m${it.n}"></div>
+      </div></article>`}).join('')||'<p class="empty">Nothing matches. Try another category or filter.</p>';
 }
 
-async function shrink(file){
-  const bmp=await createImageBitmap(file);
-  const s=Math.min(1,2400/Math.max(bmp.width,bmp.height));
-  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
-  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-  return await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
-}
-
-$('grid').addEventListener('change',async e=>{
-  const inp=e.target; if(inp.type!=='file'||!inp.files[0])return;
-  const n=+inp.dataset.n, it=items.find(x=>x.n===n), m=$('m'+n);
-  if(!ready){m.className='msg err';m.textContent='Uploads are not switched on yet. Text it to Jon at 917-328-3255 with #'+n+'.';return}
-  m.className='msg';m.textContent='Sending…';
-  try{
-    let blob=inp.files[0];
-    try{blob=await shrink(blob)}catch(_){}
-    const r=await fetch('/api/photos?n='+n+'&name='+encodeURIComponent(it.name),{method:'POST',headers:{'content-type':blob.type||'image/jpeg'},body:blob});
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(d.error||'Could not send.');
-    (sent[n]=sent[n]||[]).push({url:d.url,at:new Date().toISOString()});
-    m.textContent='Got it, thank you!';
-    setTimeout(render,900);
-  }catch(err){m.className='msg err';m.textContent=((err&&err.message)||'Could not send.')+' Try again or text it to Jon.'}
-  inp.value='';
-});
-function setFilter(f){filter=f;document.querySelectorAll('.bar .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));render()}
-document.querySelectorAll('.bar .chip').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.f)));
+// votes
 $('grid').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-vote]'); if(!b)return;
-  const n=+b.dataset.n, m=$('m'+n);
-  if(!me){m.className='msg err';m.textContent='Tap your name at the top first.';window.scrollTo({top:0,behavior:'smooth'});return}
-  const cur=(votes[n]||{})[me]; const choice=cur===b.dataset.vote?null:b.dataset.vote;
-  const prev=JSON.stringify(votes[n]||{});
-  votes[n]=votes[n]||{}; if(choice)votes[n][me]=choice; else delete votes[n][me];
-  const card=b.closest('.card');
-  card.querySelectorAll('[data-vote]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.vote===choice));
-  try{
-    const r=await fetch('/api/votes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n,voter:me,choice})});
-    const d=await r.json().catch(()=>({})); if(!r.ok)throw new Error(d.error||'Vote did not save.');
-    m.className='msg';m.textContent=choice?'Vote saved.':'Vote cleared.';
-    setTimeout(()=>{if(['tovote','skip','missing','done'].includes(filter))render();else{card.querySelector('.tally').innerHTML=tallyHtml(n);progRender()}},500);
-  }catch(err){votes[n]=JSON.parse(prev);m.className='msg err';m.textContent=err.message;render()}
-});
-$('q').addEventListener('input',render);
-$('grid').addEventListener('input',e=>{const i=e.target.closest('[data-cash]');if(!i)return;const n=i.dataset.cash,v=num(i.value);$('pv'+n).textContent=v?`Register ${money(cardOf(v))} · Uber ${money(uberOf(cardOf(v)))}`:''});
-$('grid').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-save],[data-clear]');if(!b)return;
-  const n=+(b.dataset.save||b.dataset.clear),m=$('m'+n),card=b.closest('.card');
-  if(!me){m.className='msg err';m.textContent='Tap your name at the top first.';window.scrollTo({top:0,behavior:'smooth'});return}
-  const clear=!!b.dataset.clear;
-  const cashV=clear?null:(num(card.querySelector('[data-cash]').value)||null);
-  const body={n,voter:me,cash:cashV,stop:clear?false:card.querySelector('[data-stop]').checked,note:clear?'':card.querySelector('[data-note]').value};
-  m.className='msg';m.textContent='Saving…';
-  try{const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Did not save.');
-    changes[n]=changes[n]||{};if(d.change)changes[n][me]=d.change;else delete changes[n][me];
-    m.textContent=d.change?'Saved. Jon will make the change.':'Cleared.';setTimeout(render,700)}
+  const card=e.target.closest('.card');if(!card)return;const n=+card.dataset.n,it=items.find(x=>x.n===n),m=$('m'+n);
+  if(e.target.closest('[data-req]')){openSheet(it);return}
+  const b=e.target.closest('[data-vote]');if(!b)return;
+  const choice=(votes[n]||{})[me]===b.dataset.vote?null:b.dataset.vote;
+  try{const r=await fetch('/api/votes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n,voter:me,choice,item:it.name})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Vote did not save.');
+    votes[n]=votes[n]||{};if(choice)votes[n][me]=choice;else delete votes[n][me];render();toast(choice?'Vote saved':'Vote cleared');loadLog()}
   catch(err){m.className='msg err';m.textContent=err.message}
 });
+// photo upload
+async function shrink(file){const bmp=await createImageBitmap(file);const s=Math.min(1,2400/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.9))}
+$('grid').addEventListener('change',async e=>{
+  const inp=e.target;if(inp.type!=='file'||!inp.files[0])return;
+  const n=+inp.closest('.card').dataset.n,it=items.find(x=>x.n===n),m=$('m'+n);
+  m.className='msg';m.textContent='Sending…';
+  try{let blob=inp.files[0];try{blob=await shrink(blob)}catch(_){}
+    const r=await fetch(`/api/photos?n=${n}&name=${encodeURIComponent(it.name)}&who=${encodeURIComponent(me||'Team')}`,{method:'POST',headers:{'content-type':blob.type||'image/jpeg'},body:blob});
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not send.');
+    (sent[n]=sent[n]||[]).push({url:d.url});toast('Photo sent, thank you!');render();loadLog()}
+  catch(err){m.className='msg err';m.textContent=(err.message||'Could not send.')+' You can also text it to Jon at 917-328-3255.'}
+  inp.value='';
+});
 
-whoRender();setFilter(filter);
-function loadVotes(){fetch('/api/votes',{cache:'no-store'}).then(r=>r.json()).then(d=>{votes=d.votes||{};render()}).catch(()=>{})}
-loadVotes();setInterval(()=>{if(!document.hidden)loadVotes()},120000);
-function loadChanges(){fetch('/api/changes',{cache:'no-store'}).then(r=>r.json()).then(d=>{changes=d.changes||{};if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest('.chg'))render()}).catch(()=>{})}
-loadChanges();setInterval(()=>{if(!document.hidden)loadChanges()},120000);
-fetch('/photos/items.json').then(r=>r.json()).then(d=>{items=d;if(/[?&]test=1/.test(location.search))items=[{n:499,name:'TEST ITEM (ignore)',cat:'Test',img:'/photos/img/keep.jpg',kind:'stock',score:0,sales:0,live:false},...items];$('status').textContent='Sorted by what sells most. Numbers match the photo sheets Jon sent.';render()}).catch(()=>{$('status').textContent='Could not load the menu. Refresh to try again.'});
+// ---- change sheet
+function setType(t){type=t;$('sType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+  $('fPrice').hidden=t!=='price';$('fText').hidden=!(t==='name'||t==='desc');$('fStop').hidden=!(t==='stop'||t==='restart');
+  if(t==='stop')$('fStop').textContent='This asks Jon to take the item off Uber and online ordering. It stays on the register.';
+  if(t==='restart')$('fStop').textContent='This asks Jon to put the item back on Uber and online ordering.';
+  if(t==='name'){$('txtL').textContent='New name';$('txt').value=cur.name;$('txt').maxLength=120}
+  if(t==='desc'){$('txtL').textContent='New description';$('txt').value=cur.desc||'';$('txt').maxLength=300}
+  $('sMsg').textContent='';calc()}
+$('sType').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setType(b.dataset.t)});
+function calc(){if(!cur)return;const card=num(cur.clover),u=unit(cur.clover),v=num($('cash').value),nc=cardOf(v);
+  $('calc').innerHTML=`<div>Cash${v&&v!==cashOf(card)?`<s>${money(cashOf(card))}</s>`:''}<b>${money(v||cashOf(card))}${u}</b></div><div>Register${v&&v!==cashOf(card)?`<s>${money(card)}</s>`:''}<b>${money(v?nc:card)}${u}</b></div><div>Uber${v&&v!==cashOf(card)?`<s>${esc(cur.uber)}</s>`:''}<b>${money(v?uberOf(nc):num(cur.uber))}${u}</b></div>`;
+  const pct=v&&card?Math.round((v-cashOf(card))/cashOf(card)*100):0;
+  $('sMsg').className='msg err';$('sMsg').textContent=Math.abs(pct)>=40?`Heads up: that is ${pct>0?'+':''}${pct}% vs today. Double-check the price.`:''}
+$('cash').addEventListener('input',calc);
+function openSheet(it){
+  if(!OWNERS.includes(me)){toast('Pick your name at the top first (owners only)');$('me').focus();return}
+  cur=it;$('sCat').textContent=it.cat;$('sName').textContent=it.name;$('cash').value=cashOf(num(it.clover)).toFixed(2);$('reason').value='';setType('price');$('sheet').showModal();setTimeout(()=>$('cash').select(),50)}
+$('send').addEventListener('click',async()=>{
+  const card=num(cur.clover),body={who:me,n:cur.n,item:cur.name,type,reason:$('reason').value};
+  if(type==='price'){body.to={cash:num($('cash').value)};body.from={cash:cashOf(card),card,uber:num(cur.uber)}}
+  if(type==='name')body.from=cur.name,body.to=$('txt').value;
+  if(type==='desc')body.from=cur.desc||'',body.to=$('txt').value;
+  $('sMsg').className='msg';$('sMsg').textContent='Sending…';
+  try{const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Did not send.');
+    log.unshift(d.entry);$('sheet').close();toast('Request sent. Jon will make the change.');render()}
+  catch(err){$('sMsg').className='msg err';$('sMsg').textContent=err.message}
+});
 
-function loadSent(){
-  fetch('/api/photos',{cache:'no-store'}).then(r=>r.json()).then(d=>{
-    ready=d.ready!==false; sent=d.photos||{}; render();
-    if(!ready){$('status').className='note warn';$('status').textContent='You can browse now. Uploading turns on shortly. You can also text photos to 917-328-3255.'}
-  }).catch(()=>{});
-}
-loadSent(); setInterval(()=>{if(!document.hidden)loadSent()},180000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadVotes();loadChanges();loadSent()}});
+// ---- activity
+function evText(e){
+  if(isReq(e))return reqText(e)+(e.reason?` · <i>${esc(e.reason)}</i>`:'');
+  if(e.type==='vote')return e.choice==='use'?'👍 Photo OK':e.choice==='skip'?'👎 Don\'t use this photo':'Cleared photo vote';
+  if(e.type==='photo')return `📷 Sent a new photo`;
+  if(e.type==='done')return '✅ Marked a request done';
+  return esc(e.type)}
+function renderLog(){
+  const who=$('lWho').value,t=$('lType').value,d=doneIds();
+  const list=log.filter(e=>(TEST||e.n!==499)&&(!who||e.who===who)&&(!t||(t==='req'&&isReq(e))||(t==='open'&&isReq(e)&&!d.has(e.id))||e.type===t));
+  $('lCount').textContent=`${list.length} entries`;
+  $('log').innerHTML=list.map(e=>`<div class="ev"><span class="w">${esc(e.who)} · ${esc(e.item||'')}</span><span class="t">${when(e.at)}</span><div class="s">${evText(e)}</div>${isReq(e)?`<div class="st"><span class="pill ${d.has(e.id)?'done':'open'}">${d.has(e.id)?'Done':'Open'}</span>${ADMIN&&!d.has(e.id)?`<button data-done="${esc(e.id)}" data-n="${e.n}" data-item="${esc(e.item)}">Mark done</button>`:''}</div>`:''}</div>`).join('')||'<p class="empty">Nothing here yet.</p>'}
+$('lWho').onchange=renderLog;$('lType').onchange=renderLog;
+$('log').addEventListener('click',async e=>{const b=e.target.closest('[data-done]');if(!b)return;
+  const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:'Jon',action:'done',id:b.dataset.done,n:+b.dataset.n,item:b.dataset.item})});
+  const d=await r.json().catch(()=>({}));if(r.ok){log.unshift(d.entry);renderLog();render();toast('Marked done')}else toast(d.error||'Could not save')});
+
+// ---- data (always fresh)
+function loadLog(){return fetch('/api/changes?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{log=d.log||[];render();if(!$('vLog').hidden)renderLog()}).catch(()=>{})}
+function loadVotes(){return fetch('/api/votes?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{votes=d.votes||{};render()}).catch(()=>{})}
+function loadSent(){return fetch('/api/photos?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{sent=d.photos||{};render()}).catch(()=>{})}
+$('deals').innerHTML=DEALS.map(d=>`<span>${d}</span>`).join('');
+fetch('/photos/items.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
+  items=d;if(TEST)items=[{n:499,name:'TEST ITEM (ignore)',cat:'Test',img:'/photos/img/keep.jpg',kind:'stock',sales:0,live:false,clover:'$3.13',uber:'$4.09',desc:'Test only.'},...items];
+  cats();render()}).catch(()=>{$('grid').innerHTML='<p class="empty">Could not load the menu. Refresh to try again.</p>'});
+loadVotes();loadSent();loadLog();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadVotes();loadSent();loadLog()}});
+setInterval(()=>{if(!document.hidden)loadLog()},180000);
 }
 </script>
 </body>

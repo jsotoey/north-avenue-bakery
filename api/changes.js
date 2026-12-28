@@ -1,69 +1,57 @@
-// Owner change requests for North Ave Bakery menu items (price, stop selling, note).
-// Stored as blob names: nab-changes/item-{n}--{owner}--{base64url JSON}.txt
-// GET  /api/changes  -> { changes: { "12": { "Sam": {cash, stop, note, at} } } }
-// POST /api/changes {n, voter, cash:number|null, stop:boolean, note:string}  (all empty = clear)
-import { put, list, del } from '@vercel/blob';
+// Structured change requests + activity log for the North Ave Bakery menu hub.
+// GET  /api/changes -> { log: [...entries newest first] }
+// POST /api/changes { who, n, item, type, from, to, reason }   -> logs a request
+// POST /api/changes { who:'Jon', action:'done', id, n, item }  -> marks a request done
+// type: price | stop | restart | name | desc
+import { addLog, readLog, json, OWNERS } from './_log.js';
 
-const PREFIX = 'nab-changes/';
-const VOTERS = ['Sam', 'Andreia', 'Enrique'];
-
-const json = (data, status = 200) =>
-  new Response(JSON.stringify(data), {
-    status,
-    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
-  });
-
-async function listAll(prefix) {
-  const out = [];
-  let cursor;
-  do {
-    const r = await list({ prefix, cursor, limit: 1000 });
-    out.push(...r.blobs);
-    cursor = r.hasMore ? r.cursor : undefined;
-  } while (cursor);
-  return out;
-}
-
-const enc = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
-const dec = (s) => { try { return JSON.parse(Buffer.from(s, 'base64url').toString('utf8')); } catch { return null; } };
+const TYPES = ['price', 'stop', 'restart', 'name', 'desc'];
+export const REASONS = ['Cost went up', 'Match the in-store price', 'Seasonal', 'Sold out for now', 'Not selling', 'Fix a mistake', 'Other'];
+const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const money = (v) => { const n = Math.round(Number(v) * 100) / 100; return n > 0 && n < 1000 ? n : null; };
+const uberOf = (card) => { let c = Math.round(card * 1.3 * 100); const d = c % 10; if (d >= 1 && d <= 5) c += 5 - d; else if (d >= 6) c += 9 - d; return c / 100; };
 
 export async function GET() {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return json({ ready: false, changes: {} });
-  const changes = {};
-  for (const b of await listAll(PREFIX)) {
-    const m = b.pathname.match(/^nab-changes\/item-(\d+)--([A-Za-z]+)--([A-Za-z0-9_-]+)\.txt$/);
-    if (!m) continue;
-    const data = dec(m[3]);
-    if (data) (changes[m[1]] ||= {})[m[2]] = data;
-  }
-  return json({ ready: true, changes });
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return json({ ready: false, log: [] });
+  return json({ ready: true, log: await readLog() });
 }
 
 export async function POST(request) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return json({ error: 'Saving is not set up yet.' }, 503);
-  let body;
-  try { body = await request.json(); } catch { return json({ error: 'Bad request.' }, 400); }
-  const n = Number(body?.n);
-  const voter = String(body?.voter || '');
-  if (!Number.isInteger(n) || n < 1 || n > 500) return json({ error: 'Bad item number.' }, 400);
-  if (!VOTERS.includes(voter)) return json({ error: 'Pick your name first.' }, 400);
+  let b;
+  try { b = await request.json(); } catch { return json({ error: 'Bad request.' }, 400); }
+  const who = String(b?.who || '');
+  const n = Number(b?.n);
+  const item = clean(b?.item, 120);
 
-  let cash = body?.cash;
-  cash = cash === null || cash === undefined || cash === '' ? null : Math.round(Number(cash) * 100) / 100;
-  if (cash !== null && !(cash > 0 && cash < 1000)) return json({ error: 'Enter a price between $0.01 and $999.' }, 400);
-  const stop = body?.stop === true;
-  const note = String(body?.note || '').replace(/\s+/g, ' ').trim().slice(0, 200);
-
-  const base = `${PREFIX}item-${n}--${voter}--`;
-  const old = await listAll(base);
-  if (old.length) await del(old.map((b) => b.url));
-  if (cash !== null || stop || note) {
-    const data = { cash, stop, note, at: new Date().toISOString() };
-    const path = `${base}${enc(data)}.txt`;
-    const opts = { contentType: 'text/plain', addRandomSuffix: false, allowOverwrite: true };
-    try { await put(path, 'x', { ...opts, access: 'public' }); }
-    catch { await put(path, 'x', { ...opts, access: 'private' }); }
-    return json({ ok: true, n, voter, change: data });
+  if (b?.action === 'done') {
+    if (who !== 'Jon') return json({ error: 'Only Jon can mark requests done.' }, 403);
+    const ref = clean(b.id, 60);
+    if (!/^[0-9]+-[a-z0-9]+$/.test(ref)) return json({ error: 'Bad request id.' }, 400);
+    return json({ ok: true, entry: await addLog({ who, type: 'done', ref, n: n || null, item }) });
   }
-  return json({ ok: true, n, voter, change: null });
+
+  if (!OWNERS.includes(who)) return json({ error: 'Pick your name first.' }, 400);
+  if (!Number.isInteger(n) || n < 1 || n > 500) return json({ error: 'Bad item number.' }, 400);
+  const type = String(b?.type || '');
+  if (!TYPES.includes(type)) return json({ error: 'Pick what needs to change.' }, 400);
+  const reason = REASONS.includes(b?.reason) ? b.reason : '';
+  if (!reason) return json({ error: 'Pick a reason.' }, 400);
+  const entry = { who, n, item, type, reason };
+
+  if (type === 'price') {
+    const cash = money(b?.to?.cash);
+    if (!cash) return json({ error: 'Enter the new cash price.' }, 400);
+    const card = Math.round((cash / 0.96) * 100) / 100;
+    entry.to = { cash, card, uber: uberOf(card) };
+    entry.from = { cash: money(b?.from?.cash), card: money(b?.from?.card), uber: money(b?.from?.uber) };
+    if (entry.from.cash === cash) return json({ error: 'That is the same as the current price.' }, 400);
+  } else if (type === 'name' || type === 'desc') {
+    const max = type === 'desc' ? 300 : 120;
+    entry.to = clean(b?.to, max);
+    entry.from = clean(b?.from, max);
+    if (!entry.to) return json({ error: 'Enter the new wording.' }, 400);
+    if (entry.to === entry.from) return json({ error: 'That is the same as what is there now.' }, 400);
+  }
+  return json({ ok: true, entry: await addLog(entry) });
 }

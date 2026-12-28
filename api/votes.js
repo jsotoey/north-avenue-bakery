@@ -2,6 +2,7 @@
 // GET  /api/votes                                -> { votes: { "12": { "Sam": "use" } } }
 // POST /api/votes {n, voter, choice:'use'|'skip'|null}
 import { put, list, del } from '@vercel/blob';
+import { addLog } from './_log.js';
 
 const PREFIX = 'nab-votes/';
 const VOTERS = ['Sam', 'Andreia', 'Enrique'];
@@ -57,5 +58,6 @@ export async function POST(request) {
       await put(`${base}${choice}.txt`, choice, { ...opts, access: 'private' });
     }
   }
+  try { await addLog({ who: voter, type: 'vote', n, item: String(body?.item || '').slice(0, 120), choice: choice || 'cleared' }); } catch {}
   return json({ ok: true, n, voter, choice });
 }
