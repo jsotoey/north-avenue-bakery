@@ -99,6 +99,13 @@ main{padding:14px 0 90px}
 .qa{background:var(--panel2);border-radius:12px;padding:10px;font-size:14px;line-height:1.4}
 .qa .a{margin-top:6px;font-weight:700}
 .qa .wait{margin-top:6px;color:var(--mute);font-weight:600}
+.mods{display:flex;flex-direction:column;gap:10px}
+.mods .mg b{font-size:14.5px}.mods .mg .rule{font-size:12px;color:var(--mute);font-weight:700;margin-left:6px}
+.mods .mo{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mods .mo span{font-size:13px;padding:4px 9px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)}
+.mods .mo span i{font-style:normal;color:var(--mute);font-weight:700;margin-left:4px}
+.mods .none{color:var(--mute);font-size:14px}
+.mods .msrc{font-size:11.5px;color:var(--mute)}
 .alert{background:var(--red);color:#fff;font-weight:700;padding:8px 12px;border-radius:10px;margin:10px 0;cursor:pointer}
 .tag.req{background:color-mix(in srgb,var(--blue) 25%,transparent);color:light-dark(#2a56b8,#9fbcff);border-color:transparent}
 .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px;text-align:center}
@@ -537,7 +544,7 @@ const cashOf=card=>Math.round(card*0.96*100)/100;
 const cardOf=cash=>Math.round(cash/0.96*100)/100;
 function uberOf(card){let c=Math.round(card*1.3*100);const d=c%10;if(d>=1&&d<=5)c+=5-d;else if(d>=6)c+=9-d;return c/100}
 const when=iso=>{const d=new Date(iso);return d.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
-let sel={},items=[],votes={},sent={},log=[],me='',pin='',cat='All',cur=null,type='price',codes=true;
+let MODS=null,sel={},items=[],votes={},sent={},log=[],me='',pin='',cat='All',cur=null,type='price',codes=true;
 try{const w=JSON.parse(localStorage.getItem('nabId')||'{}');me=w.who||'';pin=w.pin||''}catch(_){}
 if(!validName(me))me='';
 function meLabel(){$('meBtn').textContent=me?me+' ▾':'Who are you?'}
@@ -687,6 +694,7 @@ function renderDet(){
         <div><span>Uber</span><b data-uber>${esc(it.uber)}</b><small>Card + 30%</small></div>
       </div>
       <div class="pchg" data-pchg hidden><select data-reason aria-label="Reason"><option value="">Why? (optional)</option><option>Cost went up</option><option>Seasonal</option><option>Fix a mistake</option><option>Other</option></select><button data-psend>Send</button><button class="cl" data-pcancel>Cancel</button></div></div>`:''}
+      ${modsBlock(it)}
       ${canReq?`<button class="good" data-good aria-pressed="${allGood}"><span class="bx">${allGood?'✓':''}</span><span>${allGood?`All good${mem.length>1?` (all ${mem.length} options)`:''}`:`All good?${mem.length>1?` (all ${mem.length} options)`:''}`}<small>${allGood?`Checked by ${esc(gk.who)} · ${when(gk.at)} · tap to undo`:'Tap when everything above is right'}</small></span></button>`:''}
       ${owner?`<div class="blk vrow"><div class="tally"><b>Photo vote</b><br>${tally}${same?' · all sizes':''}</div><div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div></div>`:''}
       <div class="acts">${canReq?'<button data-note>💬 Note</button><button data-req>✏️ Change</button>':''}<label>📷 Photo<input type="file" accept="image/*,.heic,.heif"></label></div>
@@ -712,6 +720,10 @@ function zoom(it,src,cap){const z=document.createElement('div');z.className='zoo
   z.addEventListener('click',e=>{if(e.target===z||e.target.closest('button'))close()});document.addEventListener('keydown',esc_);host().append(z);z.querySelector('button').focus()}
 $('detBody').addEventListener('click',e=>{const p=e.target.closest('[data-zoom]');if(!p)return;e.stopPropagation();zoom(items.find(x=>x.n===+p.closest('.card').dataset.n),p.dataset.zsrc,p.dataset.zcap)},true);
 $('detBody').addEventListener('keydown',e=>{const p=e.target.closest('[data-zoom]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();zoom(items.find(x=>x.n===+p.closest('.card').dataset.n))}});
+function modsBlock(it){if(!MODS)return '';const ids=MODS.items[it.name];
+  const rule=g=>g.min>=1&&g.max===1?'Required · pick 1':g.min>=1?`Required · pick ${g.min}${g.max?'–'+g.max:'+'}`:g.max===1?'Optional · pick 1':g.max?`Optional · up to ${g.max}`:'Optional · pick any';
+  const body=!ids||!ids.length?'<div class="none">No options or add-ons on Uber for this item.</div>':ids.map(i=>{const g=MODS.groups[i];return `<div class="mg"><b>${esc(g.t)}</b><span class="rule">${rule(g)}</span><div class="mo">${g.o.map(o=>`<span>${esc(o[0])}${o[1]?`<i>+$${(o[1]/100).toFixed(2)}</i>`:''}</span>`).join('')}</div></div>`}).join('');
+  return `<div class="blk mods"><h3 class="sec" style="margin:0">Options customers see on Uber</h3>${body}<div class="msrc">From the live Uber store · prices are Uber prices</div>${validName(me)?`<button class="lnk" data-optnote>💬 Suggest a change to these options</button>`:''}</div>`}
 // inline cash edit
 $('detBody').addEventListener('input',e=>{const i=e.target.closest('[data-cash]');if(!i)return;
   const card=i.closest('.card'),it=items.find(x=>x.n===+card.dataset.n),oc=num(it.clover),v=num(i.value),nc=cardOf(v),u=unit(it.clover);
@@ -747,6 +759,7 @@ $('detBody').addEventListener('click',async e=>{
   const card=e.target.closest('.card');if(!card)return;const n=+card.dataset.n,it=items.find(x=>x.n===n),m=$('m'+n);
   if(e.target.closest('[data-req]')){openSheet(it);return}
   if(e.target.closest('[data-note]')){openSheet(it,'note');return}
+  if(e.target.closest('[data-optnote]')){openSheet(it,'note');const tb=$('topics').querySelector('[data-tp="Options / add-ons"]');tb&&tb.click();start=snap();return}
   if(e.target.closest('[data-down]')){openSheet(it);setType('photo_down');start='';return}
   const b=e.target.closest('[data-vote]');if(!b)return;
   const choice=(votes[n]||{})[me]===b.dataset.vote?null:b.dataset.vote;
@@ -1044,6 +1057,7 @@ function loadLog(){return fetch('/api/changes?t='+Date.now(),{cache:'no-store'})
 function loadVotes(){return fetch('/api/votes?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{votes=d.votes||{};safeRender()}).catch(()=>{})}
 function loadSent(){return fetch('/api/photos?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{sent=d.photos||{};safeRender()}).catch(()=>{})}
 const setTh=()=>{const r=document.documentElement.style;r.setProperty('--th',document.querySelector('.top').offsetHeight+'px');r.setProperty('--tb',document.querySelector('.tool').offsetHeight+'px')};setTh();addEventListener('resize',setTh);
+fetch('/photos/mods.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{MODS=d;if(cur||$('det').open)try{renderDet()}catch(e){}}).catch(()=>{});
 fetch('/photos/items.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
   items=d;if(TEST)items=[{n:499,name:'TEST ITEM (ignore)',cat:'Test',img:'/photos/img/keep.jpg',kind:'stock',sales:0,live:false,clover:'$3.13',uber:'$4.09',desc:'Test only.'},...items];
   cats();render();setTh()}).catch(()=>{$('grid').innerHTML='<p class="empty">Could not load the menu. Refresh to try again.</p>'});
