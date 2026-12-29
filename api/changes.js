@@ -4,6 +4,8 @@
 // POST /api/changes { who:'Jon', action:'done', id, n, item }  -> marks a request done
 // POST /api/changes { who, action:'check', ok:true|false, n, item } -> marks an item all good (or undoes it)
 // POST /api/changes { who, type:'new', name, cat, cash, desc, opts, photos, where } -> suggests a new menu item
+// POST /api/changes { who:'Jon', action:'ask', n, item, to, q, yn, ref } -> asks someone a question (shows in their queue)
+// POST /api/changes { who, action:'answer', ref, choice:'yes'|'no', text } -> answers it
 // type: note | price | stop | restart | name | desc | photo_down
 import { addLog, readLog, json } from './_log.js';
 import { checkPin, PEOPLE } from './_auth.js';
@@ -68,6 +70,26 @@ export async function POST(request) {
     const entry = { who: 'Jon', type: 'skipped', n, item, what };
     if (typeof b?.url === 'string' && /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\//.test(b.url)) entry.url = b.url;
     return json({ ok: true, entry: await addLog(entry) });
+  }
+  if (b?.action === 'ask') {
+    if (who !== 'Jon') return json({ error: 'Only Jon can ask questions here.' }, 403);
+    const to = clean(b?.to, 30);
+    if (!PEOPLE.includes(to) || to === 'Jon') return json({ error: 'Pick who to ask.' }, 400);
+    const q = clean(b?.q, 300);
+    if (q.length < 3) return json({ error: 'Type the question.' }, 400);
+    const entry = { who: 'Jon', type: 'ask', n, item, to, q, yn: b?.yn !== false };
+    if (typeof b?.ref === 'string' && /^[0-9]+-[a-z0-9]+$/.test(b.ref)) entry.ref2 = b.ref;
+    return json({ ok: true, entry: await addLog(entry) });
+  }
+  if (b?.action === 'answer') {
+    const ref = clean(b?.ref, 60);
+    const q = (await readLog()).find(e => e.id === ref && e.type === 'ask');
+    if (!q) return json({ error: 'That question is gone.' }, 404);
+    if (who !== q.to && who !== 'Jon') return json({ error: `This question is for ${q.to}.` }, 403);
+    const choice = ['yes', 'no'].includes(b?.choice) ? b.choice : '';
+    const text = clean(b?.text, 400);
+    if (!choice && !text) return json({ error: 'Pick an answer or type one.' }, 400);
+    return json({ ok: true, entry: await addLog({ who, type: 'answer', n: q.n, item: q.item, ref2: ref, choice, text }) });
   }
   if (b?.action === 'check') return json({ ok: true, entry: await addLog({ who, type: 'check', ok: !!b.ok, n, item }) });
   const type = String(b?.type || '');

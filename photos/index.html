@@ -78,6 +78,27 @@ main{padding:14px 0 90px}
 .down{height:40px;border-radius:10px;border:2px solid var(--red);background:transparent;color:light-dark(#b3261e,#ff9d97);font-weight:800;font-size:14px}
 .seg button.danger{border-color:color-mix(in srgb,var(--red) 60%,transparent)}.seg button.danger[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .urg{color:light-dark(#b3261e,#ff9d97)}
+.qcard{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:10px}
+.qcard h3{margin:0;font-size:16px}
+.qone{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.qone:first-of-type{border-top:0;padding-top:0}
+.qone .qi{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center}
+.qone .qi img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--line)}
+.qone .qq{font-size:16px;font-weight:700;line-height:1.35}
+.qone .qctx{font-size:12.5px;color:var(--mute)}
+.qbtns{display:flex;gap:8px}
+.qbtns button{flex:1;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:800;font-size:15px}
+.qbtns button[data-choice=yes]{background:var(--ok);border-color:var(--ok);color:#fff}
+.qbtns button[data-choice=no]{border-color:var(--red);color:light-dark(#b3261e,#ff9d97)}
+.qone textarea,.askbox textarea{width:100%;min-height:54px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:10px;resize:vertical}
+.qsend{height:40px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-weight:800;padding:0 16px;align-self:flex-start}
+.askbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.askbox h4{margin:0}
+.askbox select{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 10px}
+.askbox label{display:flex;gap:8px;align-items:center;font-size:14px}
+.qa{background:var(--panel2);border-radius:12px;padding:10px;font-size:14px;line-height:1.4}
+.qa .a{margin-top:6px;font-weight:700}
+.qa .wait{margin-top:6px;color:var(--mute);font-weight:600}
 .alert{background:var(--red);color:#fff;font-weight:700;padding:8px 12px;border-radius:10px;margin:10px 0;cursor:pointer}
 .tag.req{background:color-mix(in srgb,var(--blue) 25%,transparent);color:light-dark(#2a56b8,#9fbcff);border-color:transparent}
 .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px;text-align:center}
@@ -383,6 +404,7 @@ dialog#evd{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
 <section id="vHome">
   <main class="wrap home">
     <div class="hello"><h1 id="hi">Good morning</h1><p id="hiSub">Here's where the menu stands today.</p><a class="live" href="https://www.ubereats.com/store/north-avenue-bakery/XUDyw_jPXbmWyT7RhvTCkw" target="_blank" rel="noopener"><i></i>Live on Uber Eats · see what customers see ↗</a></div>
+    <div id="qs"></div>
     <button type="button" class="newbtn" data-new><span class="pl2">+</span><span><b>Add a new menu item</b><small>Something we sell that is not on the menu yet. Add a photo, price and details.</small></span></button>
     <div class="kpis" id="kpis"></div>
     <div id="alert"></div>
@@ -619,6 +641,7 @@ function renderHome(){
     <button class="kpi" data-go="menu" data-show="live"><b>${live}<small> / ${all.length}</small></b><span>Real photos on Uber</span><div class="bar"><i style="width:${pct(live,all.length)}%"></i></div></button>
     <button class="kpi" data-go="menu" data-show="good"><b>${good}<small> / ${all.length}</small></b><span>Checked all good</span><div class="bar"><i style="width:${pct(good,all.length)}%"></i></div></button>
     <button class="kpi" data-go="log" data-lt="open"><b>${open}</b><span>${open?'Changes waiting for Jon':'Nothing waiting on Jon'}</span></button>`;
+  renderQs();
   const urgent=log.filter(e=>e.type==='photo_down'&&!['done','declined'].includes(statusOf(e.id)));
   $('alert').innerHTML=urgent.length?`<div class="alert" data-go="log">🚫 ${urgent.length} photo${urgent.length>1?'s':''} flagged to come down: ${urgent.map(e=>esc(e.item)).join(', ')}. Tap to see.</div>`:'';
   const tk=new Set(topKeys()),topNo=all.filter(m=>tk.has(ukey(m))&&!ulive(m)).length,notChecked=all.length-good,needPh=all.filter(m=>!ulive(m)&&!m.some(x=>sent[x.n])).length;
@@ -829,6 +852,36 @@ $('nwSend').addEventListener('click',async()=>{
   finally{$('nwSend').disabled=false}
 });
 
+// ---- questions (Jon asks, the team answers in the app)
+const asks=()=>log.filter(e=>e.type==='ask'&&(TEST||e.n!==499));
+const answerOf=id=>log.find(e=>e.type==='answer'&&e.ref2===id);
+const ansText=a=>a?`${a.choice==='yes'?'👍 Yes':a.choice==='no'?'👎 No':''}${a.choice&&a.text?' · ':''}${esc(a.text||'')}`:'';
+function qaBlock(q){const a=answerOf(q.id);return `<div class="qa"><b>Jon asked ${esc(q.to)}:</b> ${esc(q.q)}<div class="tally" style="margin:2px 0 0">${when(q.at)}</div>${a?`<div class="a">${esc(a.who)}: ${ansText(a)} <span class="tally">· ${when(a.at)}</span></div>`:`<div class="wait">⏳ Waiting for ${esc(q.to)}</div>`}</div>`}
+function renderQs(){const el=$('qs');if(!el)return;
+  if(!me||me==='Jon'){el.innerHTML='';return}
+  const mine=asks().filter(q=>q.to===me&&!answerOf(q.id));
+  if(!mine.length){el.innerHTML='';return}
+  el.innerHTML=`<div class="qcard"><h3>❓ Jon has ${mine.length} question${mine.length>1?'s':''} for you</h3>${mine.map(q=>{const it=items.find(x=>x.n===q.n)||{},src=q.ref2?log.find(x=>x.id===q.ref2):null;
+    return `<div class="qone"><div class="qi"><img src="${esc(it.img||'')}" alt=""><div><b>${esc(it.name||q.item||'')}</b>${src?`<div class="qctx">You wrote: “${esc(typeof src.to==='string'?src.to:reqText(src).replace(/<[^>]+>/g,' ')).slice(0,120)}”</div>`:''}</div></div>
+      <div class="qq">${esc(q.q)}</div>
+      ${q.yn!==false?`<div class="qbtns"><button type="button" data-qans="${esc(q.id)}" data-choice="yes">👍 Yes</button><button type="button" data-qans="${esc(q.id)}" data-choice="no">👎 No</button></div>`:''}
+      <textarea data-qtxt="${esc(q.id)}" maxlength="400" placeholder="${q.yn!==false?'Anything to add? (optional)':'Type your answer'}"></textarea>
+      ${q.yn!==false?'':`<button type="button" class="qsend" data-qans="${esc(q.id)}" data-choice="">Send answer</button>`}</div>`}).join('')}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-qans]');if(!b)return;const id=b.dataset.qans,txt=(document.querySelector(`[data-qtxt="${id}"]`)?.value||'').trim();
+  if(!b.dataset.choice&&!txt){toast('Type your answer first');return}
+  b.disabled=true;
+  try{const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:me,pin,action:'answer',ref:id,choice:b.dataset.choice,text:txt})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Did not send.');log.unshift(d.entry);toast('Sent to Jon. Thank you!');render();if(!$('vLog').hidden)renderLog()}
+  catch(err){toast(err.message);b.disabled=false}});
+function askBox(base,it){if(me!=='Jon'||!it)return '';const def=PEOPLE.includes(base.who)&&base.who!=='Jon'?base.who:'Sam';
+  return `<div class="askbox"><h4>❓ Ask a question about this</h4>
+    <select data-askto>${PEOPLE.filter(p=>p!=='Jon').map(p=>`<option${p===def?' selected':''}>${p}</option>`).join('')}</select>
+    <textarea data-askq maxlength="300" placeholder="e.g. OK to take it off Uber but keep it in the register?"></textarea>
+    <label><input type="checkbox" data-askyn checked> Give them Yes / No buttons</label>
+    <button type="button" class="qsend" data-asksend data-n="${it.n}" data-item="${esc(it.name)}" data-ref="${isReq(base)?esc(base.id):''}">Send to their app</button></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-asksend]');if(!b)return;const box=b.closest('.askbox'),q=box.querySelector('[data-askq]').value.trim();
+  if(q.length<3){toast('Type the question first');return}b.disabled=true;
+  try{const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:me,pin,action:'ask',n:+b.dataset.n,item:b.dataset.item,to:box.querySelector('[data-askto]').value,q,yn:box.querySelector('[data-askyn]').checked,ref:b.dataset.ref||undefined})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Did not send.');log.unshift(d.entry);toast(`Sent to ${d.entry.to}`);renderLog();render();if(evCur)openEv(evCur)}
+  catch(err){toast(err.message);b.disabled=false}});
 // ---- activity
 function evText(e){
   if(isReq(e))return reqText(e)+(e.reason?` · <i>${esc(e.reason)}</i>`:'');
@@ -836,6 +889,8 @@ function evText(e){
   if(e.type==='photo')return `📷 Sent a new photo`;
   if(e.type==='check')return e.ok?'✅ Checked: all good':'↩️ Removed the all-good check';
   if(e.type==='applied')return `<b class="appl">✅ Jon${e.where==='clover'?' in Clover':e.where==='both'?' in Clover & Uber':' on Uber'}:</b> ${esc(e.what)}${e.url?`<span class="nthumbs"><img src="${esc(e.url)}" alt=""></span>`:''}`;
+  if(e.type==='ask'){const a=answerOf(e.id);return `<b>❓ Asked ${esc(e.to)}:</b> ${esc(e.q)}${a?'':` <i>· waiting</i>`}`}
+  if(e.type==='answer')return `<b>💬 Answered Jon:</b> ${ansText(e)}`;
   if(e.type==='skipped')return `<b>⏭️ Jon didn't use this photo:</b> ${esc(e.what)}`;
   if(e.type==='done')return '✅ Marked a request done';
   if(e.type==='approve')return '👍 Approved a request';
@@ -866,13 +921,19 @@ function jonDone(){const W=Object.values(jonWork()).sort((a,b)=>b.at-a.at);if(!W
     ${done.length>6?`<button type="button" class="jmore" data-jwall>${jwAll?'Show less':`Show all ${done.length}`}</button>`:''}
   </details>`}
 function jonTodo(){const d=doneIds(),W=jonWork();
-  const reqs=log.filter(e=>(TEST||e.n!==499)&&isReq(e)&&!['done','declined'].includes(statusOf(e.id)));
+  const openR=log.filter(e=>(TEST||e.n!==499)&&isReq(e)&&!['done','declined'].includes(statusOf(e.id)));
+  const A=asks(),lastAsk=id=>A.find(q=>q.ref2===id);
+  const waiting=A.filter(q=>!answerOf(q.id)&&(!q.ref2||openR.some(r=>r.id===q.ref2)));
+  const answered=A.filter(q=>answerOf(q.id)&&(q.ref2?openR.some(r=>r.id===q.ref2)&&lastAsk(q.ref2)===q:Date.now()-Date.parse(answerOf(q.id).at)<7*864e5));
+  const reqs=openR.filter(r=>!lastAsk(r.id));
   const skipped=Object.values(W).filter(r=>r.skip&&!r.uber);
   const unseen=Object.keys(sent).map(Number).filter(n=>(sent[n]||[]).length&&!W[n]&&(TEST||n!==499)&&items.some(x=>x.n===n));
   const review=Object.values(W).filter(r=>r.uber).length;
-  const total=reqs.length+skipped.length+unseen.length+(review?1:0);
+  const total=reqs.length+answered.length+waiting.length+skipped.length+unseen.length+(review?1:0);
   const it=n=>items.find(x=>x.n===n)||{};
   return `<details class="vagg jw" open><summary>📋 Still on Jon's list<span>${total} open</span></summary>
+    ${answered.length?`<div class="jsub">Answered, ready for you · ${answered.length}</div>${answered.map(q=>{const a=answerOf(q.id);return `<div class="jrow" data-ev="${esc(q.ref2||q.id)}"><span class="ico">✅</span><span><b>${esc(q.item||'')}</b><small style="color:var(--mute)">${esc(q.q).slice(0,70)}</small><small style="display:block;font-weight:700">${esc(a.who)}: ${ansText(a)}</small></span></div>`}).join('')}`:''}
+    ${waiting.length?`<div class="jsub">Waiting on the team · ${waiting.length}</div>${waiting.map(q=>`<div class="jrow" data-ev="${esc(q.id)}"><span class="ico">⏳</span><span><b>${esc(q.item||'')}</b><small style="color:var(--mute)">Asked ${esc(q.to)} ${when(q.at)}: ${esc(q.q).slice(0,80)}</small></span></div>`).join('')}`:''}
     ${reqs.length?`<div class="jsub">Requests to answer · ${reqs.length}</div>${reqs.map(e=>`<div class="jrow" data-ev="${esc(e.id)}"><span class="ico">${e.type==='note'?'💬':e.type==='photo_down'?'🚫':'✏️'}</span><span><b>${esc(e.item||'')}</b><small style="color:var(--mute)">${esc(e.who)}: ${esc((e.type==='note'||e.type==='desc')&&typeof e.to==='string'?(e.type==='desc'?'New description: ':'')+e.to:reqText(e).replace(/<[^>]+>/g,' ')).slice(0,110)}</small></span></div>`).join('')}`:''}
     ${unseen.length?`<div class="jsub">New photos not added yet · ${unseen.length}</div>${unseen.map(n=>{const nw=sent[n].slice().sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0))[0];return `<div class="jrow" data-vopen="${n}"><img src="${esc(nw.url)}" alt=""><span><b>${esc(it(n).name||'#'+n)}</b><small style="color:var(--mute)">Decide: add to Uber + Clover, or skip</small></span></div>`}).join('')}`:''}
     ${skipped.length?`<div class="jsub">Need a better photo · ${skipped.length}</div>${skipped.map(r=>`<div class="jrow" data-vopen="${r.n}"><img src="${esc(r.skip.url||it(r.n).img||'')}" alt=""><span><b>${esc(it(r.n).name||r.item)}</b><span class="chip nx">${esc(r.skip.what)}</span></span></div>`).join('')}`:''}
@@ -946,6 +1007,7 @@ function evDetail(e){
   else if(t==='photo')ask=`<h4>📷 New photo sent</h4><div class="pcmp"><figure><a href="${esc(base.url)}" target="_blank" rel="noopener"><img src="${esc(base.url)}" alt=""></a><figcaption>New photo · tap for full size</figcaption></figure>${it?`<figure><img src="${esc(it.img)}" alt=""><figcaption>Photo now${it.live?' (on Uber)':' (not on Uber)'}</figcaption></figure>`:''}</div>`;
   else if(t==='vote'){const v=votes[base.n]||{};ask=`<h4>Photo vote</h4><div class="big">${base.choice==='use'?'👍 Photo OK':base.choice==='skip'?'👎 Don\'t use this photo':'Cleared vote'}</div>${it?`<div class="pcmp"><figure><img src="${esc(it.img)}" alt=""><figcaption>The photo</figcaption></figure></div>`:''}<div class="tally">All votes: ${OWNERS.map(o=>`${o} ${v[o]==='use'?'👍':v[o]==='skip'?'👎':'–'}`).join(' · ')}</div>`}
   else if(t==='applied')ask=`<h4>✅ Done${base.where==='clover'?' in Clover':' on Uber'}</h4><div class="big">${esc(base.what)}</div>${base.url?`<div class="pcmp"><figure><a href="${esc(base.url)}" target="_blank" rel="noopener"><img src="${esc(base.url)}" alt=""></a><figcaption>Photo added</figcaption></figure>${it?`<figure><img src="${esc(it.img)}" alt=""><figcaption>Old photo</figcaption></figure>`:''}</div>`:''}`;
+  else if(t==='ask'||t==='answer'){const q=t==='ask'?base:log.find(x=>x.id===base.ref2);const src=q&&q.ref2?log.find(x=>x.id===q.ref2):null;ask=`<h4>❓ Question</h4>${q?qaBlock(q):''}${src?`<div class="tally"><b>About:</b> ${esc(src.who)} · ${reqText(src)}</div><button type="button" class="qsend" data-evgo="${esc(src.id)}">Open the request ›</button>`:''}`}
   else if(t==='check')ask=`<h4>All good check</h4><div class="big">${base.ok?'✅ Marked all good':'↩️ Removed the all-good check'}</div>`;
   else ask=`<div class="big">${evText(base)}</div>`;
   const jb=me==='Jon'&&st&&!['done','declined'].includes(st)?`<div class="st">${st==='open'?`<button data-act="approve" data-id="${esc(base.id)}" data-n="${base.n}" data-item="${esc(base.item)}">Approve</button><button data-act="decline" data-id="${esc(base.id)}" data-n="${base.n}" data-item="${esc(base.item)}">Decline</button>`:''}<button data-act="done" data-id="${esc(base.id)}" data-n="${base.n}" data-item="${esc(base.item)}">Mark done</button></div>`:'';
@@ -956,6 +1018,8 @@ function evDetail(e){
     ${ref?`<div class="tally">${esc(e.who)} ${({approve:'approved',decline:'declined',done:'marked done'})[e.type]} this · ${when(e.at)}</div>`:''}
     ${it?`<div class="icard"><img src="${esc(it.img)}" alt=""><div><b>${esc(it.name)}</b><small>${esc(it.cat)} · #${it.n}</small><small>Now: cash ${money(cashOf(cardNow))} · card ${esc(it.clover)} · Uber ${esc(it.uber)}</small><button type="button" data-open="${it.n}">Open item ›</button></div></div>`:(e.n===0?'':`<div class="tally">Item: ${esc(e.item||'')}</div>`)}
     <div class="ask">${ask}${base.reason?`<div class="tally"><b>Why:</b> ${esc(base.reason)}</div>`:''}</div>
+    ${(()=>{const th=asks().filter(q=>q.ref2===base.id&&base.id);return th.length?`<h3 class="sec" style="margin-top:6px">Questions</h3>${th.map(qaBlock).join('')}`:''})()}
+    ${t!=='ask'&&t!=='answer'?askBox(base,it):''}
     ${st?`<div class="st"><span class="pill ${st==='done'?'done':st==='declined'?'dec':'open'}">${ST[st]}</span></div>${trail?`<div class="tally">${trail}</div>`:''}${jb}`:''}
     ${hist.length?`<h3 class="sec" style="margin-top:6px">More on this item</h3><div class="log hist">${hist.map(x=>`<div class="ev" data-ev="${esc(x.id)}"><span class="w">${esc(x.who)}</span><span class="t">${when(x.at)}</span><div class="s">${evText(x)}</div></div>`).join('')}</div>`:''}`;
   $('evBody').scrollTop=0;
@@ -964,6 +1028,7 @@ let evCur=null;
 function openEv(id){const e=log.find(x=>x.id===id);if(!e)return;evCur=id;if(!$('evd').open)$('evd').showModal();evDetail(e)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-act],a,button:not(.ev)'))return;const c=e.target.closest('[data-ev]');if(c)openEv(c.dataset.ev)});
 $('evBack').onclick=()=>$('evd').close();
+document.addEventListener('click',e=>{const g=e.target.closest('[data-evgo]');if(g)openEv(g.dataset.evgo)});
 $('evBody').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(!o)return;const n=+o.dataset.open,all=allUnits(),i=all.findIndex(m=>m.some(x=>x.n===n));if(i<0)return;const it=items.find(x=>x.n===n);if(it.group)sel[ukey(all[i])]=n;$('evd').close();openDet(all,i)});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!b.closest('#evBody'))return;
   const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:me,pin,action:b.dataset.act,id:b.dataset.id,n:+b.dataset.n,item:b.dataset.item})});
