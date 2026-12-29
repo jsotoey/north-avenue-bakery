@@ -1038,7 +1038,7 @@ $('log').addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   const d=await r.json().catch(()=>({}));if(r.ok){log.unshift(d.entry);renderLog();render();toast({approve:'Approved',decline:'Declined',done:'Marked done'}[b.dataset.act])}else toast(d.error||'Could not save')});
 
 // ---- data (always fresh)
-const busy=()=>!!document.querySelector('[data-pchg]:not([hidden])')||document.activeElement?.matches?.('[data-cash]')||!!document.querySelector('dialog#sheet[open]');
+const busy=()=>[...document.querySelectorAll('[data-qtxt],[data-askq]')].some(t=>t.value.trim())||!!document.querySelector('[data-pchg]:not([hidden])')||document.activeElement?.matches?.('[data-cash]')||!!document.querySelector('dialog#sheet[open]');
 const safeRender=()=>{if(!busy())render()};
 function loadLog(){return fetch('/api/changes?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{log=d.log||[];safeRender();if(!$('vLog').hidden)renderLog()}).catch(()=>{})}
 function loadVotes(){return fetch('/api/votes?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{votes=d.votes||{};safeRender()}).catch(()=>{})}

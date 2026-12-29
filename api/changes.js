@@ -40,6 +40,16 @@ export async function POST(request) {
     return json({ ok: true, entry: await addLog({ who, type: b.action, ref, n: n || null, item }) });
   }
 
+  if (b?.action === 'answer') {
+    const ref = clean(b?.ref, 60);
+    const q = (await readLog()).find(e => e.id === ref && e.type === 'ask');
+    if (!q) return json({ error: 'That question is gone.' }, 404);
+    if (who !== q.to && who !== 'Jon') return json({ error: `This question is for ${q.to}.` }, 403);
+    const choice = ['yes', 'no'].includes(b?.choice) ? b.choice : '';
+    const text = clean(b?.text, 400);
+    if (!choice && !text) return json({ error: 'Pick an answer or type one.' }, 400);
+    return json({ ok: true, entry: await addLog({ who, type: 'answer', n: q.n, item: q.item, ref2: ref, choice, text }) });
+  }
   if (b?.type === 'new') {
     const name = clean(b?.name, 80);
     if (name.length < 2) return json({ error: 'Give the new item a name.' }, 400);
@@ -80,16 +90,6 @@ export async function POST(request) {
     const entry = { who: 'Jon', type: 'ask', n, item, to, q, yn: b?.yn !== false };
     if (typeof b?.ref === 'string' && /^[0-9]+-[a-z0-9]+$/.test(b.ref)) entry.ref2 = b.ref;
     return json({ ok: true, entry: await addLog(entry) });
-  }
-  if (b?.action === 'answer') {
-    const ref = clean(b?.ref, 60);
-    const q = (await readLog()).find(e => e.id === ref && e.type === 'ask');
-    if (!q) return json({ error: 'That question is gone.' }, 404);
-    if (who !== q.to && who !== 'Jon') return json({ error: `This question is for ${q.to}.` }, 403);
-    const choice = ['yes', 'no'].includes(b?.choice) ? b.choice : '';
-    const text = clean(b?.text, 400);
-    if (!choice && !text) return json({ error: 'Pick an answer or type one.' }, 400);
-    return json({ ok: true, entry: await addLog({ who, type: 'answer', n: q.n, item: q.item, ref2: ref, choice, text }) });
   }
   if (b?.action === 'check') return json({ ok: true, entry: await addLog({ who, type: 'check', ok: !!b.ok, n, item }) });
   const type = String(b?.type || '');
