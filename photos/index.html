@@ -924,7 +924,12 @@ fetch('/photos/items.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).t
   items=d;if(TEST)items=[{n:499,name:'TEST ITEM (ignore)',cat:'Test',img:'/photos/img/keep.jpg',kind:'stock',sales:0,live:false,clover:'$3.13',uber:'$4.09',desc:'Test only.'},...items];
   cats();render();setTh()}).catch(()=>{$('grid').innerHTML='<p class="empty">Could not load the menu. Refresh to try again.</p>'});
 loadVotes();loadSent();loadLog();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadVotes();loadSent();loadLog()}});
+// auto-update: if a new version of this page is published, reload when nobody is mid-edit
+let pageTag=null;const pageVer=()=>fetch(location.pathname+'?ver='+Date.now(),{method:'HEAD',cache:'no-store'}).then(r=>r.headers.get('etag')||r.headers.get('last-modified')).catch(()=>null);
+pageVer().then(t=>pageTag=t);
+function checkUpdate(){pageVer().then(t=>{if(!t||!pageTag||t===pageTag)return;const editing=busy()||document.querySelector('dialog#nwSheet[open]');if(!editing)location.reload();else toast('A new version is ready. Refresh when you finish.')})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadVotes();loadSent();loadLog();checkUpdate()}});
+setInterval(()=>{if(!document.hidden)checkUpdate()},300000);
 setInterval(()=>{if(!document.hidden)loadLog()},180000);
 }
 </script>
