@@ -332,6 +332,19 @@ dialog#evd{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
 .vrow2 .ba2 img.o{opacity:.55;filter:grayscale(.4)}
 .vrow2 .ba2 i{font-style:normal;color:var(--gold);font-weight:800;font-size:13px}
 .vrow2.wide{grid-template-columns:auto 1fr auto}
+.jw .jwk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 10px}
+.jw .jwk div{border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;background:var(--panel2)}
+.jw .jwk b{display:block;font-size:20px;line-height:1.1}.jw .jwk span{font-size:11px;color:var(--mute);font-weight:700}
+.jrow{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);cursor:pointer}
+.jrow img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--line)}
+.jrow b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jrow .ico{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;background:var(--panel2);font-size:20px}
+.jrow>span{min-width:0;display:block}.chip{display:inline-block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:9px;margin:3px 4px 0 0}
+.chip.u{background:color-mix(in srgb,var(--gold) 22%,transparent);color:light-dark(#7a5a00,#f3cf6b)}
+.chip.c,.chip.l{background:color-mix(in srgb,var(--ok) 20%,transparent);color:light-dark(#1d7a44,#6fe0a0)}
+.chip.nx{background:color-mix(in srgb,#d33 16%,transparent);color:light-dark(#a11,#ff9b9b)}
+.jsub{padding:10px 12px 2px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);border-top:1px solid var(--line)}
+.jmore{width:100%;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;padding:10px;font:inherit;font-weight:700}
 .vagg{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .vagg summary{padding:12px;cursor:pointer;font-weight:800;display:flex;justify-content:space-between;align-items:center}
 .vagg summary span{font-weight:600;color:var(--mute);font-size:12.5px}
@@ -636,7 +649,7 @@ function renderDet(){
   $('detBody').innerHTML=`<article class="card det" data-n="${it.n}">
     <div class="hero" data-zoom role="button" tabindex="0" aria-label="View larger photo of ${esc(it.name)}"><img class="bg" src="${esc(it.img)}" alt=""><img src="${esc(it.img)}" alt=""><span class="num">#${it.n}</span>${it.sales>=1000?'<span class="top">Top seller</span>':''}<span class="zoomhint">Tap to enlarge</span></div>
     <div class="dwrap">
-      <div><div class="cat">${esc(it.cat)}</div><h2>${esc(uname(mem))}</h2><div class="tags" style="margin-top:6px">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Not on Uber yet</span>'}${(()=>{const ap=log.find(x=>x.type==='applied'&&x.n===it.n&&x.url);return ap?`<span class="tag appl2">⏳ New photo sent to Uber ${when(ap.at)}, in review</span>`:sent[it.n]?'<span class="tag ok">New photo sent</span>':''})()}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.some(r=>r.type==='photo_down')?'<span class="tag bad">🚫 Photo flagged to come down</span>':''}${reqs.length?`<span class="tag req" data-go="log" data-lt="open">${reqs.length} open request${reqs.length>1?'s':''} ›</span>`:''}</div></div>
+      <div><div class="cat">${esc(it.cat)}</div><h2>${esc(uname(mem))}</h2><div class="tags" style="margin-top:6px">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Not on Uber yet</span>'}${(()=>{const r=jonWork()[it.n];return r?workChips(r,it):sent[it.n]?'<span class="tag ok">New photo sent</span>':''})()}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.some(r=>r.type==='photo_down')?'<span class="tag bad">🚫 Photo flagged to come down</span>':''}${reqs.length?`<span class="tag req" data-go="log" data-lt="open">${reqs.length} open request${reqs.length>1?'s':''} ›</span>`:''}</div></div>
       ${opts}
       ${(()=>{const ss=(sent[it.n]||[]).slice().sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0));if(!ss.length)return '';const nw=ss[0];
         return `<div class="blk"><h4>Photo · before and after</h4><div class="ba">
@@ -823,10 +836,49 @@ function evText(e){
   if(e.type==='photo')return `📷 Sent a new photo`;
   if(e.type==='check')return e.ok?'✅ Checked: all good':'↩️ Removed the all-good check';
   if(e.type==='applied')return `<b class="appl">✅ Jon${e.where==='clover'?' in Clover':e.where==='both'?' in Clover & Uber':' on Uber'}:</b> ${esc(e.what)}${e.url?`<span class="nthumbs"><img src="${esc(e.url)}" alt=""></span>`:''}`;
+  if(e.type==='skipped')return `<b>⏭️ Jon didn't use this photo:</b> ${esc(e.what)}`;
   if(e.type==='done')return '✅ Marked a request done';
   if(e.type==='approve')return '👍 Approved a request';
   if(e.type==='decline')return '✋ Declined a request';
   return esc(e.type)}
+function jonWork(){const m={};
+  for(const e of log){if(e.type!=='applied'&&e.type!=='skipped')continue;if(!TEST&&e.n===499)continue;
+    const r=m[e.n]||(m[e.n]={n:e.n,item:e.item,uber:null,clover:null,skip:null,url:null,at:0});const t=Date.parse(e.at);if(t>r.at)r.at=t;
+    if(e.type==='skipped'){if(!r.skip)r.skip=e;continue}
+    if((e.where==='uber'||e.where==='both')&&!r.uber)r.uber=e;
+    if((e.where==='clover'||e.where==='both')&&!r.clover)r.clover=e;
+    if(e.url&&!r.url)r.url=e.url}
+  return m}
+function workChips(r,it){const c=[];
+  if(r.uber)c.push(`<span class="chip u">⏳ Uber reviewing</span>`);
+  if(r.clover)c.push('<span class="chip c">✅ In Clover</span>');
+  if(r.skip&&!r.uber)c.push(`<span class="chip nx">Not used: ${esc(r.skip.what)}</span>`);
+  return c.join('')}
+function workLine(n){const r=jonWork()[n];if(!r)return '';const p=[];if(r.uber)p.push('⏳ Sent to Uber (in review)');if(r.clover)p.push('✅ In Clover');if(r.skip&&!r.uber)p.push('Not used: '+r.skip.what);return p.join(' · ')}
+let jwAll=false;
+function jonDone(){const W=Object.values(jonWork()).sort((a,b)=>b.at-a.at);if(!W.length)return '';
+  const done=W.filter(r=>r.uber||r.clover),nu=W.filter(r=>r.uber).length,nc=W.filter(r=>r.clover).length,ns=W.filter(r=>r.skip&&!r.uber).length;
+  const last=W[0].at,show=jwAll?done:done.slice(0,6);
+  return `<details class="vagg jw" open><summary>✅ What Jon has updated<span>Last ${when(new Date(last).toISOString())}</span></summary>
+    <div class="jwk"><div><b>${nu}</b><span>Photos sent to Uber</span></div><div><b>${nc}</b><span>Photos added in Clover</span></div><div><b>${ns}</b><span>Photos not used</span></div></div>
+    <div style="padding:0 12px 8px;font-size:12.5px;color:var(--mute)">Uber reviews new photos before they show (can take up to a week). Same photo is in Clover so both sides match.</div>
+    ${show.map(r=>{const it=items.find(x=>x.n===r.n);return `<div class="jrow" data-vopen="${r.n}"><img src="${esc(r.url||it?.img||'')}" alt="" loading="lazy"><span><b>${esc(it?.name||r.item)}</b>${workChips(r,it)}<small style="display:block;color:var(--mute);font-size:11.5px">Sent ${when(new Date(r.at).toISOString())}</small></span></div>`}).join('')}
+    ${done.length>6?`<button type="button" class="jmore" data-jwall>${jwAll?'Show less':`Show all ${done.length}`}</button>`:''}
+  </details>`}
+function jonTodo(){const d=doneIds(),W=jonWork();
+  const reqs=log.filter(e=>(TEST||e.n!==499)&&isReq(e)&&!['done','declined'].includes(statusOf(e.id)));
+  const skipped=Object.values(W).filter(r=>r.skip&&!r.uber);
+  const unseen=Object.keys(sent).map(Number).filter(n=>(sent[n]||[]).length&&!W[n]&&(TEST||n!==499));
+  const review=Object.values(W).filter(r=>r.uber).length;
+  const total=reqs.length+skipped.length+unseen.length+(review?1:0);
+  const it=n=>items.find(x=>x.n===n)||{};
+  return `<details class="vagg jw" open><summary>📋 Still on Jon's list<span>${total} open</span></summary>
+    ${reqs.length?`<div class="jsub">Requests to answer · ${reqs.length}</div>${reqs.map(e=>`<div class="jrow" data-ev="${esc(e.id)}"><span class="ico">${e.type==='note'?'💬':e.type==='photo_down'?'🚫':'✏️'}</span><span><b>${esc(e.item||'')}</b><small style="color:var(--mute)">${esc(e.who)}: ${esc((e.type==='note'||e.type==='desc')&&typeof e.to==='string'?(e.type==='desc'?'New description: ':'')+e.to:reqText(e).replace(/<[^>]+>/g,' ')).slice(0,110)}</small></span></div>`).join('')}`:''}
+    ${unseen.length?`<div class="jsub">New photos not added yet · ${unseen.length}</div>${unseen.map(n=>{const nw=sent[n].slice().sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0))[0];return `<div class="jrow" data-vopen="${n}"><img src="${esc(nw.url)}" alt=""><span><b>${esc(it(n).name||'#'+n)}</b><small style="color:var(--mute)">Decide: add to Uber + Clover, or skip</small></span></div>`}).join('')}`:''}
+    ${skipped.length?`<div class="jsub">Need a better photo · ${skipped.length}</div>${skipped.map(r=>`<div class="jrow" data-vopen="${r.n}"><img src="${esc(r.skip.url||it(r.n).img||'')}" alt=""><span><b>${esc(it(r.n).name||r.item)}</b><span class="chip nx">${esc(r.skip.what)}</span></span></div>`).join('')}`:''}
+    ${review?`<div class="jsub">Follow up</div><div class="jrow" style="cursor:default"><span class="ico">⏳</span><span><b>Check ${review} photos once Uber approves them</b><small style="color:var(--mute)">Then make a Clover change and confirm the photos stay after the sync</small></span></div>`:''}
+    ${total?'':'<div class="jrow" style="cursor:default"><span class="ico">🎉</span><span><b>Nothing open</b></span></div>'}
+  </details>`}
 let vFilter='bad';
 function voteAgg(){
   const rows=Object.entries(votes).map(([n,v])=>{n=+n;const it=items.find(x=>x.n===n);if(!it||(n===499&&!TEST))return null;
@@ -837,9 +889,9 @@ function voteAgg(){
   if(!rows.length)return '';
   const shown=rows.filter(r=>vFilter==='all'||r.k===vFilter).sort((a,b)=>b.at-a.at);
   const lbl={bad:'👎 Don\'t use',mixed:'🤔 Mixed',ok:'👍 OK',all:'All'};
-  return `<details class="vagg" open><summary>Photo votes · only you see this<span>Old → new · ${rows.length} items voted</span></summary>
+  return `<details class="vagg" open><summary>Photo votes · only you see this<span>Votes are on the old photo · ${rows.length} items</span></summary>
     <div class="vchips">${['bad','mixed','ok','all'].map(k=>`<button type="button" data-vf="${k}" aria-pressed="${vFilter===k}">${lbl[k]} ${k==='all'?rows.length:cnt(k)}</button>`).join('')}</div>
-    ${shown.map(r=>{const nw=(sent[r.n]||[]).slice().sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0))[0];return `<div class="vrow2${nw?' wide':''}" data-vopen="${r.n}">${nw?`<span class="ba2"><img class="o" src="${esc(r.it.img)}" alt="" loading="lazy"><i>→</i><img src="${esc(nw.url)}" alt="" loading="lazy"></span>`:`<img src="${esc(r.it.img)}" alt="" loading="lazy">`}<span><b>${esc(r.it.name)}</b><small>${r.it.live?'📷 On Uber':'Not on Uber'}${r.sent?` · ${r.sent} new photo${r.sent>1?'s':''} sent`:''}</small></span><span class="vv">${OWNERS.filter(o=>r.v[o]).map(o=>`${r.v[o]==='use'?'👍':'👎'} ${o}`).join('<br>')}</span></div>`}).join('')||'<div class="vrow2" style="cursor:default"><span></span><small>None in this group.</small><span></span></div>'}
+    ${shown.map(r=>{const nw=(sent[r.n]||[]).slice().sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0))[0];return `<div class="vrow2${nw?' wide':''}" data-vopen="${r.n}">${nw?`<span class="ba2"><img class="o" src="${esc(r.it.img)}" alt="" loading="lazy"><i>→</i><img src="${esc(nw.url)}" alt="" loading="lazy"></span>`:`<img src="${esc(r.it.img)}" alt="" loading="lazy">`}<span><b>${esc(r.it.name)}</b><small>${workLine(r.n)||((r.it.live?'📷 On Uber':'Not on Uber')+(r.sent?` · ${r.sent} new photo${r.sent>1?'s':''} sent`:''))}</small></span><span class="vv">${OWNERS.filter(o=>r.v[o]).map(o=>`${r.v[o]==='use'?'👍':'👎'} ${o}`).join('<br>')}</span></div>`}).join('')||'<div class="vrow2" style="cursor:default"><span></span><small>None in this group.</small><span></span></div>'}
   </details>`}
 function renderSum(){
   const L=log.filter(e=>TEST||e.n!==499),reqs=L.filter(isReq),wk=Date.now()-7*864e5;
@@ -847,18 +899,19 @@ function renderSum(){
   const urgent=reqs.filter(r=>r.type==='photo_down'&&!['done','declined'].includes(statusOf(r.id))).length;
   const people=[...new Set(L.filter(e=>!['approve','decline','done'].includes(e.type)).map(e=>e.who))];
   const row=w=>{const m=L.filter(e=>e.who===w),k=t=>m.filter(e=>t(e)).length,last=m[0];
-    return `<tr data-who="${esc(w)}" class="${$('lWho').value===w?'on':''}"><td>${esc(w)}<div class="last">${last?'Last: '+when(last.at):''}</div></td><td>${k(e=>['price','stop','restart','name','desc','photo_down'].includes(e.type))}</td><td>${k(e=>e.type==='note'||e.type==='new')}</td><td>${k(e=>e.type==='photo')}</td><td>${k(e=>e.type==='vote')}</td><td>${k(e=>e.type==='check'&&e.ok)}</td></tr>`};
+    return `<tr data-who="${esc(w)}" class="${$('lWho').value===w?'on':''}"><td>${esc(w)}<div class="last">${last?'Last: '+when(last.at):''}</div></td><td>${k(e=>['price','stop','restart','name','desc','photo_down'].includes(e.type))}</td><td>${k(e=>e.type==='note'||e.type==='new')}</td><td>${k(e=>e.type==='photo')}</td><td>${k(e=>e.type==='vote')}</td><td>${k(e=>e.type==='check'&&e.ok)}</td><td>${k(e=>e.type==='applied')}</td></tr>`};
   const week=L.filter(e=>Date.parse(e.at)>wk).length;
-  $('lSum').innerHTML=`<div class="sumh"><b>Summary</b><span>${L.length} actions · ${week} in the last 7 days</span></div>
+  $('lSum').innerHTML=`${jonDone()}<div class="sumh"><b>Requests from the team</b><span>${L.length} actions · ${week} in the last 7 days</span></div>
     <div class="sk">
       <button data-st="open" class="${c.open?'hot':''}"><b>${c.open}</b><span>Waiting for Jon${urgent?` · ${urgent} urgent`:''}</span></button>
       <button data-st="approved"><b>${c.approved}</b><span>Approved</span></button>
       <button data-st="done"><b>${c.done}</b><span>Done</span></button>
       <button data-st="declined"><b>${c.declined}</b><span>Declined</span></button>
     </div>
+    ${me==='Jon'?jonTodo():''}
     ${me==='Jon'?voteAgg():''}
-    ${people.length?`<div class="ppl"><table><tr><th>Who</th><th>Changes</th><th>Notes / new</th><th>Photos</th><th>Votes</th><th>All good</th></tr>${people.map(row).join('')}</table></div>`:''}`}
-$('lSum').addEventListener('click',e=>{const vf=e.target.closest('[data-vf]');if(vf){vFilter=vf.dataset.vf;renderSum();return}
+    ${people.length?`<div class="ppl"><table><tr><th>Who</th><th>Changes</th><th>Notes / new</th><th>Photos</th><th>Votes</th><th>All good</th><th>Updates</th></tr>${people.map(row).join('')}</table></div>`:''}`}
+$('lSum').addEventListener('click',e=>{if(e.target.closest('[data-jwall]')){jwAll=!jwAll;renderSum();return}const vf=e.target.closest('[data-vf]');if(vf){vFilter=vf.dataset.vf;renderSum();return}
   const vo=e.target.closest('[data-vopen]');if(vo){const n=+vo.dataset.vopen,all=allUnits(),i=all.findIndex(m=>m.some(x=>x.n===n));if(i>=0){const it=items.find(x=>x.n===n);if(it.group)sel[ukey(all[i])]=n;openDet(all,i)}return}
   const r=e.target.closest('[data-who]');if(r){$('lWho').value=$('lWho').value===r.dataset.who?'':r.dataset.who;
   if(![...$('lWho').options].some(o=>o.value===r.dataset.who)){const o=document.createElement('option');o.textContent=r.dataset.who;$('lWho').append(o);$('lWho').value=r.dataset.who}renderLog();return}

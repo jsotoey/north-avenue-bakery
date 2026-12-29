@@ -61,6 +61,14 @@ export async function POST(request) {
     if (!entry.what) return json({ error: 'Say what was done.' }, 400);
     return json({ ok: true, entry: await addLog(entry) });
   }
+  if (b?.action === 'skipped') {
+    if (who !== 'Jon') return json({ error: 'Only Jon can log this.' }, 403);
+    const what = clean(b?.what, 200);
+    if (!what) return json({ error: 'Say why.' }, 400);
+    const entry = { who: 'Jon', type: 'skipped', n, item, what };
+    if (typeof b?.url === 'string' && /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\//.test(b.url)) entry.url = b.url;
+    return json({ ok: true, entry: await addLog(entry) });
+  }
   if (b?.action === 'check') return json({ ok: true, entry: await addLog({ who, type: 'check', ok: !!b.ok, n, item }) });
   const type = String(b?.type || '');
   if (!TYPES.includes(type)) return json({ error: 'Pick what needs to change.' }, 400);
