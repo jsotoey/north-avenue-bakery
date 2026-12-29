@@ -295,6 +295,9 @@ dialog#evd{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
 .fromto small{display:block;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
 .pcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pcmp figure{margin:0}.pcmp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--line)}.pcmp figcaption{font-size:12px;font-weight:700;color:var(--mute);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
 .hist .ev{margin:0}
+.appl{color:light-dark(#1d7a44,#6fe0a0)}
+.ihist{display:flex;flex-direction:column;gap:6px}.ihist .ev{margin:0;padding:10px 30px 10px 12px}
+.tag.appl2{background:color-mix(in srgb,var(--ok) 20%,transparent);color:light-dark(#1d7a44,#6fe0a0)}
 #evBody .st{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #evBody .st button{flex:1;min-width:96px;height:46px;border-radius:12px;font-weight:800;font-size:15px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
 #evBody .st button[data-act=approve]{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -410,7 +413,7 @@ dialog#evd{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
     <div id="lSum"></div>
     <div class="opts" style="margin-bottom:10px">
       <select id="lWho" aria-label="Person"><option value="">Everyone</option><option>Sam</option><option>Andreia</option><option>Enrique</option><option>Jon</option><option>Luis</option></select>
-      <select id="lType" aria-label="Type"><option value="">Everything</option><option value="req">Change requests</option><option value="open">Not done yet</option><option value="vote">Photo votes</option><option value="new">New items</option><option value="note">Notes &amp; ideas</option><option value="photo">Photos sent</option><option value="check">All good checks</option><option value="st:approved">Approved</option><option value="st:done">Done</option><option value="st:declined">Declined</option></select>
+      <select id="lType" aria-label="Type"><option value="">Everything</option><option value="req">Change requests</option><option value="open">Not done yet</option><option value="vote">Photo votes</option><option value="new">New items</option><option value="note">Notes &amp; ideas</option><option value="photo">Photos sent</option><option value="check">All good checks</option><option value="applied">Done by Jon</option><option value="st:approved">Approved</option><option value="st:done">Done</option><option value="st:declined">Declined</option></select>
       <span class="count" id="lCount"></span>
     </div>
     <div class="log" id="log"></div>
@@ -633,7 +636,7 @@ function renderDet(){
   $('detBody').innerHTML=`<article class="card det" data-n="${it.n}">
     <div class="hero" data-zoom role="button" tabindex="0" aria-label="View larger photo of ${esc(it.name)}"><img class="bg" src="${esc(it.img)}" alt=""><img src="${esc(it.img)}" alt=""><span class="num">#${it.n}</span>${it.sales>=1000?'<span class="top">Top seller</span>':''}<span class="zoomhint">Tap to enlarge</span></div>
     <div class="dwrap">
-      <div><div class="cat">${esc(it.cat)}</div><h2>${esc(uname(mem))}</h2><div class="tags" style="margin-top:6px">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Not on Uber yet</span>'}${sent[it.n]?'<span class="tag ok">New photo sent</span>':''}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.some(r=>r.type==='photo_down')?'<span class="tag bad">🚫 Photo flagged to come down</span>':''}${reqs.length?`<span class="tag req" data-go="log" data-lt="open">${reqs.length} open request${reqs.length>1?'s':''} ›</span>`:''}</div></div>
+      <div><div class="cat">${esc(it.cat)}</div><h2>${esc(uname(mem))}</h2><div class="tags" style="margin-top:6px">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Not on Uber yet</span>'}${(()=>{const ap=log.find(x=>x.type==='applied'&&x.n===it.n&&x.url);return ap?`<span class="tag appl2">✅ New photo added on Uber ${when(ap.at)}</span>`:sent[it.n]?'<span class="tag ok">New photo sent</span>':''})()}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.some(r=>r.type==='photo_down')?'<span class="tag bad">🚫 Photo flagged to come down</span>':''}${reqs.length?`<span class="tag req" data-go="log" data-lt="open">${reqs.length} open request${reqs.length>1?'s':''} ›</span>`:''}</div></div>
       ${opts}
       ${(()=>{const ss=(sent[it.n]||[]).slice().sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0));if(!ss.length)return '';const nw=ss[0];
         return `<div class="blk"><h4>Photo · before and after</h4><div class="ba">
@@ -652,6 +655,7 @@ function renderDet(){
       ${owner?`<div class="blk vrow"><div class="tally"><b>Photo vote</b><br>${tally}${same?' · all sizes':''}</div><div class="vote"><button class="y" data-vote="use" aria-pressed="${mine==='use'}">👍 OK</button><button class="n" data-vote="skip" aria-pressed="${mine==='skip'}">👎 Don't use</button></div></div>`:''}
       <div class="acts">${canReq?'<button data-note>💬 Note</button><button data-req>✏️ Change</button>':''}<label>📷 Photo<input type="file" accept="image/*,.heic,.heif"></label></div>
       ${it.live&&canReq&&!reqs.some(r=>r.type==='photo_down')?`<button class="lnk" data-down>🚫 Wrong photo on Uber? Take it down</button>`:''}
+      ${(()=>{const h=log.filter(x=>mem.some(m=>m.n===x.n)&&!x.ref).slice(0,10);return h.length?`<div class="blk"><h4>Activity on this item</h4><div class="ihist log">${h.map(x=>`<div class="ev" data-ev="${esc(x.id)}"><span class="w">${esc(x.who)}${mem.length>1?' · '+esc(x.item||''):''}</span><span class="t">${when(x.at)}</span><div class="s">${evText(x)}</div>${isReq(x)?`<span class="pill ${['done'].includes(statusOf(x.id))?'done':statusOf(x.id)==='declined'?'dec':'open'}" style="margin-top:4px;display:inline-block">${ST[statusOf(x.id)]}</span>`:''}</div>`).join('')}</div></div>`:''})()}
       <div class="msg" id="m${it.n}"></div>
     </div></article>`;
   $('detBody').scrollTop=keepScroll;
@@ -818,6 +822,7 @@ function evText(e){
   if(e.type==='vote')return e.choice==='use'?'👍 Photo OK':e.choice==='skip'?'👎 Don\'t use this photo':'Cleared photo vote';
   if(e.type==='photo')return `📷 Sent a new photo`;
   if(e.type==='check')return e.ok?'✅ Checked: all good':'↩️ Removed the all-good check';
+  if(e.type==='applied')return `<b class="appl">✅ Done${e.where==='clover'?' in Clover':e.where==='both'?' in Clover & Uber':' on Uber'}:</b> ${esc(e.what)}${e.url?`<span class="nthumbs"><img src="${esc(e.url)}" alt=""></span>`:''}`;
   if(e.type==='done')return '✅ Marked a request done';
   if(e.type==='approve')return '👍 Approved a request';
   if(e.type==='decline')return '✋ Declined a request';
@@ -887,6 +892,7 @@ function evDetail(e){
   else if(t==='new'){const W={both:'Uber + store',uber:'Uber only',store:'Store only'};ask=`<h4>➕ New item</h4><table class="ft"><tr><td>Name</td><td class="to">${esc(base.name||base.item)}</td></tr><tr><td>Category</td><td>${esc(base.cat||'')}</td></tr><tr><td>Sell on</td><td>${W[base.where]||'Uber + store'}</td></tr>${base.to?`<tr><td>Price</td><td>Cash ${money(base.to.cash)} · Card ${money(base.to.card)} · Uber ${money(base.to.uber)}</td></tr>`:'<tr><td>Price</td><td>Not given</td></tr>'}</table>${base.desc?`<div class="fromto"><div><small>What it is</small>${esc(base.desc)}</div></div>`:''}${base.opts?`<div class="fromto"><div><small>Sizes / flavors / add-ons</small>${esc(base.opts)}</div></div>`:''}${(base.photos||[]).length?`<div class="pcmp">${base.photos.map(u=>`<figure><a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt=""></a><figcaption>Photo sent</figcaption></figure>`).join('')}</div>`:''}`}
   else if(t==='photo')ask=`<h4>📷 New photo sent</h4><div class="pcmp"><figure><a href="${esc(base.url)}" target="_blank" rel="noopener"><img src="${esc(base.url)}" alt=""></a><figcaption>New photo · tap for full size</figcaption></figure>${it?`<figure><img src="${esc(it.img)}" alt=""><figcaption>Photo now${it.live?' (on Uber)':' (not on Uber)'}</figcaption></figure>`:''}</div>`;
   else if(t==='vote'){const v=votes[base.n]||{};ask=`<h4>Photo vote</h4><div class="big">${base.choice==='use'?'👍 Photo OK':base.choice==='skip'?'👎 Don\'t use this photo':'Cleared vote'}</div>${it?`<div class="pcmp"><figure><img src="${esc(it.img)}" alt=""><figcaption>The photo</figcaption></figure></div>`:''}<div class="tally">All votes: ${OWNERS.map(o=>`${o} ${v[o]==='use'?'👍':v[o]==='skip'?'👎':'–'}`).join(' · ')}</div>`}
+  else if(t==='applied')ask=`<h4>✅ Done${base.where==='clover'?' in Clover':' on Uber'}</h4><div class="big">${esc(base.what)}</div>${base.url?`<div class="pcmp"><figure><a href="${esc(base.url)}" target="_blank" rel="noopener"><img src="${esc(base.url)}" alt=""></a><figcaption>Photo added</figcaption></figure>${it?`<figure><img src="${esc(it.img)}" alt=""><figcaption>Old photo</figcaption></figure>`:''}</div>`:''}`;
   else if(t==='check')ask=`<h4>All good check</h4><div class="big">${base.ok?'✅ Marked all good':'↩️ Removed the all-good check'}</div>`;
   else ask=`<div class="big">${evText(base)}</div>`;
   const jb=me==='Jon'&&st&&!['done','declined'].includes(st)?`<div class="st">${st==='open'?`<button data-act="approve" data-id="${esc(base.id)}" data-n="${base.n}" data-item="${esc(base.item)}">Approve</button><button data-act="decline" data-id="${esc(base.id)}" data-n="${base.n}" data-item="${esc(base.item)}">Decline</button>`:''}<button data-act="done" data-id="${esc(base.id)}" data-n="${base.n}" data-item="${esc(base.item)}">Mark done</button></div>`:'';

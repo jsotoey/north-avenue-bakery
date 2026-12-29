@@ -53,6 +53,14 @@ export async function POST(request) {
     return json({ ok: true, entry: await addLog(entry) });
   }
   if (!Number.isInteger(n) || n < 1 || n > 500) return json({ error: 'Bad item number.' }, 400);
+  if (b?.action === 'applied') {
+    if (who !== 'Jon') return json({ error: 'Only Jon can log applied changes.' }, 403);
+    const entry = { who: 'Jon', type: 'applied', n, item, what: clean(b?.what, 200), where: ['uber', 'clover', 'both'].includes(b?.where) ? b.where : 'uber' };
+    if (typeof b?.url === 'string' && /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\//.test(b.url)) entry.url = b.url;
+    if (typeof b?.ref === 'string') entry.ref2 = b.ref.slice(0, 80);
+    if (!entry.what) return json({ error: 'Say what was done.' }, 400);
+    return json({ ok: true, entry: await addLog(entry) });
+  }
   if (b?.action === 'check') return json({ ok: true, entry: await addLog({ who, type: 'check', ok: !!b.ok, n, item }) });
   const type = String(b?.type || '');
   if (!TYPES.includes(type)) return json({ error: 'Pick what needs to change.' }, 400);

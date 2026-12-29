@@ -31,7 +31,8 @@ export async function GET() {
     }
     cursor = r.hasMore ? r.cursor : undefined;
   } while (cursor);
-  return json({ ready: true, photos });
+  // Public list of photo URLs; readable from the Uber/Clover dashboards so Jon's tools can attach them.
+  return new Response(JSON.stringify({ ready: true, photos }), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' } });
 }
 
 export async function POST(request) {
