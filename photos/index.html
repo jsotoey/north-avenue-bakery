@@ -636,7 +636,7 @@ function renderDet(){
   $('detBody').innerHTML=`<article class="card det" data-n="${it.n}">
     <div class="hero" data-zoom role="button" tabindex="0" aria-label="View larger photo of ${esc(it.name)}"><img class="bg" src="${esc(it.img)}" alt=""><img src="${esc(it.img)}" alt=""><span class="num">#${it.n}</span>${it.sales>=1000?'<span class="top">Top seller</span>':''}<span class="zoomhint">Tap to enlarge</span></div>
     <div class="dwrap">
-      <div><div class="cat">${esc(it.cat)}</div><h2>${esc(uname(mem))}</h2><div class="tags" style="margin-top:6px">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Not on Uber yet</span>'}${(()=>{const ap=log.find(x=>x.type==='applied'&&x.n===it.n&&x.url);return ap?`<span class="tag appl2">✅ New photo added on Uber ${when(ap.at)}</span>`:sent[it.n]?'<span class="tag ok">New photo sent</span>':''})()}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.some(r=>r.type==='photo_down')?'<span class="tag bad">🚫 Photo flagged to come down</span>':''}${reqs.length?`<span class="tag req" data-go="log" data-lt="open">${reqs.length} open request${reqs.length>1?'s':''} ›</span>`:''}</div></div>
+      <div><div class="cat">${esc(it.cat)}</div><h2>${esc(uname(mem))}</h2><div class="tags" style="margin-top:6px">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Not on Uber yet</span>'}${(()=>{const ap=log.find(x=>x.type==='applied'&&x.n===it.n&&x.url);return ap?`<span class="tag appl2">⏳ New photo sent to Uber ${when(ap.at)}, in review</span>`:sent[it.n]?'<span class="tag ok">New photo sent</span>':''})()}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.some(r=>r.type==='photo_down')?'<span class="tag bad">🚫 Photo flagged to come down</span>':''}${reqs.length?`<span class="tag req" data-go="log" data-lt="open">${reqs.length} open request${reqs.length>1?'s':''} ›</span>`:''}</div></div>
       ${opts}
       ${(()=>{const ss=(sent[it.n]||[]).slice().sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0));if(!ss.length)return '';const nw=ss[0];
         return `<div class="blk"><h4>Photo · before and after</h4><div class="ba">
@@ -822,7 +822,7 @@ function evText(e){
   if(e.type==='vote')return e.choice==='use'?'👍 Photo OK':e.choice==='skip'?'👎 Don\'t use this photo':'Cleared photo vote';
   if(e.type==='photo')return `📷 Sent a new photo`;
   if(e.type==='check')return e.ok?'✅ Checked: all good':'↩️ Removed the all-good check';
-  if(e.type==='applied')return `<b class="appl">✅ Done${e.where==='clover'?' in Clover':e.where==='both'?' in Clover & Uber':' on Uber'}:</b> ${esc(e.what)}${e.url?`<span class="nthumbs"><img src="${esc(e.url)}" alt=""></span>`:''}`;
+  if(e.type==='applied')return `<b class="appl">✅ Jon${e.where==='clover'?' in Clover':e.where==='both'?' in Clover & Uber':' on Uber'}:</b> ${esc(e.what)}${e.url?`<span class="nthumbs"><img src="${esc(e.url)}" alt=""></span>`:''}`;
   if(e.type==='done')return '✅ Marked a request done';
   if(e.type==='approve')return '👍 Approved a request';
   if(e.type==='decline')return '✋ Declined a request';
