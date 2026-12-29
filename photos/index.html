@@ -314,6 +314,18 @@ dialog#evd{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
 .ppl tr[data-who]{cursor:pointer}.ppl tr[data-who]:hover td{background:var(--panel2)}
 .ppl tr.on td{background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .ppl .last{font-size:11.5px;color:var(--mute);font-weight:500}
+.vagg{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.vagg summary{padding:12px;cursor:pointer;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.vagg summary span{font-weight:600;color:var(--mute);font-size:12.5px}
+.vchips{display:flex;gap:6px;padding:0 12px 10px;flex-wrap:wrap}
+.vchips button{height:32px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;font-size:13px;padding:0 12px}
+.vchips button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.vrow2{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);cursor:pointer}
+.vrow2:hover{background:var(--panel2)}
+.vrow2 img{width:48px;height:48px;border-radius:10px;object-fit:cover}
+.vrow2 b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrow2 small{display:block;font-size:12px;color:var(--mute)}
+.vrow2 .vv{font-size:13px;text-align:right;white-space:nowrap}
 .sumh{display:flex;justify-content:space-between;align-items:baseline}.sumh b{font-size:17px}.sumh span{font-size:12.5px;color:var(--mute)}
 .ev .nthumbs{display:flex;gap:6px;margin-top:6px}.ev .nthumbs img{width:56px;height:56px;border-radius:8px;object-fit:cover}
 .seg3{display:flex;gap:6px}.seg3 button{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:700}
@@ -789,6 +801,20 @@ function evText(e){
   if(e.type==='approve')return '👍 Approved a request';
   if(e.type==='decline')return '✋ Declined a request';
   return esc(e.type)}
+let vFilter='bad';
+function voteAgg(){
+  const rows=Object.entries(votes).map(([n,v])=>{n=+n;const it=items.find(x=>x.n===n);if(!it||(n===499&&!TEST))return null;
+    const vs=OWNERS.filter(o=>v[o]),up=vs.filter(o=>v[o]==='use'),dn=vs.filter(o=>v[o]==='skip');if(!vs.length)return null;
+    const k=dn.length&&up.length?'mixed':dn.length?'bad':'ok';
+    const last=log.find(e=>e.type==='vote'&&e.n===n);return {n,it,v,up,dn,k,at:last?Date.parse(last.at):0,sent:(sent[n]||[]).length}}).filter(Boolean);
+  const cnt=k=>rows.filter(r=>r.k===k).length;
+  if(!rows.length)return '';
+  const shown=rows.filter(r=>vFilter==='all'||r.k===vFilter).sort((a,b)=>b.at-a.at);
+  const lbl={bad:'👎 Don\'t use',mixed:'🤔 Mixed',ok:'👍 OK',all:'All'};
+  return `<details class="vagg" open><summary>Photo votes · only you see this<span>${rows.length} items voted</span></summary>
+    <div class="vchips">${['bad','mixed','ok','all'].map(k=>`<button type="button" data-vf="${k}" aria-pressed="${vFilter===k}">${lbl[k]} ${k==='all'?rows.length:cnt(k)}</button>`).join('')}</div>
+    ${shown.map(r=>`<div class="vrow2" data-vopen="${r.n}"><img src="${esc(r.it.img)}" alt="" loading="lazy"><span><b>${esc(r.it.name)}</b><small>${r.it.live?'📷 On Uber':'Not on Uber'}${r.sent?` · ${r.sent} new photo${r.sent>1?'s':''} sent`:''}</small></span><span class="vv">${OWNERS.filter(o=>r.v[o]).map(o=>`${r.v[o]==='use'?'👍':'👎'} ${o}`).join('<br>')}</span></div>`).join('')||'<div class="vrow2" style="cursor:default"><span></span><small>None in this group.</small><span></span></div>'}
+  </details>`}
 function renderSum(){
   const L=log.filter(e=>TEST||e.n!==499),reqs=L.filter(isReq),wk=Date.now()-7*864e5;
   const c={open:0,approved:0,done:0,declined:0};reqs.forEach(r=>c[statusOf(r.id)]++);
@@ -804,8 +830,11 @@ function renderSum(){
       <button data-st="done"><b>${c.done}</b><span>Done</span></button>
       <button data-st="declined"><b>${c.declined}</b><span>Declined</span></button>
     </div>
+    ${me==='Jon'?voteAgg():''}
     ${people.length?`<div class="ppl"><table><tr><th>Who</th><th>Changes</th><th>Notes / new</th><th>Photos</th><th>Votes</th><th>All good</th></tr>${people.map(row).join('')}</table></div>`:''}`}
-$('lSum').addEventListener('click',e=>{const r=e.target.closest('[data-who]');if(r){$('lWho').value=$('lWho').value===r.dataset.who?'':r.dataset.who;
+$('lSum').addEventListener('click',e=>{const vf=e.target.closest('[data-vf]');if(vf){vFilter=vf.dataset.vf;renderSum();return}
+  const vo=e.target.closest('[data-vopen]');if(vo){const n=+vo.dataset.vopen,all=allUnits(),i=all.findIndex(m=>m.some(x=>x.n===n));if(i>=0){const it=items.find(x=>x.n===n);if(it.group)sel[ukey(all[i])]=n;openDet(all,i)}return}
+  const r=e.target.closest('[data-who]');if(r){$('lWho').value=$('lWho').value===r.dataset.who?'':r.dataset.who;
   if(![...$('lWho').options].some(o=>o.value===r.dataset.who)){const o=document.createElement('option');o.textContent=r.dataset.who;$('lWho').append(o);$('lWho').value=r.dataset.who}renderLog();return}
   const b=e.target.closest('[data-st]');if(b){$('lType').value=b.dataset.st==='open'?'open':'st:'+b.dataset.st;renderLog()}});
 function renderLog(){
