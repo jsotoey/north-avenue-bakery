@@ -99,6 +99,14 @@ main{padding:14px 0 90px}
 .qa{background:var(--panel2);border-radius:12px;padding:10px;font-size:14px;line-height:1.4}
 .qa .a{margin-top:6px;font-weight:700}
 .qa .wait{margin-top:6px;color:var(--mute);font-weight:600}
+.mods>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer}
+.mods>summary::-webkit-details-marker{display:none}
+.mods>summary>span{flex:1;min-width:0}.mods>summary b{display:block;font-size:15px}
+.mods>summary small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mods>summary em{font-style:normal;font-weight:800;font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:2px 9px}
+.mods>summary::after{content:'▾';font-size:16px;color:var(--mute);transition:transform .2s}
+.mods[open]>summary::after{transform:rotate(180deg)}
+.mods:not([open]){gap:0}.mods[open]>summary{margin-bottom:4px}
 .mods{display:flex;flex-direction:column;gap:10px}
 .mods .mg b{font-size:14.5px}.mods .mg .rule{font-size:12px;color:var(--mute);font-weight:700;margin-left:6px}
 .mods .mo{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -723,7 +731,8 @@ $('detBody').addEventListener('keydown',e=>{const p=e.target.closest('[data-zoom
 function modsBlock(it){if(!MODS)return '';const ids=MODS.items[it.name];
   const rule=g=>g.min>=1&&g.max===1?'Required · pick 1':g.min>=1?`Required · pick ${g.min}${g.max?'–'+g.max:'+'}`:g.max===1?'Optional · pick 1':g.max?`Optional · up to ${g.max}`:'Optional · pick any';
   const body=!ids||!ids.length?'<div class="none">No options or add-ons on Uber for this item.</div>':ids.map(i=>{const g=MODS.groups[i];return `<div class="mg"><b>${esc(g.t)}</b><span class="rule">${rule(g)}</span><div class="mo">${g.o.map(o=>`<span>${esc(o[0])}${o[1]?`<i>+$${(o[1]/100).toFixed(2)}</i>`:''}</span>`).join('')}</div></div>`}).join('');
-  return `<div class="blk mods"><h3 class="sec" style="margin:0">Options customers see on Uber</h3>${body}<div class="msrc">From the live Uber store · prices are Uber prices</div>${validName(me)?`<button class="lnk" data-optnote>💬 Suggest a change to these options</button>`:''}</div>`}
+  const names=(ids||[]).map(i=>MODS.groups[i].t);
+  return `<details class="blk mods"><summary><span><b>Options on Uber</b><small>${names.length?esc(names.join(' · ')):'None for this item'}</small></span><em>${names.length}</em></summary>${body}<div class="msrc">From the live Uber store · prices are Uber prices</div>${validName(me)?`<button class="lnk" data-optnote>💬 Suggest a change to these options</button>`:''}</details>`}
 // inline cash edit
 $('detBody').addEventListener('input',e=>{const i=e.target.closest('[data-cash]');if(!i)return;
   const card=i.closest('.card'),it=items.find(x=>x.n===+card.dataset.n),oc=num(it.clover),v=num(i.value),nc=cardOf(v),u=unit(it.clover);
