@@ -314,6 +314,21 @@ dialog#evd{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
 .ppl tr[data-who]{cursor:pointer}.ppl tr[data-who]:hover td{background:var(--panel2)}
 .ppl tr.on td{background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .ppl .last{font-size:11.5px;color:var(--mute);font-weight:500}
+.ba{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+.ba figure{margin:0;position:relative;cursor:zoom-in}
+.ba img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:var(--line)}
+.ba .old img{filter:saturate(.6) brightness(.9)}
+.ba figcaption{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-top:4px;color:var(--mute)}
+.ba .new figcaption{color:light-dark(#1d7a44,#6fe0a0)}
+.ba .arr{font-size:22px;color:var(--gold);font-weight:800}
+.ba .badge{position:absolute;top:6px;left:6px;font-size:11px;font-weight:800;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.65);color:#fff}
+.ba .new .badge{background:var(--ok)}
+.more{display:flex;gap:6px;overflow-x:auto}.more img{width:56px;height:56px;border-radius:8px;object-fit:cover;cursor:zoom-in;flex:none}
+.vrow2 .ba2{display:flex;align-items:center;gap:3px}
+.vrow2 .ba2 img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+.vrow2 .ba2 img.o{opacity:.55;filter:grayscale(.4)}
+.vrow2 .ba2 i{font-style:normal;color:var(--gold);font-weight:800;font-size:13px}
+.vrow2.wide{grid-template-columns:auto 1fr auto}
 .vagg{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .vagg summary{padding:12px;cursor:pointer;font-weight:800;display:flex;justify-content:space-between;align-items:center}
 .vagg summary span{font-weight:600;color:var(--mute);font-size:12.5px}
@@ -620,6 +635,12 @@ function renderDet(){
     <div class="dwrap">
       <div><div class="cat">${esc(it.cat)}</div><h2>${esc(uname(mem))}</h2><div class="tags" style="margin-top:6px">${it.live?'<span class="tag ok">📷 Photo live on Uber</span>':'<span class="tag">📷 Not on Uber yet</span>'}${sent[it.n]?'<span class="tag ok">New photo sent</span>':''}${it.offer?`<span class="tag deal">🔥 ${esc(it.offer)}</span>`:''}${reqs.some(r=>r.type==='photo_down')?'<span class="tag bad">🚫 Photo flagged to come down</span>':''}${reqs.length?`<span class="tag req" data-go="log" data-lt="open">${reqs.length} open request${reqs.length>1?'s':''} ›</span>`:''}</div></div>
       ${opts}
+      ${(()=>{const ss=(sent[it.n]||[]).slice().sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0));if(!ss.length)return '';const nw=ss[0];
+        return `<div class="blk"><h4>Photo · before and after</h4><div class="ba">
+          <figure class="old" data-zoom data-zcap="Before: ${it.live?'photo on Uber now':'placeholder, not on Uber'}"><img src="${esc(it.img)}" alt=""><span class="badge">BEFORE</span><figcaption>${it.live?'On Uber now':'Placeholder'}</figcaption></figure>
+          <span class="arr">→</span>
+          <figure class="new" data-zoom data-zsrc="${esc(nw.url)}" data-zcap="After: new photo sent${nw.at?' '+when(nw.at):''}. Not on Uber until Jon adds it."><img src="${esc(nw.url)}" alt=""><span class="badge">NEW</span><figcaption>Sent${nw.at?' '+when(nw.at):''}</figcaption></figure></div>
+          ${ss.length>1?`<div class="tally">${ss.length} photos sent. Earlier ones:</div><div class="more">${ss.slice(1).map(x=>`<img data-zoom data-zsrc="${esc(x.url)}" data-zcap="Earlier photo sent${x.at?' '+when(x.at):''}" src="${esc(x.url)}" alt="">`).join('')}</div>`:''}</div>`})()}
       ${it.desc?`<p class="desc">${esc(it.desc)}</p>`:''}
       ${card?`<div class="blk"><div class="prices" data-p>
         <div class="pc"><span>Cash</span>${canReq?`<label class="cin">$<input inputmode="decimal" data-cash value="${cashOf(card).toFixed(2)}" aria-label="Cash price for ${esc(it.name)}"></label>`:`<b>${money(cashOf(card))}</b>`}<small>${canReq?'Tap to edit':'Cash price'}${unit(it.clover)?' (per lb)':''}</small></div>
@@ -645,11 +666,11 @@ $('detBody').addEventListener('click',e=>{const b=e.target.closest('[data-optn]'
 // option picker
 $('detBody').addEventListener('change',e=>{const s_=e.target.closest('[data-opt]');if(!s_)return;sel[s_.dataset.opt]=+s_.value;renderDet()},true);
 // photo zoom
-function zoom(it){const z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.setAttribute('aria-label','Photo of '+it.name);
-  z.innerHTML=`<button aria-label="Close">✕</button><img src="${esc(it.img)}" alt="${esc(it.name)}"><div class="zt"><b>${esc(it.name)}</b><span>${esc(it.desc||'')}</span><br><span>${it.live?'📷 This photo is live on Uber':'📷 Placeholder photo, not on Uber yet'}</span></div>`;
+function zoom(it,src,cap){const z=document.createElement('div');z.className='zoom';z.setAttribute('role','dialog');z.setAttribute('aria-label','Photo of '+it.name);
+  z.innerHTML=`<button aria-label="Close">✕</button><img src="${esc(src||it.img)}" alt="${esc(it.name)}"><div class="zt"><b>${esc(it.name)}</b><span>${esc(it.desc||'')}</span><br><span>${cap?esc(cap):it.live?'📷 This photo is live on Uber':'📷 Placeholder photo, not on Uber yet'}</span></div>`;
   const close=()=>{z.remove();document.removeEventListener('keydown',esc_)};const esc_=e=>{if(e.key==='Escape')close()};
   z.addEventListener('click',e=>{if(e.target===z||e.target.closest('button'))close()});document.addEventListener('keydown',esc_);host().append(z);z.querySelector('button').focus()}
-$('detBody').addEventListener('click',e=>{const p=e.target.closest('[data-zoom]');if(!p)return;e.stopPropagation();zoom(items.find(x=>x.n===+p.closest('.card').dataset.n))},true);
+$('detBody').addEventListener('click',e=>{const p=e.target.closest('[data-zoom]');if(!p)return;e.stopPropagation();zoom(items.find(x=>x.n===+p.closest('.card').dataset.n),p.dataset.zsrc,p.dataset.zcap)},true);
 $('detBody').addEventListener('keydown',e=>{const p=e.target.closest('[data-zoom]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();zoom(items.find(x=>x.n===+p.closest('.card').dataset.n))}});
 // inline cash edit
 $('detBody').addEventListener('input',e=>{const i=e.target.closest('[data-cash]');if(!i)return;
@@ -811,9 +832,9 @@ function voteAgg(){
   if(!rows.length)return '';
   const shown=rows.filter(r=>vFilter==='all'||r.k===vFilter).sort((a,b)=>b.at-a.at);
   const lbl={bad:'👎 Don\'t use',mixed:'🤔 Mixed',ok:'👍 OK',all:'All'};
-  return `<details class="vagg" open><summary>Photo votes · only you see this<span>${rows.length} items voted</span></summary>
+  return `<details class="vagg" open><summary>Photo votes · only you see this<span>Old → new · ${rows.length} items voted</span></summary>
     <div class="vchips">${['bad','mixed','ok','all'].map(k=>`<button type="button" data-vf="${k}" aria-pressed="${vFilter===k}">${lbl[k]} ${k==='all'?rows.length:cnt(k)}</button>`).join('')}</div>
-    ${shown.map(r=>`<div class="vrow2" data-vopen="${r.n}"><img src="${esc(r.it.img)}" alt="" loading="lazy"><span><b>${esc(r.it.name)}</b><small>${r.it.live?'📷 On Uber':'Not on Uber'}${r.sent?` · ${r.sent} new photo${r.sent>1?'s':''} sent`:''}</small></span><span class="vv">${OWNERS.filter(o=>r.v[o]).map(o=>`${r.v[o]==='use'?'👍':'👎'} ${o}`).join('<br>')}</span></div>`).join('')||'<div class="vrow2" style="cursor:default"><span></span><small>None in this group.</small><span></span></div>'}
+    ${shown.map(r=>{const nw=(sent[r.n]||[]).slice().sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0))[0];return `<div class="vrow2${nw?' wide':''}" data-vopen="${r.n}">${nw?`<span class="ba2"><img class="o" src="${esc(r.it.img)}" alt="" loading="lazy"><i>→</i><img src="${esc(nw.url)}" alt="" loading="lazy"></span>`:`<img src="${esc(r.it.img)}" alt="" loading="lazy">`}<span><b>${esc(r.it.name)}</b><small>${r.it.live?'📷 On Uber':'Not on Uber'}${r.sent?` · ${r.sent} new photo${r.sent>1?'s':''} sent`:''}</small></span><span class="vv">${OWNERS.filter(o=>r.v[o]).map(o=>`${r.v[o]==='use'?'👍':'👎'} ${o}`).join('<br>')}</span></div>`}).join('')||'<div class="vrow2" style="cursor:default"><span></span><small>None in this group.</small><span></span></div>'}
   </details>`}
 function renderSum(){
   const L=log.filter(e=>TEST||e.n!==499),reqs=L.filter(isReq),wk=Date.now()-7*864e5;
