@@ -271,6 +271,50 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
 .nwph img{width:64px;height:64px;border-radius:10px;object-fit:cover}
 .nwph label{height:64px;min-width:64px;border-radius:10px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;padding:0 14px;font-weight:700;cursor:pointer}
 .nwph input{display:none}
+.log .ev{cursor:pointer;position:relative;padding-right:30px}
+.log .ev::after{content:'›';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:22px}
+.log .ev:hover{border-color:var(--gold)}
+dialog#evd{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;padding:0;background:var(--bg);color:var(--ink)}
+@media (min-width:760px){dialog#evd{width:min(680px,94vw);height:min(900px,94vh);margin:auto;border-radius:20px;border-top:4px solid var(--gold)}}
+#evd .dv{display:flex;flex-direction:column;height:100%}
+#evd .dh{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:var(--navy);color:#fff}
+#evd .dh button{height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:700;padding:0 14px}
+#evd .dh .pos{font-size:14px;color:#dfe3ee;text-align:center;font-weight:700}
+#evd .db{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;max-width:680px;width:100%;margin:0 auto}
+.eh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.eh b{font-size:18px}.eh span{color:var(--mute);font-size:13px}
+.icard{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px}
+.icard img{width:72px;height:72px;border-radius:12px;object-fit:cover}
+.icard b{display:block;font-size:16px}.icard small{display:block;color:var(--mute);font-size:13px}
+.icard button{margin-top:6px;height:32px;border-radius:16px;border:1px solid var(--gold);background:transparent;color:var(--ink);font-weight:700;padding:0 12px}
+.ask{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.ask h4{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.ask .big{font-size:16px;white-space:pre-wrap;line-height:1.4}
+.ft{width:100%;border-collapse:collapse;font-size:15px}.ft th,.ft td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}.ft th{color:var(--mute);font-weight:600;font-size:13px}
+.ft td.to{font-weight:800}.ft td.up{color:light-dark(#b3261e,#ff9d97)}.ft td.dn{color:light-dark(#1d7a44,#6fe0a0)}
+.fromto{display:grid;gap:8px}.fromto>div{border-radius:10px;padding:10px;background:var(--panel2)}.fromto>div.new{background:color-mix(in srgb,var(--gold) 16%,transparent);border:1px solid var(--gold)}
+.fromto small{display:block;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.pcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pcmp figure{margin:0}.pcmp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--line)}.pcmp figcaption{font-size:12px;font-weight:700;color:var(--mute);margin-top:4px;text-transform:uppercase;letter-spacing:.05em}
+.hist .ev{margin:0}
+#evBody .st{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#evBody .st button{flex:1;min-width:96px;height:46px;border-radius:12px;font-weight:800;font-size:15px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+#evBody .st button[data-act=approve]{background:var(--ok);border-color:var(--ok);color:#fff}
+#evBody .st button[data-act=decline]{border-color:var(--red);color:light-dark(#b3261e,#ff9d97)}
+#evBody .st button[data-act=done]{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+#lSum{display:flex;flex-direction:column;gap:10px;margin:14px 0 12px}
+.sk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sk button{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;color:var(--ink);font:inherit}
+.sk button b{display:block;font-size:22px;line-height:1.1}.sk button span{font-size:11.5px;color:var(--mute);font-weight:600}
+.sk button.hot{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.ppl{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ppl table{width:100%;border-collapse:collapse;font-size:13.5px}
+.ppl th,.ppl td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.ppl th{color:var(--mute);font-weight:600;font-size:11.5px}
+.ppl td:first-child,.ppl th:first-child{text-align:left;padding-left:12px;font-weight:700}
+.ppl tr:last-child td{border-bottom:0}
+.ppl tr[data-who]{cursor:pointer}.ppl tr[data-who]:hover td{background:var(--panel2)}
+.ppl tr.on td{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.ppl .last{font-size:11.5px;color:var(--mute);font-weight:500}
+.sumh{display:flex;justify-content:space-between;align-items:baseline}.sumh b{font-size:17px}.sumh span{font-size:12.5px;color:var(--mute)}
 .ev .nthumbs{display:flex;gap:6px;margin-top:6px}.ev .nthumbs img{width:56px;height:56px;border-radius:8px;object-fit:cover}
 .seg3{display:flex;gap:6px}.seg3 button{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:700}
 .seg3 button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
@@ -336,9 +380,10 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
 
 <section id="vLog" hidden>
   <main class="wrap">
+    <div id="lSum"></div>
     <div class="opts" style="margin-bottom:10px">
       <select id="lWho" aria-label="Person"><option value="">Everyone</option><option>Sam</option><option>Andreia</option><option>Enrique</option><option>Jon</option><option>Luis</option></select>
-      <select id="lType" aria-label="Type"><option value="">Everything</option><option value="req">Change requests</option><option value="open">Not done yet</option><option value="vote">Photo votes</option><option value="new">New items</option><option value="note">Notes &amp; ideas</option><option value="photo">Photos sent</option><option value="check">All good checks</option></select>
+      <select id="lType" aria-label="Type"><option value="">Everything</option><option value="req">Change requests</option><option value="open">Not done yet</option><option value="vote">Photo votes</option><option value="new">New items</option><option value="note">Notes &amp; ideas</option><option value="photo">Photos sent</option><option value="check">All good checks</option><option value="st:approved">Approved</option><option value="st:done">Done</option><option value="st:declined">Declined</option></select>
       <span class="count" id="lCount"></span>
     </div>
     <div class="log" id="log"></div>
@@ -360,6 +405,11 @@ dialog#det{max-width:none;width:100%;height:100%;height:100dvh;max-height:100dvh
   <div class="dh"><button type="button" id="dBack" aria-label="Back to list">‹ Back</button><div class="pos" id="dPos"></div><span style="width:70px"></span></div>
   <div class="db" id="detBody"></div>
   <div class="df"><button type="button" id="dPrev">‹ Previous</button><button type="button" id="dNext">Next ›</button></div>
+</div></dialog>
+
+<dialog id="evd" aria-label="Activity details"><div class="dv" tabindex="-1" autofocus style="outline:none">
+  <div class="dh"><button type="button" id="evBack">‹ Back</button><div class="pos">Details</div><span style="width:70px"></span></div>
+  <div class="db" id="evBody"></div>
 </div></dialog>
 
 <dialog id="nwSheet"><form class="sh" onsubmit="return false">
@@ -540,7 +590,7 @@ function renderHome(){
   $('tops').innerHTML=tops.map((m,i)=>{const it=pickOf(m);return `<button class="tcard" data-top="${i}"><span class="im"><img src="${esc(it.img)}" alt="" loading="lazy"><span class="rk">${i+1}</span>${ulive(m)?'':'<span class="np">No photo on Uber yet</span>'}</span><span class="tx"><b>${esc(uname(m))}</b><span>${m.length>1?'from ':''}${esc(m[0].uber)} on Uber</span></span></button>`}).join('');
   $('tops').__units=tops;
   $('deals').innerHTML=DEALS.map(d=>{const [e,...r]=d.split(' ');return `<div class="offer"><em>${e}</em><span>${esc(r.join(' '))}<small>Live on Uber Eats</small></span></div>`}).join('');
-  $('recent').innerHTML=log.filter(e=>TEST||e.n!==499).slice(0,4).map(e=>`<div class="ev"><span class="w">${esc(e.who)} · ${esc(e.item||'')}</span><span class="t">${when(e.at)}</span><div class="s">${evText(e)}</div></div>`).join('')||'<p class="empty" style="padding:16px 0">No activity yet.</p>';
+  $('recent').innerHTML=log.filter(e=>TEST||e.n!==499).slice(0,4).map(e=>`<div class="ev" data-ev="${esc(e.id)}"><span class="w">${esc(e.who)} · ${esc(e.item||'')}</span><span class="t">${when(e.at)}</span><div class="s">${evText(e)}</div></div>`).join('')||'<p class="empty" style="padding:16px 0">No activity yet.</p>';
 }
 // ---- detail view
 function openDet(list,idx){detList=list;detIdx=idx;if(!$('det').open)$('det').showModal();renderDet()}
@@ -739,15 +789,76 @@ function evText(e){
   if(e.type==='approve')return '👍 Approved a request';
   if(e.type==='decline')return '✋ Declined a request';
   return esc(e.type)}
+function renderSum(){
+  const L=log.filter(e=>TEST||e.n!==499),reqs=L.filter(isReq),wk=Date.now()-7*864e5;
+  const c={open:0,approved:0,done:0,declined:0};reqs.forEach(r=>c[statusOf(r.id)]++);
+  const urgent=reqs.filter(r=>r.type==='photo_down'&&!['done','declined'].includes(statusOf(r.id))).length;
+  const people=[...new Set(L.filter(e=>!['approve','decline','done'].includes(e.type)).map(e=>e.who))];
+  const row=w=>{const m=L.filter(e=>e.who===w),k=t=>m.filter(e=>t(e)).length,last=m[0];
+    return `<tr data-who="${esc(w)}" class="${$('lWho').value===w?'on':''}"><td>${esc(w)}<div class="last">${last?'Last: '+when(last.at):''}</div></td><td>${k(e=>['price','stop','restart','name','desc','photo_down'].includes(e.type))}</td><td>${k(e=>e.type==='note'||e.type==='new')}</td><td>${k(e=>e.type==='photo')}</td><td>${k(e=>e.type==='vote')}</td><td>${k(e=>e.type==='check'&&e.ok)}</td></tr>`};
+  const week=L.filter(e=>Date.parse(e.at)>wk).length;
+  $('lSum').innerHTML=`<div class="sumh"><b>Summary</b><span>${L.length} actions · ${week} in the last 7 days</span></div>
+    <div class="sk">
+      <button data-st="open" class="${c.open?'hot':''}"><b>${c.open}</b><span>Waiting for Jon${urgent?` · ${urgent} urgent`:''}</span></button>
+      <button data-st="approved"><b>${c.approved}</b><span>Approved</span></button>
+      <button data-st="done"><b>${c.done}</b><span>Done</span></button>
+      <button data-st="declined"><b>${c.declined}</b><span>Declined</span></button>
+    </div>
+    ${people.length?`<div class="ppl"><table><tr><th>Who</th><th>Changes</th><th>Notes / new</th><th>Photos</th><th>Votes</th><th>All good</th></tr>${people.map(row).join('')}</table></div>`:''}`}
+$('lSum').addEventListener('click',e=>{const r=e.target.closest('[data-who]');if(r){$('lWho').value=$('lWho').value===r.dataset.who?'':r.dataset.who;
+  if(![...$('lWho').options].some(o=>o.value===r.dataset.who)){const o=document.createElement('option');o.textContent=r.dataset.who;$('lWho').append(o);$('lWho').value=r.dataset.who}renderLog();return}
+  const b=e.target.closest('[data-st]');if(b){$('lType').value=b.dataset.st==='open'?'open':'st:'+b.dataset.st;renderLog()}});
 function renderLog(){
+  renderSum();
   const who=$('lWho').value,t=$('lType').value,d=doneIds();
-  const list=log.filter(e=>(TEST||e.n!==499)&&(!who||e.who===who)&&(!t||(t==='req'&&isReq(e))||(t==='open'&&isReq(e)&&!d.has(e.id))||e.type===t));
+  const list=log.filter(e=>(TEST||e.n!==499)&&(!who||e.who===who)&&(!t||(t==='req'&&isReq(e))||(t==='open'&&isReq(e)&&!d.has(e.id))||(t.startsWith('st:')&&isReq(e)&&statusOf(e.id)===t.slice(3))||e.type===t));
   const urg=e=>e.type==='photo_down'&&!['done','declined'].includes(statusOf(e.id))?0:1;list.sort((x,y)=>urg(x)-urg(y));
   $('lCount').textContent=`${list.length} entries`;
-  $('log').innerHTML=list.map(e=>`<div class="ev"><span class="w">${esc(e.who)} · ${esc(e.item||'')}</span><span class="t">${when(e.at)}</span><div class="s">${evText(e)}</div>${isReq(e)?(()=>{const st=statusOf(e.id),L={open:'Waiting for Jon',approved:'Approved, being updated',declined:'Declined',done:'Done in Clover & Uber'};
+  $('log').innerHTML=list.map(e=>`<div class="ev" data-ev="${esc(e.id)}"><span class="w">${esc(e.who)} · ${esc(e.item||'')}</span><span class="t">${when(e.at)}</span><div class="s">${evText(e)}</div>${isReq(e)?(()=>{const st=statusOf(e.id),L={open:'Waiting for Jon',approved:'Approved, being updated',declined:'Declined',done:'Done in Clover & Uber'};
   const jb=me==='Jon'&&!['done','declined'].includes(st)?`${st==='open'?`<button data-act="approve" data-id="${esc(e.id)}" data-n="${e.n}" data-item="${esc(e.item)}">Approve</button><button data-act="decline" data-id="${esc(e.id)}" data-n="${e.n}" data-item="${esc(e.item)}">Decline</button>`:''}<button data-act="done" data-id="${esc(e.id)}" data-n="${e.n}" data-item="${esc(e.item)}">Mark done</button>`:'';
   return `<div class="st"><span class="pill ${st==='done'?'done':st==='declined'?'dec':'open'}">${L[st]}</span>${jb}</div>`})():''}</div>`).join('')||'<p class="empty">Nothing here yet.</p>'}
 $('lWho').onchange=renderLog;$('lType').onchange=renderLog;
+// ---- activity detail
+const ST={open:'Waiting for Jon',approved:'Approved, being updated',declined:'Declined',done:'Done in Clover & Uber'};
+function priceRow(lbl,a,b){const d=b-a;return `<tr><td>${lbl}</td><td>${a?money(a):'–'}</td><td class="to ${d>0?'up':d<0?'dn':''}">${money(b)}</td><td>${a?(d>0?'+':'')+money(d).replace('$','$'):''}</td></tr>`}
+function evDetail(e){
+  const it=items.find(x=>x.n===e.n),cardNow=it?num(it.clover):0;
+  const ref=e.ref?log.find(x=>x.id===e.ref):null,base=ref||e;
+  const st=isReq(base)?statusOf(base.id):null;
+  let ask='';
+  const t=base.type;
+  if(t==='price'){const f=base.from||{},to=base.to||{};ask=`<h4>Price change</h4><table class="ft"><tr><th></th><th>Was</th><th>Change to</th><th>Diff</th></tr>${priceRow('Cash',f.cash,to.cash)}${priceRow('Card',f.card,to.card)}${priceRow('Uber',f.uber,to.uber)}</table>`}
+  else if(t==='name')ask=`<h4>Rename</h4><div class="fromto"><div><small>Now</small>${esc(base.from||it?.name||'')}</div><div class="new"><small>Change to</small>${esc(base.to)}</div></div>`;
+  else if(t==='desc')ask=`<h4>Description</h4><div class="fromto"><div><small>Now</small>${esc(base.from||it?.desc||'(none)')}</div><div class="new"><small>Change to</small>${esc(base.to)}</div></div>`;
+  else if(t==='note')ask=`<h4>💬 Note · ${esc(base.topic||'Something else')}</h4><div class="big">${esc(base.to)}</div>${base.topic==='Description'&&it?.desc?`<div class="fromto"><div><small>Description now</small>${esc(it.desc)}</div></div>`:''}`;
+  else if(t==='stop')ask=`<h4>Stop selling online</h4><div class="big">Take this item off Uber and online ordering. It stays on the register.</div>`;
+  else if(t==='restart')ask=`<h4>Bring back online</h4><div class="big">Put this item back on Uber and online ordering.</div>`;
+  else if(t==='photo_down')ask=`<h4 style="color:var(--red)">🚫 Urgent: take this photo down</h4><div class="big">The photo below is flagged as wrong. Remove it from Uber and online ordering. The item stays for sale with no photo.</div>${it?`<div class="pcmp"><figure><img src="${esc(it.img)}" alt=""><figcaption>Photo on Uber now</figcaption></figure></div>`:''}`;
+  else if(t==='new'){const W={both:'Uber + store',uber:'Uber only',store:'Store only'};ask=`<h4>➕ New item</h4><table class="ft"><tr><td>Name</td><td class="to">${esc(base.name||base.item)}</td></tr><tr><td>Category</td><td>${esc(base.cat||'')}</td></tr><tr><td>Sell on</td><td>${W[base.where]||'Uber + store'}</td></tr>${base.to?`<tr><td>Price</td><td>Cash ${money(base.to.cash)} · Card ${money(base.to.card)} · Uber ${money(base.to.uber)}</td></tr>`:'<tr><td>Price</td><td>Not given</td></tr>'}</table>${base.desc?`<div class="fromto"><div><small>What it is</small>${esc(base.desc)}</div></div>`:''}${base.opts?`<div class="fromto"><div><small>Sizes / flavors / add-ons</small>${esc(base.opts)}</div></div>`:''}${(base.photos||[]).length?`<div class="pcmp">${base.photos.map(u=>`<figure><a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt=""></a><figcaption>Photo sent</figcaption></figure>`).join('')}</div>`:''}`}
+  else if(t==='photo')ask=`<h4>📷 New photo sent</h4><div class="pcmp"><figure><a href="${esc(base.url)}" target="_blank" rel="noopener"><img src="${esc(base.url)}" alt=""></a><figcaption>New photo · tap for full size</figcaption></figure>${it?`<figure><img src="${esc(it.img)}" alt=""><figcaption>Photo now${it.live?' (on Uber)':' (not on Uber)'}</figcaption></figure>`:''}</div>`;
+  else if(t==='vote'){const v=votes[base.n]||{};ask=`<h4>Photo vote</h4><div class="big">${base.choice==='use'?'👍 Photo OK':base.choice==='skip'?'👎 Don\'t use this photo':'Cleared vote'}</div>${it?`<div class="pcmp"><figure><img src="${esc(it.img)}" alt=""><figcaption>The photo</figcaption></figure></div>`:''}<div class="tally">All votes: ${OWNERS.map(o=>`${o} ${v[o]==='use'?'👍':v[o]==='skip'?'👎':'–'}`).join(' · ')}</div>`}
+  else if(t==='check')ask=`<h4>All good check</h4><div class="big">${base.ok?'✅ Marked all good':'↩️ Removed the all-good check'}</div>`;
+  else ask=`<div class="big">${evText(base)}</div>`;
+  const jb=me==='Jon'&&st&&!['done','declined'].includes(st)?`<div class="st">${st==='open'?`<button data-act="approve" data-id="${esc(base.id)}" data-n="${base.n}" data-item="${esc(base.item)}">Approve</button><button data-act="decline" data-id="${esc(base.id)}" data-n="${base.n}" data-item="${esc(base.item)}">Decline</button>`:''}<button data-act="done" data-id="${esc(base.id)}" data-n="${base.n}" data-item="${esc(base.item)}">Mark done</button></div>`:'';
+  const trail=log.filter(x=>x.ref===base.id).map(x=>`${esc(x.who)} ${({approve:'approved',decline:'declined',done:'marked it done'})[x.type]||x.type} · ${when(x.at)}`).join('<br>');
+  const hist=e.n?log.filter(x=>x.n===e.n&&x.id!==e.id&&x.id!==base.id&&!x.ref).slice(0,8):[];
+  $('evBody').innerHTML=`
+    <div class="eh"><b>${esc(base.who)}</b><span>${when(base.at)}</span></div>
+    ${ref?`<div class="tally">${esc(e.who)} ${({approve:'approved',decline:'declined',done:'marked done'})[e.type]} this · ${when(e.at)}</div>`:''}
+    ${it?`<div class="icard"><img src="${esc(it.img)}" alt=""><div><b>${esc(it.name)}</b><small>${esc(it.cat)} · #${it.n}</small><small>Now: cash ${money(cashOf(cardNow))} · card ${esc(it.clover)} · Uber ${esc(it.uber)}</small><button type="button" data-open="${it.n}">Open item ›</button></div></div>`:(e.n===0?'':`<div class="tally">Item: ${esc(e.item||'')}</div>`)}
+    <div class="ask">${ask}${base.reason?`<div class="tally"><b>Why:</b> ${esc(base.reason)}</div>`:''}</div>
+    ${st?`<div class="st"><span class="pill ${st==='done'?'done':st==='declined'?'dec':'open'}">${ST[st]}</span></div>${trail?`<div class="tally">${trail}</div>`:''}${jb}`:''}
+    ${hist.length?`<h3 class="sec" style="margin-top:6px">More on this item</h3><div class="log hist">${hist.map(x=>`<div class="ev" data-ev="${esc(x.id)}"><span class="w">${esc(x.who)}</span><span class="t">${when(x.at)}</span><div class="s">${evText(x)}</div></div>`).join('')}</div>`:''}`;
+  $('evBody').scrollTop=0;
+}
+let evCur=null;
+function openEv(id){const e=log.find(x=>x.id===id);if(!e)return;evCur=id;if(!$('evd').open)$('evd').showModal();evDetail(e)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act],a,button:not(.ev)'))return;const c=e.target.closest('[data-ev]');if(c)openEv(c.dataset.ev)});
+$('evBack').onclick=()=>$('evd').close();
+$('evBody').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(!o)return;const n=+o.dataset.open,all=allUnits(),i=all.findIndex(m=>m.some(x=>x.n===n));if(i<0)return;const it=items.find(x=>x.n===n);if(it.group)sel[ukey(all[i])]=n;$('evd').close();openDet(all,i)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!b.closest('#evBody'))return;
+  const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:me,pin,action:b.dataset.act,id:b.dataset.id,n:+b.dataset.n,item:b.dataset.item})});
+  const d=await r.json().catch(()=>({}));if(r.ok){log.unshift(d.entry);renderLog();render();if(evCur)openEv(evCur);toast({approve:'Approved',decline:'Declined',done:'Marked done'}[b.dataset.act])}else toast(d.error||'Could not save')});
 $('log').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;
   const r=await fetch('/api/changes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({who:me,pin,action:b.dataset.act,id:b.dataset.id,n:+b.dataset.n,item:b.dataset.item})});
   const d=await r.json().catch(()=>({}));if(r.ok){log.unshift(d.entry);renderLog();render();toast({approve:'Approved',decline:'Declined',done:'Marked done'}[b.dataset.act])}else toast(d.error||'Could not save')});
