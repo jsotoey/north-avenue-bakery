@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/api/compete?auto=1", "schedule": "17 13 * * 1" }]
+}
